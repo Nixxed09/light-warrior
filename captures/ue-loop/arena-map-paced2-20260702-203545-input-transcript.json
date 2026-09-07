@@ -1,0 +1,250 @@
+[
+    {
+        "action":  "move",
+        "details":  {
+                        "target":  "V(X=1450.00, Z=140.00)",
+                        "step":  0
+                    },
+        "source":  "LW_INPUT_ACTION move step=0 target=V(X=1450.00, Z=140.00)"
+    },
+    {
+        "action":  "hold",
+        "details":  {
+                        "step":  0,
+                        "seconds":  24
+                    },
+        "source":  "LW_INPUT_ACTION hold step=0 seconds=24.0"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "gate":  0,
+                        "actions":  1
+                    },
+        "source":  "LW_INPUT_ACTION light_strike gate=0 actions=1"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "gate":  0,
+                        "actions":  2
+                    },
+        "source":  "LW_INPUT_ACTION light_strike gate=0 actions=2"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  3
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=3"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  4
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=4"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  5
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=5"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  6
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=6"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  7
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=7"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  8
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=8"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  9
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=9"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  10
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=10"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  11
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=11"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  12
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=12"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  13
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=13"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  14
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=14"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  15
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=15"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  16
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=16"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  17
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=17"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  18
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=18"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  19
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=19"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  20
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=20"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  21
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=21"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  22
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=22"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  23
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=23"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  24
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=24"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  25
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=25"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "hold_defense":  1,
+                        "step":  0,
+                        "actions":  26
+                    },
+        "source":  "LW_INPUT_ACTION light_strike hold_defense=1 step=0 actions=26"
+    }
+]

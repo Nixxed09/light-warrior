@@ -1,5 +1,12 @@
 # Light Warrior
 
+Current production build: **Unreal Engine 5**, under `engine/`. The browser section
+below is historical prototype documentation, not the active production runtime.
+Quality recovery: `QUALITY_CONTRACT.json`, `PIN.md` and the September 2026 entry in
+`PRODUCTION_LOG.md`. Build/capture with `tools/ue-loop.ps1`; normal-control regression
+uses `-Scenario normal-input -ShotDelaySeconds 40`. This bot proof does not certify
+visual quality or human enjoyment.
+
 Fresh GamesOS rebuild of the original `light-warrior` concept.
 
 Old project archive:

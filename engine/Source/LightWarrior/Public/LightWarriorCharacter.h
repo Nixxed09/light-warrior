@@ -5,12 +5,17 @@
 #include "LightWarriorCharacter.generated.h"
 
 class ASacredCircle;
+class UAnimSequence;
 class UCameraComponent;
+class UInputAction;
+class UInputMappingContext;
 class ULightWarriorProgressionComponent;
+class UNavigationInvokerComponent;
 class UPointLightComponent;
 class USpringArmComponent;
 class UStaticMeshComponent;
 class UTextRenderComponent;
+struct FInputActionValue;
 
 UCLASS()
 class LIGHTWARRIOR_API ALightWarriorCharacter : public ACharacter
@@ -89,10 +94,22 @@ protected:
     TObjectPtr<UStaticMeshComponent> HeroRightArmMesh;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+    TObjectPtr<UStaticMeshComponent> HeroCapeMesh;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+    TObjectPtr<UStaticMeshComponent> HeroBackHaloMesh;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+    TArray<TObjectPtr<UStaticMeshComponent>> HeroDetailMeshes;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     TObjectPtr<UStaticMeshComponent> HeroHammerHandleMesh;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     TObjectPtr<UStaticMeshComponent> HeroHammerHeadMesh;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+    TObjectPtr<UStaticMeshComponent> HeroHammerCoreMesh;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     TObjectPtr<UStaticMeshComponent> HeroAuraMesh;
@@ -114,6 +131,42 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     TObjectPtr<ULightWarriorProgressionComponent> ProgressionComponent;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+    TObjectPtr<UNavigationInvokerComponent> NavInvoker;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Light Warrior|Input")
+    TObjectPtr<UInputMappingContext> DefaultMappingContext;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Light Warrior|Input")
+    TObjectPtr<UInputAction> MoveAction;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Light Warrior|Input")
+    TObjectPtr<UInputAction> LookAction;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Light Warrior|Input")
+    TObjectPtr<UInputAction> DashAction;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Light Warrior|Input")
+    TObjectPtr<UInputAction> StrikeAction;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Light Warrior|Input")
+    TObjectPtr<UInputAction> PauseAction;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Light Warrior|Animation")
+    TObjectPtr<UAnimSequence> HeroIdleAnim;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Light Warrior|Animation")
+    TObjectPtr<UAnimSequence> HeroRunAnim;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Light Warrior|Animation")
+    TObjectPtr<UAnimSequence> HeroAttackAnim;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Light Warrior|Animation")
+    TObjectPtr<UAnimSequence> HeroDeathAnim;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Light Warrior|Animation")
+    TObjectPtr<UAnimSequence> HeroDashAnim;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Movement")
     float DashStrength = 2400.0f;
@@ -173,6 +226,8 @@ protected:
     float FallDeathZ = -1200.0f;
 
 private:
+    void Move(const FInputActionValue& Value);
+    void Look(const FInputActionValue& Value);
     void MoveForward(float Value);
     void MoveRight(float Value);
     void Turn(float Value);
@@ -180,8 +235,16 @@ private:
     void StartDash();
     void FinishDash();
     void LightStrike();
+    void TogglePauseMenu();
+    float GetUserLookSensitivity() const;
     void CheckFallDeath();
     void KillFromFall();
+    void HideLegacyHeroParts();
+    void ApplyHitStop(float DurationSeconds);
+    void UpdateHeroAnimation(float DeltaSeconds);
+    void PlayHeroLoopAnim(UAnimSequence* Anim);
+    void PlayHeroActionAnim(UAnimSequence* Anim, float LockSeconds);
+    void StartHeroDeathAnim();
     void ApplyCirclePressure(float DeltaSeconds);
     void UpdateStrikePulse(float DeltaSeconds);
     void UpdateHeroReadability(float DeltaSeconds);
@@ -190,6 +253,8 @@ private:
 
     float DashCooldownRemaining = 0.0f;
     float DashTimeRemaining = 0.0f;
+    float DamageFeedbackRemaining = 0.0f;
+    float DamageFeedbackDuration = 0.34f;
     float StrikePulseTimer = 0.0f;
     float StrikePulseDuration = 0.42f;
     float LastRecordedMoveInputTime = -10.0f;
@@ -197,6 +262,16 @@ private:
     bool bRecordPlayerInput = false;
     bool bUsingGeneratedHeroMesh = false;
     bool bUsingGeneratedHammerMesh = false;
+    bool bUsingSkeletalHero = false;
+    bool bDeathAnimStarted = false;
+    float HeroAnimActionLockRemaining = 0.0f;
+    int32 ComboStep = 0;
+    float LastStrikeTimeSeconds = -10.0f;
+    float ComboWindowSeconds = 1.1f;
+    FVector LastAnimSampleLocation = FVector::ZeroVector;
+    TObjectPtr<UAnimSequence> CurrentHeroLoopAnim;
+
+    TArray<FLinearColor> HeroDetailColors;
     bool bWasInsideCircle = true;
     bool bAwardedCurrentExcursion = false;
     bool bKilledByFall = false;

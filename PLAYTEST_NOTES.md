@@ -1,5 +1,25 @@
 # Playtest Notes
 
+## 2026-09-07 normal-input and readability checkpoint
+
+- Final `normal-input-vfx-regression-20260907-143939`: three wells and victory
+  around 34 seconds, distance 13713.2cm, health 200. Movement/attack came through
+  normal device events; no forced damage, kills, objective activation or teleports.
+- This is a bot run. Failure/retry, menu flow, persistence, human enjoyment and
+  representative performance remain unknown. No-damage completion calls for
+  pressure/decision investigation, not artificial test damage.
+- `quality-readable-vfx-20260907-143903.png`: builder inspection confirms smaller
+  HUD and localized VFX leave the hero/action area clearer. The hero/enemies remain
+  primitive blockouts; architecture is still overly bright and materials/animation
+  are not production-qualified. This is not independent visual approval.
+- The first busy-stone/cropped-camera attempt was rejected and corrected before
+  the final checkpoint. Earlier captures remain available; do not substitute them
+  for current evidence. Next bounded task is in `QUALITY_CONTRACT.json`.
+
+## Evidence correction — 2026-09-07
+
+The July first-ten-seconds review below describes a staged recording. It is not a fresh-player session. Player signal remains unknown. The paced route also prescribes waits, injects damage and can finish enemies directly, so it cannot establish normal-play pacing or difficulty. Those historical artifacts are retained as component/showcase evidence. New capture reports keep visual/feel/player judgments unknown until separately reviewed.
+
 ## Session Template
 
 ### YYYY-MM-DD
@@ -29,3 +49,13 @@
 | Date | Build | Player | Signal | Main Finding | Next Action |
 |---|---|---|---|---|---|
 |  |  |  |  |  |  |
+
+## 2026-07-02 First 10 Seconds Review (captures/first-10-seconds.mp4)
+
+Watched the recorded opening of a live run on the authored arena map (playable-game goal, Phase 2.6).
+
+- Where am I? The hero spawns on a glowing cyan rune pad inside the gold sacred-circle rings; the dark violet field beyond reads immediately as "not safe".
+- What do I do? The RESTORE WELLS panel plus the NEXT WELL locator and the gold guide seam running east answer the first-action question without any text tutorial.
+- What happens when I act? Leaving the pad, the hero runs (skeletal run cycle reads well), passes the shadow sentinels (risk is visible before the well), and holding the well fills the Active Well bar until the beacon flares gold, particles burst, and Wells ticks 1/3 - the light visibly expanded because of the excursion.
+- Verdict: safety / temptation / risk / payoff all land inside the first restore loop. Bravery-expands-the-light is observable, not narrated.
+- Gaps to carry forward: character art is still low-poly placeholder from the animation pipeline; the strike needs a stronger silhouette read at combo step 3; music/ambience absent (Phase 3).

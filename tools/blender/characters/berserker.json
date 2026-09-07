@@ -1,0 +1,60 @@
+{
+  "character": "berserker",
+  "asset_name": "SK_LW_Berserker",
+  "height_m": 1.75,
+  "style_notes": "Heavy bruiser enemy. Massive violet-black frame, red-violet fists + charge core, horns. Proportions from tools/blender/build_berserker.py (1.35 m blockout) scaled to 1.75 m, limbs split for articulation.",
+  "materials": [
+    { "name": "M_LW_ShadowBody",   "color": [0.08, 0.03, 0.12, 1.0], "roughness": 0.7 },
+    { "name": "M_LW_ShadowDetail", "color": [0.15, 0.06, 0.22, 1.0], "roughness": 0.6 },
+    { "name": "M_LW_AttackTell",   "color": [0.85, 0.10, 0.35, 1.0], "emission_color": [0.85, 0.10, 0.35, 1.0], "emission_strength": 8.0 },
+    { "name": "M_LW_ShadowEyes",   "color": [1.0, 0.15, 0.40, 1.0],  "emission_color": [1.0, 0.15, 0.40, 1.0], "emission_strength": 12.0 }
+  ],
+  "skeleton": {
+    "joints": {
+      "pelvis":     [0, 0, 0.68],
+      "spine_01":   [0, 0, 0.80],
+      "spine_02":   [0, 0, 0.97],
+      "spine_03":   [0, 0, 1.14],
+      "neck_01":    [0, 0, 1.30],
+      "head":       [0, 0, 1.36],
+      "head_top":   [0, 0, 1.58],
+      "clavicle_l": [0.12, -0.02, 1.24],
+      "upperarm_l": [0.49, -0.03, 1.26],
+      "lowerarm_l": [0.53, -0.07, 0.90],
+      "hand_l":     [0.56, -0.10, 0.60],
+      "hand_tip_l": [0.57, -0.10, 0.44],
+      "thigh_l":    [0.23, 0, 0.62],
+      "calf_l":     [0.23, 0, 0.32],
+      "foot_l":     [0.23, 0, 0.10],
+      "ball_l":     [0.23, -0.16, 0.04],
+      "toe_tip_l":  [0.23, -0.26, 0.04]
+    }
+  },
+  "parts": [
+    { "name": "Thigh_L",         "shape": "box",  "size": [0.23, 0.21, 0.34], "loc": [0.23, 0, 0.48],  "material": "M_LW_ShadowBody",   "bone": "thigh_l", "mirror": true },
+    { "name": "Shin_L",          "shape": "box",  "size": [0.21, 0.18, 0.26], "loc": [0.23, 0, 0.22],  "material": "M_LW_ShadowBody",   "bone": "calf_l", "mirror": true },
+    { "name": "Knee_L",          "shape": "cone", "radius1": 0.08, "depth": 0.18, "loc": [0.23, -0.13, 0.34], "rot_deg": [-60, 0, 0], "verts": 4, "material": "M_LW_ShadowDetail", "bone": "calf_l", "mirror": true },
+    { "name": "Foot_L",          "shape": "box",  "size": [0.23, 0.31, 0.10], "loc": [0.23, -0.05, 0.06], "material": "M_LW_ShadowDetail", "bone": "foot_l", "mirror": true },
+    { "name": "Torso",           "shape": "box",  "size": [0.72, 0.52, 0.62], "loc": [0, 0, 0.98],     "material": "M_LW_ShadowBody",   "bone": "spine_02", "bevel": 0.04 },
+    { "name": "BellyPlate",      "shape": "box",  "size": [0.58, 0.07, 0.46], "loc": [0, -0.29, 0.94], "material": "M_LW_ShadowDetail", "bone": "spine_01", "bevel": 0.026 },
+    { "name": "Pauldron_L",      "shape": "box",  "size": [0.29, 0.29, 0.26], "loc": [0.49, 0, 1.33],  "material": "M_LW_ShadowBody",   "bone": "clavicle_l", "bevel": 0.03, "mirror": true },
+    { "name": "ShoulderSpike_L", "shape": "cone", "radius1": 0.08, "depth": 0.29, "loc": [0.49, 0, 1.55], "verts": 4, "material": "M_LW_ShadowDetail", "bone": "clavicle_l", "mirror": true },
+    { "name": "UpperArm_L",      "shape": "box",  "size": [0.18, 0.18, 0.36], "loc": [0.50, -0.04, 1.08], "rot_deg": [0, 0, 8], "material": "M_LW_ShadowBody", "bone": "upperarm_l", "mirror": true },
+    { "name": "Forearm_L",       "shape": "box",  "size": [0.21, 0.21, 0.34], "loc": [0.55, -0.08, 0.74], "material": "M_LW_ShadowBody", "bone": "lowerarm_l", "mirror": true },
+    { "name": "Fist_L",          "shape": "box",  "size": [0.23, 0.23, 0.21], "loc": [0.56, -0.10, 0.50], "material": "M_LW_AttackTell", "bone": "hand_l", "bevel": 0.026, "mirror": true },
+    { "name": "Head",            "shape": "box",  "size": [0.31, 0.29, 0.29], "loc": [0, -0.08, 1.44], "material": "M_LW_ShadowBody",   "bone": "head", "bevel": 0.026 },
+    { "name": "Brow",            "shape": "box",  "size": [0.34, 0.13, 0.08], "loc": [0, -0.18, 1.54], "material": "M_LW_ShadowDetail", "bone": "head" },
+    { "name": "Eye_L",           "shape": "sphere", "radius": 0.033, "loc": [0.078, -0.20, 1.46], "segments": 8, "rings": 6, "material": "M_LW_ShadowEyes", "bone": "head", "mirror": true },
+    { "name": "Horn_L",          "shape": "cone", "radius1": 0.065, "radius2": 0.013, "depth": 0.36, "loc": [0.18, -0.10, 1.60], "rot_deg": [-40, 25, 0], "verts": 6, "material": "M_LW_ShadowDetail", "bone": "head", "mirror": true },
+    { "name": "ChargeCore",      "shape": "sphere", "radius": 0.10, "loc": [0, -0.29, 1.04], "segments": 10, "rings": 8, "material": "M_LW_AttackTell", "bone": "spine_02" },
+    { "name": "BackSpike_0",     "shape": "cone", "radius1": 0.065, "depth": 0.23, "loc": [0, 0.29, 0.85], "rot_deg": [30, 0, 0], "verts": 4, "material": "M_LW_ShadowDetail", "bone": "spine_01" },
+    { "name": "BackSpike_1",     "shape": "cone", "radius1": 0.065, "depth": 0.28, "loc": [0, 0.29, 1.04], "rot_deg": [30, 0, 0], "verts": 4, "material": "M_LW_ShadowDetail", "bone": "spine_02" },
+    { "name": "BackSpike_2",     "shape": "cone", "radius1": 0.065, "depth": 0.33, "loc": [0, 0.29, 1.24], "rot_deg": [30, 0, 0], "verts": 4, "material": "M_LW_ShadowDetail", "bone": "spine_03" }
+  ],
+  "animations": {
+    "idle":   { "frames": 56, "breath": 0.025, "sway_deg": 4.0 },
+    "run":    { "frames": 24, "stride_deg": 32, "arm_deg": 20, "knee_deg": 45, "bob": 0.05, "lean_deg": 12 },
+    "attack": { "frames": 30, "arms": ["l", "r"], "windup_deg": 60, "strike_deg": -70, "torso_twist_deg": 0 },
+    "death":  { "frames": 44, "fall": "back" }
+  }
+}

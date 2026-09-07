@@ -8,9 +8,45 @@
 #include "Engine/OverlapResult.h"
 #include "LightWarriorCharacter.h"
 #include "LightWarriorAudio.h"
+#include "LightWarriorVfx.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
 #include "Kismet/GameplayStatics.h"
 #include "SacredCircle.h"
 #include "ShadowEnemy.h"
+
+namespace
+{
+void ApplyTempleMeshColor(UStaticMeshComponent* MeshComponent, const FLinearColor& Color, bool bEmissive)
+{
+    if (!MeshComponent)
+    {
+        return;
+    }
+
+    const TCHAR* MaterialPath = bEmissive
+        ? TEXT("/Game/LightWarrior/Materials/M_LW_EmissiveTint.M_LW_EmissiveTint")
+        : TEXT("/Game/LightWarrior/Materials/M_LW_SolidTint.M_LW_SolidTint");
+
+    UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, MaterialPath);
+    if (!Material)
+    {
+        Material = MeshComponent->GetMaterial(0);
+    }
+
+    if (Material)
+    {
+        UMaterialInstanceDynamic* DynamicMaterial = UMaterialInstanceDynamic::Create(Material, MeshComponent);
+        if (DynamicMaterial)
+        {
+            DynamicMaterial->SetVectorParameterValue(TEXT("Color"), Color);
+            DynamicMaterial->SetVectorParameterValue(TEXT("BaseColor"), Color);
+            DynamicMaterial->SetVectorParameterValue(TEXT("EmissiveColor"), Color);
+            MeshComponent->SetMaterial(0, DynamicMaterial);
+        }
+    }
+}
+}
 
 AThunderHammerTemple::AThunderHammerTemple()
 {
@@ -30,7 +66,7 @@ AThunderHammerTemple::AThunderHammerTemple()
         bUsingGeneratedTempleMesh = true;
         TempleMesh->SetStaticMesh(GeneratedPedestalAsset.Object);
         TempleMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -48.0f));
-        TempleMesh->SetRelativeScale3D(FVector(54.0f, 54.0f, 54.0f));
+        TempleMesh->SetRelativeScale3D(FVector(0.54f));
     }
     else if (TempleMeshAsset.Succeeded())
     {
@@ -44,7 +80,7 @@ AThunderHammerTemple::AThunderHammerTemple()
     {
         TemplePillarMesh->SetStaticMesh(PillarMesh);
         TemplePillarMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -8.0f));
-        TemplePillarMesh->SetRelativeScale3D(FVector(50.0f, 50.0f, 50.0f));
+        TemplePillarMesh->SetRelativeScale3D(FVector(0.50f));
     }
     else
     {
@@ -58,22 +94,87 @@ AThunderHammerTemple::AThunderHammerTemple()
     {
         TempleRingMesh->SetStaticMesh(RingMesh);
         TempleRingMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 148.0f));
-        TempleRingMesh->SetRelativeScale3D(FVector(50.0f, 50.0f, 50.0f));
+        TempleRingMesh->SetRelativeScale3D(FVector(0.50f));
     }
     else
     {
         TempleRingMesh->SetHiddenInGame(true);
     }
 
+    const TCHAR* ColumnAssetPaths[] = {
+        TEXT("/Game/LightWarrior/Meshes/Arena/SM_LW_TempleColumn_North_-1.SM_LW_TempleColumn_North_-1"),
+        TEXT("/Game/LightWarrior/Meshes/Arena/SM_LW_TempleColumn_North_1.SM_LW_TempleColumn_North_1"),
+        TEXT("/Game/LightWarrior/Meshes/Arena/SM_LW_TempleColumn_South_-1.SM_LW_TempleColumn_South_-1"),
+        TEXT("/Game/LightWarrior/Meshes/Arena/SM_LW_TempleColumn_South_1.SM_LW_TempleColumn_South_1")
+    };
+    const FVector ColumnOffsets[] = {
+        FVector(-150.0f, 150.0f, -8.0f),
+        FVector(150.0f, 150.0f, -8.0f),
+        FVector(-150.0f, -150.0f, -8.0f),
+        FVector(150.0f, -150.0f, -8.0f)
+    };
+
+    for (int32 Index = 0; Index < 4; ++Index)
+    {
+        UStaticMeshComponent* ColumnMesh = CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("TempleColumnMesh_%d"), Index));
+        ColumnMesh->SetupAttachment(SceneRoot);
+        ColumnMesh->SetRelativeLocation(ColumnOffsets[Index]);
+        ColumnMesh->SetRelativeScale3D(FVector(0.38f));
+        ColumnMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        if (UStaticMesh* ColumnAsset = LoadObject<UStaticMesh>(nullptr, ColumnAssetPaths[Index]))
+        {
+            ColumnMesh->SetStaticMesh(ColumnAsset);
+        }
+        else if (UStaticMesh* FallbackPillarMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Arena/SM_LW_TemplePillar.SM_LW_TemplePillar")))
+        {
+            ColumnMesh->SetStaticMesh(FallbackPillarMesh);
+        }
+        else
+        {
+            ColumnMesh->SetHiddenInGame(true);
+        }
+        TempleColumnMeshes.Add(ColumnMesh);
+    }
+
+    const TCHAR* RingAssetPaths[] = {
+        TEXT("/Game/LightWarrior/Meshes/Arena/SM_LW_TempleRing_North.SM_LW_TempleRing_North"),
+        TEXT("/Game/LightWarrior/Meshes/Arena/SM_LW_TempleRing_South.SM_LW_TempleRing_South"),
+        TEXT("/Game/LightWarrior/Meshes/Arena/SM_LW_TempleRing_East.SM_LW_TempleRing_East"),
+        TEXT("/Game/LightWarrior/Meshes/Arena/SM_LW_TempleRing_West.SM_LW_TempleRing_West")
+    };
+
+    for (int32 Index = 0; Index < 4; ++Index)
+    {
+        UStaticMeshComponent* RingSegmentMesh = CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("TempleRingSegmentMesh_%d"), Index));
+        RingSegmentMesh->SetupAttachment(SceneRoot);
+        RingSegmentMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 148.0f));
+        RingSegmentMesh->SetRelativeScale3D(FVector(0.48f));
+        RingSegmentMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        RingSegmentMesh->SetHiddenInGame(true);
+        if (UStaticMesh* RingAsset = LoadObject<UStaticMesh>(nullptr, RingAssetPaths[Index]))
+        {
+            RingSegmentMesh->SetStaticMesh(RingAsset);
+        }
+        TempleRingSegmentMeshes.Add(RingSegmentMesh);
+    }
+
     TempleCrownMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("TempleCrownMesh"));
     TempleCrownMesh->SetupAttachment(SceneRoot);
     TempleCrownMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    if (UStaticMesh* HammerMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Weapons/SM_LW_ThunderHammer_Hyper3D.SM_LW_ThunderHammer_Hyper3D")))
+    TempleCrownMesh->SetCastShadow(false);
+    if (UStaticMesh* HammerMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Pickups/SM_LW_LightShard.SM_LW_LightShard")))
     {
         TempleCrownMesh->SetStaticMesh(HammerMesh);
-        TempleCrownMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 235.0f));
-        TempleCrownMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, 90.0f));
-        TempleCrownMesh->SetRelativeScale3D(FVector(0.9f, 0.9f, 0.9f));
+        TempleCrownMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 245.0f));
+        TempleCrownMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, 18.0f));
+        TempleCrownMesh->SetRelativeScale3D(FVector(3.2f, 3.2f, 3.2f));
+    }
+    else if (UStaticMesh* HammerHeadMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Weapons/SM_LW_ThunderHammer_Head.SM_LW_ThunderHammer_Head")))
+    {
+        TempleCrownMesh->SetStaticMesh(HammerHeadMesh);
+        TempleCrownMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 245.0f));
+        TempleCrownMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, 18.0f));
+        TempleCrownMesh->SetRelativeScale3D(FVector(16.0f, 16.0f, 16.0f));
     }
     else
     {
@@ -86,10 +187,13 @@ AThunderHammerTemple::AThunderHammerTemple()
     ActivationPulseMesh->SetRelativeScale3D(FVector(0.01f, 0.01f, 0.035f));
     ActivationPulseMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     ActivationPulseMesh->SetHiddenInGame(true);
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> PulseMeshAsset(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-    if (PulseMeshAsset.Succeeded())
+    if (UStaticMesh* GeneratedPulseMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/VFX/SM_SacredCircle_ExpansionPulse.SM_SacredCircle_ExpansionPulse")))
     {
-        ActivationPulseMesh->SetStaticMesh(PulseMeshAsset.Object);
+        ActivationPulseMesh->SetStaticMesh(GeneratedPulseMesh);
+    }
+    else if (UStaticMesh* GeneratedRingPulseMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/VFX/SM_SacredCircle_MainRing.SM_SacredCircle_MainRing")))
+    {
+        ActivationPulseMesh->SetStaticMesh(GeneratedRingPulseMesh);
     }
 
     ActivationSphere = CreateDefaultSubobject<USphereComponent>(TEXT("ActivationSphere"));
@@ -115,6 +219,12 @@ AThunderHammerTemple::AThunderHammerTemple()
 void AThunderHammerTemple::BeginPlay()
 {
     Super::BeginPlay();
+    // Dynamic material tinting must run at play time; doing it in the constructor
+    // taints the CDO and makes placed instances unserializable into a .umap.
+    if (TempleCrownMesh && TempleCrownMesh->GetStaticMesh())
+    {
+        ApplyTempleMeshColor(TempleCrownMesh, FLinearColor(1.0f, 0.82f, 0.22f), true);
+    }
     ActivationSphere->OnComponentBeginOverlap.AddDynamic(this, &AThunderHammerTemple::OnTempleOverlap);
     SetTempleUnlocked(bUnlocked);
 }
@@ -135,6 +245,13 @@ void AThunderHammerTemple::Tick(float DeltaSeconds)
             TempleLight->SetLightColor(FLinearColor(0.25f, 0.46f, 0.68f));
             TempleLight->SetIntensity(2600.0f);
         }
+    }
+
+    if (bUnlocked && TempleCrownMesh)
+    {
+        const float CrownPulse = 0.5f + 0.5f * FMath::Sin(GetWorld()->GetTimeSeconds() * (bActivated ? 8.0f : 3.5f));
+        TempleCrownMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 245.0f + CrownPulse * (bActivated ? 34.0f : 20.0f)));
+        TempleCrownMesh->AddLocalRotation(FRotator(0.0f, bActivated ? 2.0f : 1.15f, 0.0f));
     }
 
     if (ActivationPulseTimer <= 0.0f || !ActivationPulseMesh)
@@ -165,7 +282,7 @@ void AThunderHammerTemple::SetTempleUnlocked(bool bNewUnlocked)
         TempleLight->SetLightColor(FLinearColor(1.0f, 0.72f, 0.18f));
         TempleLight->SetIntensity(12000.0f);
         TempleLight->SetAttenuationRadius(2600.0f);
-        TempleMesh->SetRelativeScale3D(bUsingGeneratedTempleMesh ? FVector(60.0f, 60.0f, 60.0f) : FVector(2.18f, 2.18f, 2.82f));
+        TempleMesh->SetRelativeScale3D(bUsingGeneratedTempleMesh ? FVector(0.60f) : FVector(2.18f, 2.18f, 2.82f));
         if (TemplePillarMesh)
         {
             TemplePillarMesh->SetHiddenInGame(false);
@@ -173,6 +290,13 @@ void AThunderHammerTemple::SetTempleUnlocked(bool bNewUnlocked)
         if (TempleRingMesh)
         {
             TempleRingMesh->SetHiddenInGame(false);
+        }
+        for (UStaticMeshComponent* RingSegmentMesh : TempleRingSegmentMeshes)
+        {
+            if (RingSegmentMesh)
+            {
+                RingSegmentMesh->SetHiddenInGame(false);
+            }
         }
         if (TempleCrownMesh)
         {
@@ -185,7 +309,7 @@ void AThunderHammerTemple::SetTempleUnlocked(bool bNewUnlocked)
     TempleLight->SetLightColor(FLinearColor(0.25f, 0.46f, 0.68f));
     TempleLight->SetIntensity(2600.0f);
     TempleLight->SetAttenuationRadius(1250.0f);
-    TempleMesh->SetRelativeScale3D(bUsingGeneratedTempleMesh ? FVector(52.0f, 52.0f, 52.0f) : FVector(1.92f, 1.92f, 2.42f));
+    TempleMesh->SetRelativeScale3D(bUsingGeneratedTempleMesh ? FVector(0.52f) : FVector(1.92f, 1.92f, 2.42f));
     if (TemplePillarMesh)
     {
         TemplePillarMesh->SetHiddenInGame(false);
@@ -193,6 +317,13 @@ void AThunderHammerTemple::SetTempleUnlocked(bool bNewUnlocked)
     if (TempleRingMesh)
     {
         TempleRingMesh->SetHiddenInGame(true);
+    }
+    for (UStaticMeshComponent* RingSegmentMesh : TempleRingSegmentMeshes)
+    {
+        if (RingSegmentMesh)
+        {
+            RingSegmentMesh->SetHiddenInGame(true);
+        }
     }
     if (TempleCrownMesh)
     {
@@ -236,10 +367,17 @@ void AThunderHammerTemple::ActivateTemple(ALightWarriorCharacter* Character)
     TempleLight->SetLightColor(FLinearColor(1.0f, 0.72f, 0.18f));
     TempleLight->SetIntensity(16000.0f);
     TempleLight->SetAttenuationRadius(2600.0f);
-    TempleMesh->SetRelativeScale3D(bUsingGeneratedTempleMesh ? FVector(64.0f, 64.0f, 64.0f) : FVector(2.35f, 2.35f, 3.05f));
+    TempleMesh->SetRelativeScale3D(bUsingGeneratedTempleMesh ? FVector(0.64f) : FVector(2.35f, 2.35f, 3.05f));
     if (TempleRingMesh)
     {
         TempleRingMesh->SetHiddenInGame(false);
+    }
+    for (UStaticMeshComponent* RingSegmentMesh : TempleRingSegmentMeshes)
+    {
+        if (RingSegmentMesh)
+        {
+            RingSegmentMesh->SetHiddenInGame(false);
+        }
     }
     if (TempleCrownMesh)
     {
@@ -247,7 +385,12 @@ void AThunderHammerTemple::ActivateTemple(ALightWarriorCharacter* Character)
     }
     TempleLabel->SetText(FText::FromString(TEXT("HAMMER AWAKENED")));
     ActivationPulseTimer = ActivationPulseDuration;
-    ActivationPulseMesh->SetHiddenInGame(false);
+    // Niagara activation surge; the scaled-mesh pulse only as a fallback (the
+    // pulse timer still drives the temple light flash either way).
+    if (!FLightWarriorVfx::SpawnAt(GetWorld(), TEXT("/Game/LightWarrior/VFX/NS_LW_TempleActivation.NS_LW_TempleActivation"), GetActorLocation() + FVector(0.0f, 0.0f, 60.0f), 2.4f))
+    {
+        ActivationPulseMesh->SetHiddenInGame(false);
+    }
     ULightWarriorAudio::PlaySfx(this, ELightWarriorSfx::TempleActivate, GetActorLocation(), 1.05f);
 
     for (TActorIterator<ASacredCircle> It(GetWorld()); It; ++It)

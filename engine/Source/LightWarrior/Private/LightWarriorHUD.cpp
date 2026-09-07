@@ -7,123 +7,61 @@
 #include "LightWarriorGameMode.h"
 #include "LightWarriorProgressionComponent.h"
 #include "LightWell.h"
+#include "ThunderHammerTemple.h"
 
 void ALightWarriorHUD::DrawHUD()
 {
     Super::DrawHUD();
-
-    if (!Canvas)
-    {
-        return;
-    }
-
+    if (!Canvas) return;
     const ALightWarriorCharacter* Character = Cast<ALightWarriorCharacter>(GetOwningPawn());
     const ALightWarriorGameMode* GameMode = GetWorld() ? GetWorld()->GetAuthGameMode<ALightWarriorGameMode>() : nullptr;
-    const ELightWarriorRunState RunState = GameMode ? GameMode->GetRunState() : ELightWarriorRunState::Waiting;
-    const bool bRunningFinalWave = GameMode && RunState == ELightWarriorRunState::Running && GameMode->IsFinalWaveStarted();
+    const ELightWarriorRunState State = GameMode ? GameMode->GetRunState() : ELightWarriorRunState::Waiting;
+    const float W = Canvas->ClipX;
+    const float H = Canvas->ClipY;
+    const FLinearColor Panel(0.012f, 0.018f, 0.030f, 0.65f);
+    const FLinearColor Gold(0.96f, 0.78f, 0.36f);
+    DrawScreenWash(GameMode, Character);
 
-    const float Padding = 28.0f;
-    const float ViewW = Canvas->ClipX;
-    const float ViewH = Canvas->ClipY;
-    const float PanelWidth = FMath::Clamp(ViewW * 0.30f, 360.0f, 460.0f);
-    const float PanelHeight = 214.0f;
-
-    DrawPanel(Padding - 12.0f, Padding - 14.0f, PanelWidth, PanelHeight, FLinearColor(0.014f, 0.019f, 0.034f, 0.84f));
-
-    DrawShadowText(TEXT("LIGHT WARRIOR"), Padding, Padding, FLinearColor(0.88f, 0.96f, 1.0f), 1.18f);
-    DrawShadowText(FormatRunState(GameMode), Padding, Padding + 25.0f, FLinearColor(1.0f, 0.78f, 0.28f), 0.78f);
-
-    const float HealthPercent = Character ? FMath::Clamp(Character->GetHealthPercent(), 0.0f, 1.0f) : 0.0f;
-    DrawBar(TEXT("Health"), Padding, Padding + 52.0f, PanelWidth - 138.0f, 14.0f, HealthPercent, FLinearColor(0.16f, 0.92f, 0.70f));
-
-    const int32 Purified = GameMode ? GameMode->GetPurifiedLightWells() : 0;
-    const int32 Required = GameMode ? GameMode->GetRequiredLightWells() : 3;
-    const float Remaining = GameMode ? GameMode->GetRemainingRunSeconds() : 0.0f;
-    DrawValuePill(TEXT("Wells"), FString::Printf(TEXT("%d/%d"), Purified, Required), Padding, Padding + 82.0f, 118.0f, FLinearColor(0.48f, 0.84f, 1.0f));
-    DrawValuePill(TEXT("Remaining"), FormatTime(Remaining), Padding + 130.0f, Padding + 82.0f, 124.0f, FLinearColor(1.0f, 0.78f, 0.28f));
-    if (bRunningFinalWave)
-    {
-        DrawValuePill(TEXT("Wave"), FString::Printf(TEXT("%d"), GameMode->GetActiveFinalWaveEnemies()), Padding + 266.0f, Padding + 82.0f, 100.0f, FLinearColor(0.94f, 0.26f, 1.0f));
-    }
-
-    FString PowerText = TEXT("Power: Light Strike");
-    if (Character && Character->HasThunderHammer())
-    {
-        PowerText = FString::Printf(TEXT("Power: THUNDER HAMMER %.0fs"), Character->GetThunderHammerRemaining());
-    }
-    DrawShadowText(PowerText, Padding, Padding + 122.0f, Character && Character->HasThunderHammer() ? FLinearColor(1.0f, 0.84f, 0.25f) : FLinearColor(0.78f, 0.88f, 0.92f), 0.86f);
-
+    // Keep the combat centre clear. Only immediate survival information lives here.
+    DrawPanel(20.0f, 20.0f, 310.0f, 100.0f, Panel);
+    DrawBar(TEXT("HEALTH"), 34.0f, 38.0f, 180.0f, 12.0f,
+        Character ? Character->GetHealthPercent() : 0.0f, FLinearColor(0.22f, 0.82f, 0.68f));
+    const FString Power = Character && Character->HasThunderHammer()
+        ? FString::Printf(TEXT("THUNDER HAMMER  %.0fs"), Character->GetThunderHammerRemaining())
+        : TEXT("LIGHT STRIKE");
+    DrawShadowText(Power, 34.0f, 66.0f, Gold, 0.82f);
     if (Character && Character->GetProgressionComponent())
     {
-        const ULightWarriorProgressionComponent* Progression = Character->GetProgressionComponent();
-        DrawValuePill(TEXT("Light"), FString::Printf(TEXT("%.0f"), Progression->GetResource(ELightWarriorResource::Light)), Padding, Padding + 148.0f, 118.0f, FLinearColor(0.60f, 0.92f, 1.0f));
-        DrawValuePill(TEXT("Courage"), FString::Printf(TEXT("%.0f"), Progression->GetResource(ELightWarriorResource::Courage)), Padding + 130.0f, Padding + 148.0f, 124.0f, FLinearColor(1.0f, 0.72f, 0.26f));
-        DrawValuePill(TEXT("Shards"), FString::Printf(TEXT("%.0f"), Progression->GetResource(ELightWarriorResource::ResonanceShards)), Padding + 266.0f, Padding + 148.0f, 100.0f, FLinearColor(1.0f, 0.90f, 0.34f));
-
-        const float ShadowDebt = Progression->GetResource(ELightWarriorResource::ShadowDebt);
-        if (ShadowDebt > 0.0f)
-        {
-            DrawValuePill(TEXT("Debt"), FString::Printf(TEXT("%.0f"), ShadowDebt), Padding + 378.0f, Padding + 148.0f, 88.0f, FLinearColor(0.68f, 0.24f, 0.95f));
-        }
+        const auto* Resources = Character->GetProgressionComponent();
+        DrawShadowText(FString::Printf(TEXT("LIGHT %.0f    SHARDS %.0f"),
+            Resources->GetResource(ELightWarriorResource::Light), Resources->GetResource(ELightWarriorResource::ResonanceShards)),
+            34.0f, 94.0f, FLinearColor(0.76f, 0.84f, 0.88f), 0.70f);
     }
 
-    if (RunState == ELightWarriorRunState::Victory)
-    {
-        DrawBar(TEXT("Run Complete"), Padding, Padding + 182.0f, PanelWidth - 138.0f, 12.0f, 1.0f, FLinearColor(1.0f, 0.86f, 0.22f));
-    }
-    else if (RunState == ELightWarriorRunState::Failure)
-    {
-        DrawBar(TEXT("Run Failed"), Padding, Padding + 182.0f, PanelWidth - 138.0f, 12.0f, 0.0f, FLinearColor(0.94f, 0.16f, 0.22f));
-    }
-    else if (bRunningFinalWave)
-    {
-        const float WavePercent = GameMode->GetFinalWaveDurationSeconds() > 0.0f
-            ? GameMode->GetFinalWaveRemainingSeconds() / GameMode->GetFinalWaveDurationSeconds()
-            : 0.0f;
-        DrawBar(TEXT("Final Wave"), Padding, Padding + 182.0f, PanelWidth - 138.0f, 12.0f, WavePercent, FLinearColor(0.94f, 0.26f, 1.0f));
-    }
-    else
-    {
-        DrawBar(TEXT("Active Well"), Padding, Padding + 182.0f, PanelWidth - 138.0f, 12.0f, GetBestLightWellProgress(), FLinearColor(0.47f, 0.83f, 1.0f));
-    }
+    const float ObjectiveWidth = FMath::Min(400.0f, W * 0.43f);
+    const float X = W - ObjectiveWidth - 20.0f;
+    DrawPanel(X, 20.0f, ObjectiveWidth, 78.0f, Panel);
+    DrawShadowText(BuildObjectiveLine(GameMode), X + 16.0f, 34.0f, FLinearColor::White, 0.88f);
+    const FString Progress = FString::Printf(TEXT("WELLS %d / %d     %s"),
+        GameMode ? GameMode->GetPurifiedLightWells() : 0,
+        GameMode ? GameMode->GetRequiredLightWells() : 3,
+        *FormatTime(GameMode ? GameMode->GetRemainingRunSeconds() : 0.0f));
+    DrawShadowText(Progress, X + 16.0f, 65.0f, Gold, 0.78f);
 
-    const float ObjectiveWidth = FMath::Clamp(ViewW * 0.38f, 390.0f, 620.0f);
-    const float ObjectiveX = FMath::Clamp(ViewW - ObjectiveWidth - Padding, Padding, ViewW - ObjectiveWidth - Padding);
-    DrawPanel(ObjectiveX, 24.0f, ObjectiveWidth, 76.0f, FLinearColor(0.012f, 0.018f, 0.030f, 0.66f));
-    DrawShadowText(BuildObjectiveLine(GameMode), ObjectiveX + 20.0f, 42.0f, FLinearColor(0.94f, 0.98f, 1.0f), 0.96f);
-    FString ObjectiveHint = TEXT("Gather light shards. Restore wells. Reach the temple when the route wakes.");
-    if (RunState == ELightWarriorRunState::Victory)
+    DrawObjectiveLocator(W, GameMode, Character);
+    // Show purification feedback only while it is relevant, not an empty permanent meter.
+    bool bPurifying = false;
+    for (TActorIterator<ALightWell> It(GetWorld()); It; ++It) bPurifying |= It->IsBeingPurified();
+    if (bPurifying)
     {
-        ObjectiveHint = TEXT("The temple field holds. Restart to run it cleaner and faster.");
+        DrawPanel(W * 0.5f - 170.0f, H - 116.0f, 340.0f, 48.0f, Panel);
+        DrawBar(TEXT("RESTORING"), W * 0.5f - 156.0f, H - 96.0f, 205.0f, 12.0f,
+            GetBestLightWellProgress(), FLinearColor(0.47f, 0.83f, 1.0f));
     }
-    else if (RunState == ELightWarriorRunState::Failure)
-    {
-        ObjectiveHint = TEXT("The field collapsed. Restart begins another restoration attempt.");
-    }
-    else if (bRunningFinalWave)
-    {
-        ObjectiveHint = FString::Printf(TEXT("Final pressure: survive %.0fs or break every shadow."), GameMode->GetFinalWaveRemainingSeconds());
-    }
-    DrawShadowText(ObjectiveHint, ObjectiveX + 20.0f, 67.0f, FLinearColor(0.70f, 0.82f, 0.90f), 0.76f);
-
-    const float HelpWidth = FMath::Clamp(ViewW * 0.52f, 560.0f, 780.0f);
-    DrawPanel(Padding - 12.0f, ViewH - 70.0f, HelpWidth, 48.0f, FLinearColor(0.012f, 0.018f, 0.030f, 0.62f));
-    DrawShadowText(TEXT("WASD move   Mouse look   Shift dash   Space/Left Click light strike"), Padding, ViewH - 56.0f, FLinearColor(0.78f, 0.86f, 0.90f), 0.76f);
-    FString PhaseHint = TEXT("Light wells restore the node. Thunder Hammer turns risk into a field surge.");
-    if (RunState == ELightWarriorRunState::Victory)
-    {
-        PhaseHint = TEXT("Restoration complete. The forecourt is clear and the node is awake.");
-    }
-    else if (RunState == ELightWarriorRunState::Failure)
-    {
-        PhaseHint = TEXT("You fell from the field. The run restarts from the sacred circle.");
-    }
-    else if (bRunningFinalWave)
-    {
-        PhaseHint = TEXT("Thunder Hammer is live. Break shadows or hold the forecourt until pressure collapses.");
-    }
-    DrawShadowText(PhaseHint, Padding, ViewH - 34.0f, FLinearColor(0.96f, 0.82f, 0.42f), 0.72f);
-
+    if (State != ELightWarriorRunState::Running)
+        DrawShadowText(FormatRunState(GameMode), W * 0.5f - 100.0f, H * 0.32f, Gold, 1.1f);
+    DrawShadowText(TEXT("WASD Move    Mouse Look    LMB / Space Strike    Shift Dash    Esc Pause"),
+        28.0f, H - 34.0f, FLinearColor(0.76f, 0.84f, 0.88f), 0.74f);
     DrawCenterReticle();
 }
 
@@ -185,6 +123,62 @@ FString ALightWarriorHUD::BuildObjectiveLine(const ALightWarriorGameMode* GameMo
     }
 }
 
+FString ALightWarriorHUD::BuildPhaseLabel(const ALightWarriorGameMode* GameMode) const
+{
+    if (!GameMode)
+    {
+        return TEXT("SIGNAL LOST");
+    }
+
+    switch (GameMode->GetRunState())
+    {
+    case ELightWarriorRunState::Victory:
+        return TEXT("FIELD HELD");
+    case ELightWarriorRunState::Failure:
+        return TEXT("FIELD COLLAPSE");
+    default:
+        if (GameMode->IsFinalWaveStarted())
+        {
+            return TEXT("FINAL PRESSURE");
+        }
+        if (GameMode->IsTempleUnlocked())
+        {
+            return TEXT("TEMPLE ROUTE");
+        }
+        return TEXT("RESTORE WELLS");
+    }
+}
+
+FString ALightWarriorHUD::BuildPhaseCallout(const ALightWarriorGameMode* GameMode, const ALightWarriorCharacter* Character) const
+{
+    if (!GameMode)
+    {
+        return TEXT("Recenter on the sacred field.");
+    }
+
+    switch (GameMode->GetRunState())
+    {
+    case ELightWarriorRunState::Victory:
+        return TEXT("Clear. The node is awake.");
+    case ELightWarriorRunState::Failure:
+        return TEXT("Recover. The next run starts clean.");
+    default:
+        if (GameMode->IsFinalWaveStarted())
+        {
+            if (Character && Character->HasThunderHammer())
+            {
+                return FString::Printf(TEXT("Hammer live %.0fs. Break shadows."), Character->GetThunderHammerRemaining());
+            }
+            return TEXT("Hold the forecourt. Watch the tells.");
+        }
+        if (GameMode->IsTempleUnlocked())
+        {
+            return TEXT("Follow gold seams. Spend shards at the hammer.");
+        }
+        return FString::Printf(TEXT("%d wells left. Stand inside the blue field."), FMath::Max(0, GameMode->GetRequiredLightWells() - GameMode->GetPurifiedLightWells()));
+    }
+}
+
 float ALightWarriorHUD::GetBestLightWellProgress() const
 {
     float BestWellProgress = 0.0f;
@@ -197,6 +191,183 @@ float ALightWarriorHUD::GetBestLightWellProgress() const
     }
 
     return BestWellProgress;
+}
+
+bool ALightWarriorHUD::FindNextObjectiveTarget(const ALightWarriorGameMode* GameMode, const ALightWarriorCharacter* Character, FVector& OutLocation, FString& OutLabel, FLinearColor& OutColor) const
+{
+    if (!GameMode || !Character || GameMode->GetRunState() != ELightWarriorRunState::Running || !GetWorld())
+    {
+        return false;
+    }
+
+    if (GameMode->IsFinalWaveStarted())
+    {
+        for (TActorIterator<AThunderHammerTemple> It(GetWorld()); It; ++It)
+        {
+            OutLocation = It->GetActorLocation() + FVector(0.0f, -660.0f, 0.0f);
+            OutLabel = TEXT("FORECOURT");
+            OutColor = FLinearColor(0.94f, 0.26f, 1.0f);
+            return true;
+        }
+    }
+
+    if (GameMode->IsTempleUnlocked())
+    {
+        for (TActorIterator<AThunderHammerTemple> It(GetWorld()); It; ++It)
+        {
+            if (!It->IsActivated())
+            {
+                OutLocation = It->GetActorLocation();
+                OutLabel = TEXT("TEMPLE");
+                OutColor = FLinearColor(1.0f, 0.78f, 0.24f);
+                return true;
+            }
+        }
+    }
+
+    ALightWell* BestWell = nullptr;
+    float BestDistanceSq = TNumericLimits<float>::Max();
+    const FVector CharacterLocation = Character->GetActorLocation();
+    for (TActorIterator<ALightWell> It(GetWorld()); It; ++It)
+    {
+        if (It->IsPurified())
+        {
+            continue;
+        }
+
+        const float DistanceSq = FVector::DistSquared2D(CharacterLocation, It->GetActorLocation());
+        if (DistanceSq < BestDistanceSq)
+        {
+            BestDistanceSq = DistanceSq;
+            BestWell = *It;
+        }
+    }
+
+    if (BestWell)
+    {
+        OutLocation = BestWell->GetActorLocation();
+        OutLabel = TEXT("WELL");
+        OutColor = BestWell->IsBeingPurified() ? FLinearColor(1.0f, 0.86f, 0.24f) : FLinearColor(0.48f, 0.84f, 1.0f);
+        return true;
+    }
+
+    return false;
+}
+
+void ALightWarriorHUD::DrawScreenWash(const ALightWarriorGameMode* GameMode, const ALightWarriorCharacter* Character) const
+{
+    const ELightWarriorRunState RunState = GameMode ? GameMode->GetRunState() : ELightWarriorRunState::Waiting;
+
+    if (RunState == ELightWarriorRunState::Victory)
+    {
+        DrawPanel(0.0f, 0.0f, Canvas->ClipX, Canvas->ClipY, FLinearColor(0.80f, 0.68f, 0.18f, 0.055f));
+    }
+    else if (RunState == ELightWarriorRunState::Failure)
+    {
+        DrawPanel(0.0f, 0.0f, Canvas->ClipX, Canvas->ClipY, FLinearColor(0.48f, 0.02f, 0.08f, 0.13f));
+    }
+    else if (Character)
+    {
+        const float HealthPercent = FMath::Clamp(Character->GetHealthPercent(), 0.0f, 1.0f);
+        if (HealthPercent < 0.42f)
+        {
+            const float Danger = 1.0f - HealthPercent / 0.42f;
+            DrawPanel(0.0f, 0.0f, Canvas->ClipX, Canvas->ClipY, FLinearColor(0.66f, 0.02f, 0.07f, 0.045f + Danger * 0.10f));
+        }
+    }
+}
+
+void ALightWarriorHUD::DrawPhaseBanner(float ViewW, const ALightWarriorGameMode* GameMode, const ALightWarriorCharacter* Character) const
+{
+    const float BannerWidth = FMath::Clamp(ViewW * 0.24f, 300.0f, 390.0f);
+    const float BannerX = FMath::Clamp(ViewW * 0.5f - BannerWidth * 0.5f, 410.0f, ViewW - BannerWidth - 410.0f);
+    const ELightWarriorRunState RunState = GameMode ? GameMode->GetRunState() : ELightWarriorRunState::Waiting;
+    FLinearColor AccentColor(0.54f, 0.92f, 1.0f);
+    if (RunState == ELightWarriorRunState::Victory)
+    {
+        AccentColor = FLinearColor(1.0f, 0.82f, 0.22f);
+    }
+    else if (RunState == ELightWarriorRunState::Failure)
+    {
+        AccentColor = FLinearColor(0.95f, 0.12f, 0.20f);
+    }
+    else if (GameMode && GameMode->IsFinalWaveStarted())
+    {
+        AccentColor = FLinearColor(0.94f, 0.26f, 1.0f);
+    }
+    else if (GameMode && GameMode->IsTempleUnlocked())
+    {
+        AccentColor = FLinearColor(1.0f, 0.78f, 0.24f);
+    }
+
+    DrawPanel(BannerX, 24.0f, BannerWidth, 62.0f, FLinearColor(0.010f, 0.016f, 0.028f, 0.56f));
+    DrawPanel(BannerX, 82.0f, BannerWidth, 4.0f, AccentColor);
+    DrawShadowText(BuildPhaseLabel(GameMode), BannerX + 18.0f, 38.0f, AccentColor, 0.78f);
+    DrawShadowText(BuildPhaseCallout(GameMode, Character), BannerX + 18.0f, 60.0f, FLinearColor(0.86f, 0.94f, 0.98f), 0.66f);
+}
+
+void ALightWarriorHUD::DrawObjectiveLocator(float ViewW, const ALightWarriorGameMode* GameMode, const ALightWarriorCharacter* Character) const
+{
+    FVector TargetLocation = FVector::ZeroVector;
+    FString TargetLabel;
+    FLinearColor AccentColor;
+    if (!FindNextObjectiveTarget(GameMode, Character, TargetLocation, TargetLabel, AccentColor))
+    {
+        return;
+    }
+
+    const FVector ToTarget = TargetLocation - Character->GetActorLocation();
+    const float DistanceMeters = FMath::Max(0.0f, ToTarget.Size2D() / 100.0f);
+    const FVector Forward = Character->GetActorForwardVector().GetSafeNormal2D();
+    const FVector Right = Character->GetActorRightVector().GetSafeNormal2D();
+    const FVector Direction = FVector(ToTarget.X, ToTarget.Y, 0.0f).GetSafeNormal();
+    const float ForwardDot = FVector::DotProduct(Forward, Direction);
+    const float RightDot = FVector::DotProduct(Right, Direction);
+
+    FString Bearing = TEXT("^");
+    if (ForwardDot < -0.38f)
+    {
+        Bearing = TEXT("v");
+    }
+    else if (FMath::Abs(RightDot) > 0.42f)
+    {
+        Bearing = RightDot > 0.0f ? TEXT(">") : TEXT("<");
+    }
+
+    const float Width = 254.0f;
+    const float Height = 30.0f;
+    const float X = FMath::Max(20.0f, ViewW * 0.5f - Width * 0.5f);
+    const float Y = 98.0f;
+    DrawPanel(X, Y, Width, Height, FLinearColor(0.010f, 0.016f, 0.028f, 0.58f));
+    DrawPanel(X, Y + Height - 3.0f, Width, 3.0f, AccentColor);
+    DrawShadowText(Bearing, X + 14.0f, Y + 6.0f, AccentColor, 0.88f);
+    DrawShadowText(FString::Printf(TEXT("NEXT %s"), *TargetLabel), X + 44.0f, Y + 7.0f, FLinearColor(0.92f, 0.98f, 1.0f), 0.70f);
+    DrawShadowText(FString::Printf(TEXT("%.0fm"), DistanceMeters), X + Width - 56.0f, Y + 7.0f, FLinearColor(0.92f, 0.98f, 1.0f), 0.70f);
+
+    if (!LoggedLocatorTargets.Contains(TargetLabel))
+    {
+        LoggedLocatorTargets.Add(TargetLabel);
+        UE_LOG(LogTemp, Display, TEXT("LW_HUD_OBJECTIVE_LOCATOR target=%s distance=%.1f bearing=%s"), *TargetLabel, DistanceMeters, *Bearing);
+    }
+}
+
+void ALightWarriorHUD::DrawControlStrip(float X, float Y) const
+{
+    float CursorX = X;
+    DrawKeyPrompt(TEXT("WASD"), TEXT("Move"), CursorX, Y, 58.0f);
+    DrawKeyPrompt(TEXT("Mouse"), TEXT("Look"), CursorX, Y, 68.0f);
+    DrawKeyPrompt(TEXT("Shift"), TEXT("Dash"), CursorX, Y, 58.0f);
+    DrawKeyPrompt(TEXT("Space"), TEXT("Strike"), CursorX, Y, 68.0f);
+    DrawKeyPrompt(TEXT("LMB"), TEXT("Strike"), CursorX, Y, 50.0f);
+}
+
+void ALightWarriorHUD::DrawKeyPrompt(const FString& Key, const FString& Label, float& X, float Y, float KeyWidth) const
+{
+    DrawPanel(X, Y, KeyWidth, 20.0f, FLinearColor(0.060f, 0.082f, 0.110f, 0.92f));
+    DrawPanel(X, Y + 17.0f, KeyWidth, 3.0f, FLinearColor(0.48f, 0.84f, 1.0f, 0.82f));
+    DrawShadowText(Key, X + 7.0f, Y + 4.0f, FLinearColor(0.94f, 0.98f, 1.0f), 0.58f);
+    DrawShadowText(Label, X + KeyWidth + 8.0f, Y + 5.0f, FLinearColor(0.70f, 0.80f, 0.86f), 0.58f);
+    X += KeyWidth + FMath::Max(46.0f, Label.Len() * 7.0f + 26.0f);
 }
 
 void ALightWarriorHUD::DrawPanel(float X, float Y, float Width, float Height, const FLinearColor& Color) const

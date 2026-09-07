@@ -1,0 +1,13 @@
+{
+    "name":  "nav-combat",
+    "timestamp":  "20260702-222938",
+    "scenario":  "combat-readability",
+    "record_input":  false,
+    "exit_code":  1,
+    "screenshot":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\nav-combat-20260702-222938.png",
+    "screenshot_exists":  true,
+    "log":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\nav-combat-20260702-222938.log",
+    "input_transcript":  null,
+    "input_transcript_actions":  0,
+    "summary":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\nav-combat-20260702-222938.json"
+}

@@ -1,0 +1,13 @@
+{
+    "name":  "death-burst-proof-3",
+    "timestamp":  "20260701-123659",
+    "scenario":  "combat-readability",
+    "record_input":  false,
+    "exit_code":  0,
+    "screenshot":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\death-burst-proof-3-20260701-123659.png",
+    "screenshot_exists":  true,
+    "log":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\death-burst-proof-3-20260701-123659.log",
+    "input_transcript":  null,
+    "input_transcript_actions":  0,
+    "summary":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\death-burst-proof-3-20260701-123659.json"
+}

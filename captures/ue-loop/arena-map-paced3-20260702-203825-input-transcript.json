@@ -1,0 +1,66 @@
+[
+    {
+        "action":  "move",
+        "details":  {
+                        "target":  "V(X=1450.00, Z=140.00)",
+                        "step":  0
+                    },
+        "source":  "LW_INPUT_ACTION move step=0 target=V(X=1450.00, Z=140.00)"
+    },
+    {
+        "action":  "hold",
+        "details":  {
+                        "step":  0,
+                        "seconds":  24
+                    },
+        "source":  "LW_INPUT_ACTION hold step=0 seconds=24.0"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "gate":  0,
+                        "actions":  1
+                    },
+        "source":  "LW_INPUT_ACTION light_strike gate=0 actions=1"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "gate":  0,
+                        "actions":  2
+                    },
+        "source":  "LW_INPUT_ACTION light_strike gate=0 actions=2"
+    },
+    {
+        "action":  "move",
+        "details":  {
+                        "target":  "V(X=-780.00, Y=1320.00, Z=140.00)",
+                        "step":  1
+                    },
+        "source":  "LW_INPUT_ACTION move step=1 target=V(X=-780.00, Y=1320.00, Z=140.00)"
+    },
+    {
+        "action":  "hold",
+        "details":  {
+                        "step":  1,
+                        "seconds":  24
+                    },
+        "source":  "LW_INPUT_ACTION hold step=1 seconds=24.0"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "gate":  1,
+                        "actions":  3
+                    },
+        "source":  "LW_INPUT_ACTION light_strike gate=1 actions=3"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "gate":  1,
+                        "actions":  4
+                    },
+        "source":  "LW_INPUT_ACTION light_strike gate=1 actions=4"
+    }
+]

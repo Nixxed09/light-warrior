@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "production_engine": "unreal",
+  "production_root": "engine",
+  "player_promise": "Leave safety, defeat shadow, restore the wells and claim a powerful temple reward.",
+  "visual_target": "White/gold heroic warrior readable against matte blue-grey stone, warm safety and restrained violet danger. Existing detailed hero concept is the target; the procedural skeletal blockout is not final art.",
+  "first_loop": "Move, strike, restore three wells, claim Thunder Hammer, survive the final pressure, win or fail and retry.",
+  "verify_command": ".\\tools\\test-ue-evidence.ps1; .\\tools\\ue-build.ps1",
+  "capture_command": ".\\tools\\ue-loop.ps1 -Name hero-qualification -Scenario first-playable; .\\tools\\ue-loop.ps1 -Name normal-regression -Scenario normal-input -ShotDelaySeconds 40",
+  "next_task": {
+    "id": "quality.qualify_animated_hero",
+    "outcome": "Qualify one animated hero against the existing concept from the current gameplay camera; identify exact mesh, deformation, material and attack-weight gaps before replacing assets.",
+    "read_files": ["STYLE_GUIDE.md", "ASSET_MANIFEST.json", "docs/ANIMATION_PIPELINE.md", "engine/Source/LightWarrior/Private/LightWarriorCharacter.cpp", "tools/anim-pipeline.config.json"],
+    "edit_files": ["ASSET_MANIFEST.json", "STYLE_GUIDE.md", "PLAYTEST_NOTES.md"],
+    "acceptance": ["Compare actual idle, run, strike and dash frames at gameplay distance with the existing detailed hero concept.", "Identify which imported mesh is actually rendered; do not approve the Hyper3D source just because a separate procedural skeleton animates.", "Record any silhouette, skinning, foot sliding, material or weapon-contact failures with capture paths; keep visual approval pending independent review."],
+    "do_not_change": ["Production engine/root", "Current input mappings and collision behaviour", "Save format", "Gameplay balance, new bosses, temples or meta-progression", "Pre-existing uncommitted assets and source outside this review"]
+  }
+}

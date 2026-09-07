@@ -3,6 +3,7 @@
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "LightWarriorAudio.h"
+#include "LightWarriorVfx.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 
@@ -18,8 +19,8 @@ void ApplyCircleColor(UStaticMeshComponent* MeshComponent, const FLinearColor& C
     UMaterialInterface* Material = LoadObject<UMaterialInterface>(
         nullptr,
         bEmissive
-            ? TEXT("/Engine/ArtTools/RenderToTexture/Materials/Debug/M_Emissive_Color.M_Emissive_Color")
-            : TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+            ? TEXT("/Game/LightWarrior/Materials/M_LW_EmissiveTint.M_LW_EmissiveTint")
+            : TEXT("/Game/LightWarrior/Materials/M_LW_SolidTint.M_LW_SolidTint"));
     if (!Material)
     {
         Material = MeshComponent->GetMaterial(0);
@@ -202,9 +203,13 @@ void ASacredCircle::ExpandFromCombat(float Amount)
     {
         PreviousRadius = CurrentRadius;
         ExpansionPulseTimer = ExpansionPulseDuration;
-        if (ExpansionPulseMesh)
+        // Niagara expansion pulse; the scaled-mesh ring only as a fallback.
+        if (!FLightWarriorVfx::SpawnAt(GetWorld(), TEXT("/Game/LightWarrior/VFX/NS_LW_CircleExpansion.NS_LW_CircleExpansion"), GetActorLocation() + FVector(0.0f, 0.0f, 24.0f), FMath::Max(1.0f, CurrentRadius / 400.0f)))
         {
-            ExpansionPulseMesh->SetHiddenInGame(false);
+            if (ExpansionPulseMesh)
+            {
+                ExpansionPulseMesh->SetHiddenInGame(false);
+            }
         }
         ULightWarriorAudio::PlaySfx(this, ELightWarriorSfx::CircleExpand, GetActorLocation(), 0.75f);
     }

@@ -1,0 +1,114 @@
+[
+    {
+        "action":  "recording_started",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=0.00, Z=140.00)",
+                        "time":  0
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION recording_started time=0.00 location=V(X=-420.00, Y=0.00, Z=140.00)"
+    },
+    {
+        "action":  "move",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=0.00, Z=140.00)",
+                        "time":  1.11,
+                        "axis":  "forward",
+                        "value":  1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION move time=1.11 location=V(X=-420.00, Y=0.00, Z=140.00) axis=forward value=1.00"
+    },
+    {
+        "action":  "move",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=0.00, Z=140.00)",
+                        "time":  1.46,
+                        "axis":  "forward",
+                        "value":  1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION move time=1.46 location=V(X=-420.00, Y=0.00, Z=140.00) axis=forward value=1.00"
+    },
+    {
+        "action":  "move",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=0.00, Z=140.00)",
+                        "time":  1.81,
+                        "axis":  "forward",
+                        "value":  1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION move time=1.81 location=V(X=-420.00, Y=0.00, Z=140.00) axis=forward value=1.00"
+    },
+    {
+        "action":  "move",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=0.00, Z=140.00)",
+                        "time":  2.16,
+                        "axis":  "forward",
+                        "value":  1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION move time=2.16 location=V(X=-420.00, Y=0.00, Z=140.00) axis=forward value=1.00"
+    },
+    {
+        "action":  "move",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=0.00, Z=140.00)",
+                        "time":  2.91,
+                        "axis":  "forward",
+                        "value":  1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION move time=2.91 location=V(X=-420.00, Y=0.00, Z=140.00) axis=forward value=1.00"
+    },
+    {
+        "action":  "move",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=0.00, Z=140.00)",
+                        "time":  3.26,
+                        "axis":  "forward",
+                        "value":  1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION move time=3.26 location=V(X=-420.00, Y=0.00, Z=140.00) axis=forward value=1.00"
+    },
+    {
+        "action":  "move",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=0.00, Z=140.00)",
+                        "time":  3.61,
+                        "axis":  "forward",
+                        "value":  1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION move time=3.61 location=V(X=-420.00, Y=0.00, Z=140.00) axis=forward value=1.00"
+    },
+    {
+        "action":  "move",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=0.00, Z=140.00)",
+                        "time":  3.96,
+                        "axis":  "forward",
+                        "value":  1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION move time=3.96 location=V(X=-420.00, Y=0.00, Z=140.00) axis=forward value=1.00"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=0.00, Z=140.00)",
+                        "time":  4.7
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION light_strike time=4.70 location=V(X=-420.00, Y=0.00, Z=140.00)"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=0.00, Z=140.00)",
+                        "time":  5.2
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION light_strike time=5.20 location=V(X=-420.00, Y=0.00, Z=140.00)"
+    },
+    {
+        "action":  "dash",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=0.00, Z=140.00)",
+                        "time":  5.7
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION dash time=5.70 location=V(X=-420.00, Y=0.00, Z=140.00)"
+    }
+]

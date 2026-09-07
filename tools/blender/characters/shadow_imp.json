@@ -1,0 +1,57 @@
+{
+  "character": "shadow_imp",
+  "asset_name": "SK_LW_ShadowImp",
+  "height_m": 0.90,
+  "style_notes": "Small fast pressure enemy. Angular violet-black body, red-violet attack tells, hot pink-red eyes. Proportions from tools/blender/build_shadow_imp.py (0.7 m blockout) scaled to 0.9 m, arms/legs split for articulation.",
+  "materials": [
+    { "name": "M_LW_ShadowBody",   "color": [0.08, 0.03, 0.12, 1.0], "roughness": 0.7 },
+    { "name": "M_LW_ShadowDetail", "color": [0.15, 0.06, 0.22, 1.0], "roughness": 0.6 },
+    { "name": "M_LW_AttackTell",   "color": [0.85, 0.10, 0.35, 1.0], "emission_color": [0.85, 0.10, 0.35, 1.0], "emission_strength": 8.0 },
+    { "name": "M_LW_ShadowEyes",   "color": [1.0, 0.15, 0.40, 1.0],  "emission_color": [1.0, 0.15, 0.40, 1.0], "emission_strength": 12.0 }
+  ],
+  "skeleton": {
+    "joints": {
+      "pelvis":     [0, 0, 0.42],
+      "spine_01":   [0, 0, 0.48],
+      "spine_02":   [0, 0, 0.55],
+      "spine_03":   [0, 0, 0.62],
+      "neck_01":    [0, 0, 0.72],
+      "head":       [0, 0, 0.76],
+      "head_top":   [0, 0, 0.90],
+      "clavicle_l": [0.05, -0.02, 0.60],
+      "upperarm_l": [0.16, -0.02, 0.60],
+      "lowerarm_l": [0.20, -0.05, 0.46],
+      "hand_l":     [0.24, -0.08, 0.33],
+      "hand_tip_l": [0.27, -0.11, 0.20],
+      "thigh_l":    [0.10, 0, 0.36],
+      "calf_l":     [0.10, 0, 0.20],
+      "foot_l":     [0.10, 0, 0.06],
+      "ball_l":     [0.10, -0.08, 0.03],
+      "toe_tip_l":  [0.10, -0.13, 0.03]
+    },
+    "extra_chains": {
+      "tail": { "parent": "pelvis", "points": [[0, 0.12, 0.40], [0, 0.26, 0.44], [0, 0.40, 0.50]] }
+    }
+  },
+  "parts": [
+    { "name": "Torso",      "shape": "box",    "size": [0.36, 0.26, 0.40], "loc": [0, 0, 0.54], "rot_deg": [10, 0, 0], "material": "M_LW_ShadowBody", "bone": "spine_02" },
+    { "name": "ChestSpike", "shape": "cone",   "radius1": 0.08, "depth": 0.15, "loc": [0, -0.16, 0.55], "rot_deg": [-70, 0, 0], "verts": 4, "material": "M_LW_ShadowDetail", "bone": "spine_03" },
+    { "name": "Head",       "shape": "box",    "size": [0.28, 0.23, 0.20], "loc": [0, -0.05, 0.78], "rot_deg": [15, 0, 0], "material": "M_LW_ShadowBody", "bone": "head" },
+    { "name": "Horn_L",     "shape": "cone",   "radius1": 0.04, "depth": 0.23, "loc": [0.13, 0.03, 0.93], "rot_deg": [-30, 15, 0], "verts": 4, "material": "M_LW_ShadowDetail", "bone": "head", "mirror": true },
+    { "name": "Eye_L",      "shape": "sphere", "radius": 0.032, "loc": [0.077, -0.13, 0.82], "segments": 8, "rings": 6, "material": "M_LW_ShadowEyes", "bone": "head", "mirror": true },
+    { "name": "UpperArm_L", "shape": "box",    "size": [0.09, 0.09, 0.16], "loc": [0.17, -0.03, 0.53], "rot_deg": [15, 0, -18], "material": "M_LW_ShadowBody", "bone": "upperarm_l", "mirror": true },
+    { "name": "Forearm_L",  "shape": "box",    "size": [0.08, 0.08, 0.15], "loc": [0.22, -0.065, 0.40], "rot_deg": [18, 0, -12], "material": "M_LW_ShadowBody", "bone": "lowerarm_l", "mirror": true },
+    { "name": "Claw_L",     "shape": "cone",   "radius1": 0.06, "depth": 0.20, "loc": [0.26, -0.10, 0.26], "rot_deg": [60, 0, 15], "verts": 3, "material": "M_LW_AttackTell", "bone": "hand_l", "mirror": true },
+    { "name": "Thigh_L",    "shape": "box",    "size": [0.12, 0.12, 0.14], "loc": [0.10, 0, 0.29], "material": "M_LW_ShadowBody", "bone": "thigh_l", "mirror": true },
+    { "name": "Shin_L",     "shape": "box",    "size": [0.10, 0.10, 0.16], "loc": [0.10, 0, 0.145], "material": "M_LW_ShadowBody", "bone": "calf_l", "mirror": true },
+    { "name": "Foot_L",     "shape": "cone",   "radius1": 0.075, "radius2": 0.025, "depth": 0.10, "loc": [0.10, -0.05, 0.05], "verts": 4, "material": "M_LW_ShadowDetail", "bone": "foot_l", "mirror": true },
+    { "name": "Tail",       "shape": "cone",   "radius1": 0.06, "depth": 0.32, "loc": [0, 0.24, 0.44], "rot_deg": [-55, 0, 0], "verts": 4, "material": "M_LW_ShadowDetail", "bone": "tail_01" },
+    { "name": "TellOrb",    "shape": "sphere", "radius": 0.05, "loc": [0, -0.145, 0.55], "segments": 8, "rings": 6, "material": "M_LW_AttackTell", "bone": "spine_02" }
+  ],
+  "animations": {
+    "idle":   { "frames": 36, "breath": 0.02, "sway_deg": 5.0 },
+    "run":    { "frames": 14, "stride_deg": 55, "arm_deg": 25, "knee_deg": 60, "bob": 0.03, "lean_deg": 15 },
+    "attack": { "frames": 20, "arms": ["l", "r"], "windup_deg": 40, "strike_deg": -60, "torso_twist_deg": 0 },
+    "death":  { "frames": 30, "fall": "forward" }
+  }
+}

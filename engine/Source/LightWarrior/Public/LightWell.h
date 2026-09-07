@@ -5,6 +5,7 @@
 #include "LightWell.generated.h"
 
 class ALightWarriorCharacter;
+class UNiagaraComponent;
 class UPointLightComponent;
 class USphereComponent;
 class UStaticMeshComponent;
@@ -55,6 +56,18 @@ protected:
     TObjectPtr<UStaticMeshComponent> RestorationRingMesh;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+    TObjectPtr<UStaticMeshComponent> PurificationProgressRingMesh;
+
+    UPROPERTY()
+    TObjectPtr<UNiagaraComponent> PurifyingVfx;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+    TObjectPtr<UStaticMeshComponent> BeaconCoreMesh;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+    TObjectPtr<UPointLightComponent> BeaconLight;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     TObjectPtr<USphereComponent> PurificationSphere;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
@@ -96,6 +109,7 @@ private:
     void CompletePurification();
     void ExpandSacredCircle() const;
     void RepelNearbyShadows();
+    void RefreshWellVisuals();
 
     UPROPERTY()
     TObjectPtr<ALightWarriorCharacter> PurifyingCharacter;

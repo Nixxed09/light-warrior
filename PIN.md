@@ -2,7 +2,18 @@
 
 ## Current Focus
 
-UE5 is the active production environment (Unreal Editor 5.8 at `D:\Games\UE_5.8`). C++ compiles pass, the procedural arena spawns a playable slice, and the automated UE iteration loop (`tools/ue-loop.ps1`) produces screenshot evidence. The design hook is: `Bravery expands the light.`
+2026-09-07: execute the owner-approved GamesOS `QUALITY_RECOVERY_SPEC.md` (ProductOS master). First repair evidence integrity, then normal-input baseline, visual hierarchy, encounter feel, performance and reusable acceptance. Existing captures prove implemented systems; final visual quality and human comprehension remain unverified. `tools/test-ue-evidence.ps1` prevents scenario names/screenshots from manufacturing quality approvals.
+
+Current checkpoint: spawn-blocking unit/collision defects fixed; repeated normal-control
+victories now work in ~34 seconds. Initial camera/HUD/ground/VFX readability repairs
+are captured in `quality-readable-vfx-20260907-143903.png`. Next use
+`QUALITY_CONTRACT.json` for animated-hero qualification. Failure/retry and human
+quality gates remain open. Do not treat the historical completion prose below as
+September acceptance, and do not rebuild the map to apply a targeted scene repair.
+
+UE5 is the active production environment (Unreal Editor 5.8 at `D:\Games\UE_5.8`). The arena is now an authored map (`engine/Content/LightWarrior/Maps/L_LightWarrior_Arena.umap`, rebuildable via `tools/ue-build-arena-map.py`) set as GameDefaultMap/EditorStartupMap; the GameMode keeps only run-state and enemy/wave spawning. C++ compiles pass and the automated UE iteration loop (`tools/ue-loop.ps1`) passes all scenarios on the authored map, including the paced First Temple Run proof. The design hook is: `Bravery expands the light.`
+
+A concurrent animation-pipeline session delivers SK_LW_* skeletal meshes and A_LW_* animations into `engine/Content/LightWarrior/Characters/`; long game captures run through the `LWCap.exe` binary copy so that session's editor cleanup cannot kill them.
 
 The Vite/Three.js prototype remains in the repo as a legacy reference but is no longer the active build target.
 
@@ -12,7 +23,13 @@ Blender MCP → FBX → UE5 headless import is working. 6 asset packs (198 uasse
 
 ## Next Task
 
-`asset.material_quality_pass` — fix colors, PBR, emission, geometry, and lighting (Roadmap steps 1-5), then `playtest.first_10_seconds`.
+All three phases delivered implementations and staged captures. The visual-slice and fresh-player tasks were reopened on 2026-09-07 because the historical evidence below does not establish their full acceptance criteria.
+
+- Phase 1: authored arena map, automation subsystem, UMG title/pause/result shell, Enhanced Input, SaveGame persistence.
+- Phase 2: skeletal hero/imp/berserker with animations, weapon-traced 3-hit combo with hit-stop, NavMesh AI pathfinding, Niagara VFX, `asset.material_quality_pass` with Lumen, `combat.light_strike`, `system.sacred_circle`, `playtest.first_10_seconds` (`captures/first-10-seconds.mp4`).
+- Phase 3: music + ambience + SFX in session, Corruption Sovereign two-phase boss with enrage tell and shockwave (`captures/sovereign-phase2-proof.png`), settings menu with music/SFX/sensitivity sliders persisted to the save (`captures/settings-menu-proof.png`), `captures/vertical-slice.mp4` closing `quality.ue5_vertical_slice`, and a packaged Win64 build (`packaged/Windows/LightWarrior.exe`) completing a full run outside the editor (`captures/packaged-run-proof.png`). Packaging required `DirectoriesToAlwaysCook` in `DefaultGame.ini` because gameplay code loads audio/input/character/VFX assets by path.
+
+Next: recorded manual playtests against the paced baseline to tune hesitation points, route readability, and pressure; then broader content (more temples/bosses) once playtests confirm the slice.
 
 Both tasks should judge the build through the hook: safety, temptation, brave risk, power spike, and visible light expansion.
 

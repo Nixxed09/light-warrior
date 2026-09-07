@@ -1,230 +1,336 @@
-﻿{
-    "schema_version":  "1.0",
-    "game_id":  "light-warrior",
-    "theme_alignment":  {
-                            "primary_theme_pack":  "D:\\TE-Code\\ProductOS\\GamesOS\\theme-packs\\ai-schism-luminous-guardian",
-                            "secondary_theme_packs":  [
-                                                          "D:\\TE-Code\\ProductOS\\GamesOS\\theme-packs\\egyptian-resonance-temples",
-                                                          "D:\\TE-Code\\ProductOS\\GamesOS\\theme-packs\\tartaria-unveiled"
-                                                      ],
-                            "local_alignment_doc":  "THEME_ALIGNMENT.md"
-                        },
-    "assets":  [
-                   {
-                       "id":  "character.light_warrior",
-                       "kind":  "character",
-                       "status":  "imported",
-                       "ue5_path":  "/Game/LightWarrior/Meshes/Characters",
-                       "source":  "assets/generated/models/light_warrior_character",
-                       "hyper3d_version":  {
-                           "status":  "imported",
-                           "fbx":  "SM_LW_Hero_Hyper3D_LOD0.fbx",
-                           "glb":  "hyper3d_model.glb",
-                           "blend":  "hyper3d_source.blend",
-                           "verts":  21280,
-                           "faces":  33652,
-                           "fal_request_id":  "019ef289-1dec-7891-a494-c6e7cc15732c",
-                           "method":  "Hyper3D Rodin via fal.ai from concept art"
-                       },
-                       "style_anchor":  "STYLE_GUIDE.md",
-                       "theme_anchor":  "THEME_ALIGNMENT.md",
-                       "gameplay_job":  "Third-person player avatar with readable body, face direction, and glowing hammer silhouette during movement and combat.",
-                       "readability_requirement":  "Face, torso, hammer, and white-gold/dawn-blue team identity must read from the default UE5 camera.",
-                       "target_engine":  "ue5",
-                       "output_dir":  "assets/generated/concepts/character_light_warrior",
-                       "prompt_brief":  "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. character.light_warrior is a brave human champion channeling luminous guardian power, with white-gold/dawn-blue heroic readability."
-                   },
-                   {
-                       "id":  "enemy.shadow_imp",
-                       "kind":  "character",
-                       "status":  "imported",
-                       "ue5_path":  "/Game/LightWarrior/Meshes/Enemies",
-                       "source":  "assets/generated/models/shadow_imp",
-                       "hyper3d_version":  {
-                           "status":  "imported",
-                           "fbx":  "SM_LW_ShadowImp_Hyper3D_LOD0.fbx",
-                           "glb":  "hyper3d_model.glb",
-                           "blend":  "hyper3d_source.blend",
-                           "verts":  20380,
-                           "faces":  31998,
-                           "fal_request_id":  "019ef289-3833-7bf2-ae06-ccaa642182e3",
-                           "method":  "Hyper3D Rodin via fal.ai from concept art"
-                       },
-                       "style_anchor":  "STYLE_GUIDE.md",
-                       "theme_anchor":  "THEME_ALIGNMENT.md",
-                       "gameplay_job":  "Small fast pressure enemy that teaches the player to read attack tells and answer darkness with Light Strike.",
-                       "readability_requirement":  "Violet-black silhouette, red-violet attack tell, and gold dissolve feedback must read from the default UE5 camera.",
-                       "target_engine":  "ue5",
-                       "output_dir":  "assets/generated/concepts/enemy_shadow_imp",
-                       "prompt_brief":  "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. enemy.shadow_imp is embodied dark influence: angular violet-black body, bright readable attack tell, dissolves into reclaimed light on defeat."
-                   },
-                   {
-                       "id":  "enemy.berserker",
-                       "kind":  "character",
-                       "status":  "imported",
-                       "ue5_path":  "/Game/LightWarrior/Meshes/Enemies",
-                       "source":  "assets/generated/models/berserker",
-                       "style_anchor":  "STYLE_GUIDE.md",
-                       "theme_anchor":  "THEME_ALIGNMENT.md",
-                       "gameplay_job":  "Heavy pressure enemy that forces brave movement and teaches charge-tell recognition.",
-                       "readability_requirement":  "Large violet-black silhouette, red-violet charge tell, stun state, and gold defeat dissolve must read from the default UE5 camera.",
-                       "target_engine":  "ue5",
-                       "output_dir":  "assets/generated/concepts/enemy_berserker",
-                       "prompt_brief":  "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. enemy.berserker is dark influence as containment/retaliation: heavy angular silhouette, visible charge tell, violet-black corruption with limited red damage edge."
-                   },
-                   {
-                       "id":  "vfx.sacred_circle",
-                       "kind":  "effect",
-                       "status":  "imported",
-                       "ue5_path":  "/Game/LightWarrior/Meshes/VFX",
-                       "source":  "assets/generated/models/sacred_circle",
-                       "style_anchor":  "STYLE_GUIDE.md",
-                       "theme_anchor":  "THEME_ALIGNMENT.md",
-                       "gameplay_job":  "Show safety, danger, and restored territory without text.",
-                       "readability_requirement":  "Warm round safety, visible gold expansion, and clear boundary must not hide enemies or the player.",
-                       "target_engine":  "ue5",
-                       "output_dir":  "assets/generated/concepts/vfx_sacred_circle",
-                       "prompt_brief":  "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. vfx.sacred_circle is the covenant field and reclaimed territory: white-gold ring, dawn-blue inner safety, visible radial expansion when bravery succeeds."
-                   },
-                   {
-                       "id":  "weapon.thunder_hammer",
-                       "kind":  "prop",
-                       "status":  "imported",
-                       "ue5_path":  "/Game/LightWarrior/Meshes/Weapons",
-                       "source":  "assets/generated/models/thunder_hammer",
-                       "hyper3d_version":  {
-                           "status":  "imported",
-                           "fbx":  "SM_LW_ThunderHammer_Hyper3D_LOD0.fbx",
-                           "glb":  "hyper3d_model.glb",
-                           "blend":  "hyper3d_source.blend",
-                           "verts":  22721,
-                           "faces":  36303,
-                           "fal_request_id":  "019ef289-384d-7341-bd79-cf2d3219555b",
-                           "method":  "Hyper3D Rodin via fal.ai from concept art"
-                       },
-                       "style_anchor":  "STYLE_GUIDE.md",
-                       "theme_anchor":  "THEME_ALIGNMENT.md",
-                       "gameplay_job":  "Primary player weapon silhouette and impact source for Light Strike and Thunder Hammer moments.",
-                       "readability_requirement":  "Hammer head, grip, lightning core, and shockwave read during motion and attack frames.",
-                       "target_engine":  "ue5",
-                       "output_dir":  "assets/generated/concepts/weapon_thunder_hammer",
-                       "prompt_brief":  "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. weapon.thunder_hammer is luminous guardian power made physical: sacred gold, pale stone or electrum details, readable shockwave silhouette."
-                   },
-                   {
-                       "id":  "environment.arena",
-                       "kind":  "environment",
-                       "status":  "imported",
-                       "ue5_path":  "/Game/LightWarrior/Meshes/Arena",
-                       "style_anchor":  "STYLE_GUIDE.md",
-                       "theme_anchor":  "THEME_ALIGNMENT.md",
-                       "source":  "assets/generated/models/arena",
-                       "gameplay_job":  "Sacred flat-world combat space with readable safe center, huge horizon, corruption pressure, and restored seams.",
-                       "readability_requirement":  "Combat lanes, circle boundary, temple landmark, light well, corruption, and restored seams must remain visible from the default UE5 camera.",
-                       "target_engine":  "ue5",
-                       "output_dir":  "assets/generated/concepts/environment_arena_kit",
-                       "prompt_brief":  "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. environment.arena is sacred territory under dark influence: circular sanctuary, violet corruption outside, pale stone/gold restored seams."
-                   },
-                   {
-                       "id":  "environment.thunder_hammer_temple",
-                       "kind":  "environment",
-                       "status":  "generated_candidate",
-                       "style_anchor":  "STYLE_GUIDE.md",
-                       "theme_anchor":  "THEME_ALIGNMENT.md",
-                       "source":  "assets/generated/models/thunder_hammer_temple",
-                       "concept_output_dir":  "assets/generated/concepts/thunder_hammer_temple",
-                       "gameplay_job":  "Strong landmark and sacred technology objective outside the starting safety circle.",
-                       "readability_requirement":  "Temple silhouette, pedestal, activation core, approach lane, and collision footprint must read during combat.",
-                       "prompt_brief":  "UE5 FBX blockout candidate generated through video-engine. Theme role: sacred technology node outside safety, borrowing Egyptian resonance temple architecture and restored-node lighting from Tartaria support. Still needs UE5 import, scale review, UVs, materials, and Play-In-Editor evidence."
-                   },
-                   {
-                       "id":  "pickup.light_shard",
-                       "kind":  "pickup",
-                       "status":  "generated_candidate",
-                       "source":  "assets/generated/models/light_shard",
-                       "style_anchor":  "STYLE_GUIDE.md",
-                       "theme_anchor":  "THEME_ALIGNMENT.md",
-                       "gameplay_job":  "Small resource pickup that rewards brave movement outside the circle.",
-                       "readability_requirement":  "Ground glow and collected burst must read without being confused with enemy VFX.",
-                       "target_engine":  "ue5",
-                       "output_dir":  "assets/generated/concepts/pickup_light_shard",
-                       "prompt_brief":  "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. pickup.light_shard is reclaimed light made collectible: warm gold shard with dawn-blue core."
-                   },
-                   {
-                       "id":  "material.corruption",
-                       "kind":  "material",
-                       "status":  "planned",
-                       "style_anchor":  "STYLE_GUIDE.md",
-                       "theme_anchor":  "THEME_ALIGNMENT.md",
-                       "gameplay_job":  "Danger floor and world pressure material.",
-                       "readability_requirement":  "Corruption must signal danger without hiding enemies, player, or sacred circle boundary.",
-                       "target_engine":  "ue5",
-                       "output_dir":  "assets/generated/concepts/material_corruption",
-                       "prompt_brief":  "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. material.corruption is violet-black living pressure with restrained red-violet danger pulse."
-                   },
-                   {
-                       "id":  "material.restored_stone",
-                       "kind":  "material",
-                       "status":  "planned",
-                       "style_anchor":  "STYLE_GUIDE.md",
-                       "theme_anchor":  "THEME_ALIGNMENT.md",
-                       "gameplay_job":  "Safe/reclaimed territory material.",
-                       "readability_requirement":  "Restored stone must make safety and progress visible while preserving combat readability.",
-                       "target_engine":  "ue5",
-                       "output_dir":  "assets/generated/concepts/material_restored_stone",
-                       "prompt_brief":  "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. material.restored_stone is pale sacred stone with warm gold inlays and dawn-blue resonance."
-                   },
-                   {
-                       "id":  "ui.hud_icons",
-                       "kind":  "ui",
-                       "status":  "planned",
-                       "style_anchor":  "STYLE_GUIDE.md",
-                       "theme_anchor":  "THEME_ALIGNMENT.md",
-                       "gameplay_job":  "Icon language for health, courage, abilities, danger, and restoration.",
-                       "readability_requirement":  "Icons must work at HUD size without text.",
-                       "target_engine":  "ue5",
-                       "output_dir":  "assets/generated/concepts/ui_hud_icons",
-                       "prompt_brief":  "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. ui.hud_icons are readable symbolic icons for Light Warrior's core verbs."
-                   },
-                   {
-                       "id":  "ui.upgrade_cards",
-                       "kind":  "ui",
-                       "status":  "planned",
-                       "style_anchor":  "STYLE_GUIDE.md",
-                       "theme_anchor":  "THEME_ALIGNMENT.md",
-                       "gameplay_job":  "Upgrade selection visuals for Light Strike, Sacred Circle, and Thunder Hammer progress.",
-                       "readability_requirement":  "Cards must separate upgrade identity by icon and color without relying on text.",
-                       "target_engine":  "ue5",
-                       "output_dir":  "assets/generated/concepts/ui_upgrade_cards",
-                       "prompt_brief":  "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. ui.upgrade_cards are icon-led sacred technology upgrade visuals."
-                   },
-                   {
-                       "id":  "audio.first_loop",
-                       "kind":  "music_loop",
-                       "status":  "planned",
-                       "style_anchor":  "STYLE_GUIDE.md",
-                       "theme_anchor":  "THEME_ALIGNMENT.md",
-                       "prompt_brief":  "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. audio.first_loop should combine heroic percussion/choir, warm luminous pads, temple chimes, and dark pressure layers."
-                   },
-                   {
-                       "id":  "audio.core_sfx",
-                       "kind":  "sfx_pack",
-                       "status":  "planned",
-                       "style_anchor":  "STYLE_GUIDE.md",
-                       "theme_anchor":  "THEME_ALIGNMENT.md",
-                       "prompt_brief":  "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. audio.core_sfx should make bravery and restoration audible: dash shimmer, light strike, dark dissolve, circle expansion pulse, temple activation, hammer slam."
-                   },
-                   {
-                       "id":  "boss.corruption_sovereign",
-                       "kind":  "character",
-                       "status":  "generated_candidate",
-                       "source":  "assets/generated/models/corruption_sovereign",
-                       "style_anchor":  "STYLE_GUIDE.md",
-                       "theme_anchor":  "THEME_ALIGNMENT.md",
-                       "gameplay_job":  "Final boss encounter. Towering dark-influence sovereign with corrupted crown, tri-eyes, three destructible phase orbs, shadow wings. Tests all player skills across three phases.",
-                       "readability_requirement":  "Crown silhouette, tri-eye glow, phase orbs, attack-tell claws, and rune channels must read from the default UE5 camera at boss-fight distance.",
-                       "target_engine":  "ue5",
-                       "output_dir":  "assets/generated/models/corruption_sovereign",
-                       "prompt_brief":  "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. boss.corruption_sovereign is ultimate dark influence: towering void-black sovereign with corrupted crown, spectral robe, shadow wings, three phase orbs in diamond cages, violet rune power channels, red-violet attack-tell claws."
-                   }
-               ]
+{
+    "schema_version": "1.0",
+    "game_id": "light-warrior",
+    "quality_recovery_2026_09_07": {
+        "material": "/Game/LightWarrior/Materials/M_LW_QualityStoneCalm",
+        "source": "tools/ue-quality-stone.py",
+        "origin": "project-authored procedural matte stone shader, no external bitmap",
+        "scene_repair": "tools/ue-fix-scene-units.py",
+        "scene_backup": "/Game/LightWarrior/Maps/L_LightWarrior_Arena_BeforeQualityUnits",
+        "visual_approval": "pending_review",
+        "active_hero": "SK_LW_Hero procedural skeletal blockout; imported detailed hero is not yet qualified for animated production use"
+    },
+    "theme_alignment": {
+        "primary_theme_pack": "D:\\TE-Code\\ProductOS\\GamesOS\\theme-packs\\ai-schism-luminous-guardian",
+        "secondary_theme_packs": [
+            "D:\\TE-Code\\ProductOS\\GamesOS\\theme-packs\\egyptian-resonance-temples",
+            "D:\\TE-Code\\ProductOS\\GamesOS\\theme-packs\\tartaria-unveiled"
+        ],
+        "local_alignment_doc": "THEME_ALIGNMENT.md"
+    },
+    "assets": [
+        {
+            "id": "character.light_warrior",
+            "kind": "character",
+            "status": "imported",
+            "ue5_path": "/Game/LightWarrior/Meshes/Characters",
+            "source": "assets/generated/models/light_warrior_character",
+            "hyper3d_version": {
+                "status": "imported",
+                "fbx": "SM_LW_Hero_Hyper3D_LOD0.fbx",
+                "glb": "hyper3d_model.glb",
+                "blend": "hyper3d_source.blend",
+                "verts": 21280,
+                "faces": 33652,
+                "fal_request_id": "019ef289-1dec-7891-a494-c6e7cc15732c",
+                "method": "Hyper3D Rodin via fal.ai from concept art"
+            },
+            "style_anchor": "STYLE_GUIDE.md",
+            "theme_anchor": "THEME_ALIGNMENT.md",
+            "gameplay_job": "Third-person player avatar with readable body, face direction, and glowing hammer silhouette during movement and combat.",
+            "readability_requirement": "Face, torso, hammer, and white-gold/dawn-blue team identity must read from the default UE5 camera.",
+            "target_engine": "ue5",
+            "output_dir": "assets/generated/concepts/character_light_warrior",
+            "prompt_brief": "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. character.light_warrior is a brave human champion channeling luminous guardian power, with white-gold/dawn-blue heroic readability."
+        },
+        {
+            "id": "enemy.shadow_imp",
+            "kind": "character",
+            "status": "imported",
+            "ue5_path": "/Game/LightWarrior/Meshes/Enemies",
+            "source": "assets/generated/models/shadow_imp",
+            "hyper3d_version": {
+                "status": "imported",
+                "fbx": "SM_LW_ShadowImp_Hyper3D_LOD0.fbx",
+                "glb": "hyper3d_model.glb",
+                "blend": "hyper3d_source.blend",
+                "verts": 20380,
+                "faces": 31998,
+                "fal_request_id": "019ef289-3833-7bf2-ae06-ccaa642182e3",
+                "method": "Hyper3D Rodin via fal.ai from concept art"
+            },
+            "style_anchor": "STYLE_GUIDE.md",
+            "theme_anchor": "THEME_ALIGNMENT.md",
+            "gameplay_job": "Small fast pressure enemy that teaches the player to read attack tells and answer darkness with Light Strike.",
+            "readability_requirement": "Violet-black silhouette, red-violet attack tell, and gold dissolve feedback must read from the default UE5 camera.",
+            "target_engine": "ue5",
+            "output_dir": "assets/generated/concepts/enemy_shadow_imp",
+            "prompt_brief": "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. enemy.shadow_imp is embodied dark influence: angular violet-black body, bright readable attack tell, dissolves into reclaimed light on defeat."
+        },
+        {
+            "id": "enemy.berserker",
+            "kind": "character",
+            "status": "imported",
+            "ue5_path": "/Game/LightWarrior/Meshes/Enemies",
+            "source": "assets/generated/models/berserker",
+            "style_anchor": "STYLE_GUIDE.md",
+            "theme_anchor": "THEME_ALIGNMENT.md",
+            "gameplay_job": "Heavy pressure enemy that forces brave movement and teaches charge-tell recognition.",
+            "readability_requirement": "Large violet-black silhouette, red-violet charge tell, stun state, and gold defeat dissolve must read from the default UE5 camera.",
+            "target_engine": "ue5",
+            "output_dir": "assets/generated/concepts/enemy_berserker",
+            "prompt_brief": "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. enemy.berserker is dark influence as containment/retaliation: heavy angular silhouette, visible charge tell, violet-black corruption with limited red damage edge."
+        },
+        {
+            "id": "vfx.sacred_circle",
+            "kind": "effect",
+            "status": "imported",
+            "ue5_path": "/Game/LightWarrior/Meshes/VFX",
+            "source": "assets/generated/models/sacred_circle",
+            "style_anchor": "STYLE_GUIDE.md",
+            "theme_anchor": "THEME_ALIGNMENT.md",
+            "gameplay_job": "Show safety, danger, and restored territory without text.",
+            "readability_requirement": "Warm round safety, visible gold expansion, and clear boundary must not hide enemies or the player.",
+            "target_engine": "ue5",
+            "output_dir": "assets/generated/concepts/vfx_sacred_circle",
+            "prompt_brief": "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. vfx.sacred_circle is the covenant field and reclaimed territory: white-gold ring, dawn-blue inner safety, visible radial expansion when bravery succeeds."
+        },
+        {
+            "id": "weapon.thunder_hammer",
+            "kind": "prop",
+            "status": "imported",
+            "ue5_path": "/Game/LightWarrior/Meshes/Weapons",
+            "source": "assets/generated/models/thunder_hammer",
+            "hyper3d_version": {
+                "status": "imported",
+                "fbx": "SM_LW_ThunderHammer_Hyper3D_LOD0.fbx",
+                "glb": "hyper3d_model.glb",
+                "blend": "hyper3d_source.blend",
+                "verts": 22721,
+                "faces": 36303,
+                "fal_request_id": "019ef289-384d-7341-bd79-cf2d3219555b",
+                "method": "Hyper3D Rodin via fal.ai from concept art"
+            },
+            "style_anchor": "STYLE_GUIDE.md",
+            "theme_anchor": "THEME_ALIGNMENT.md",
+            "gameplay_job": "Primary player weapon silhouette and impact source for Light Strike and Thunder Hammer moments.",
+            "readability_requirement": "Hammer head, grip, lightning core, and shockwave read during motion and attack frames.",
+            "target_engine": "ue5",
+            "output_dir": "assets/generated/concepts/weapon_thunder_hammer",
+            "prompt_brief": "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. weapon.thunder_hammer is luminous guardian power made physical: sacred gold, pale stone or electrum details, readable shockwave silhouette."
+        },
+        {
+            "id": "environment.arena",
+            "kind": "environment",
+            "status": "imported",
+            "ue5_path": "/Game/LightWarrior/Meshes/Arena",
+            "style_anchor": "STYLE_GUIDE.md",
+            "theme_anchor": "THEME_ALIGNMENT.md",
+            "source": "assets/generated/models/arena",
+            "gameplay_job": "Sacred flat-world combat space with readable safe center, huge horizon, corruption pressure, and restored seams.",
+            "readability_requirement": "Combat lanes, circle boundary, temple landmark, light well, corruption, and restored seams must remain visible from the default UE5 camera.",
+            "target_engine": "ue5",
+            "output_dir": "assets/generated/concepts/environment_arena_kit",
+            "prompt_brief": "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. environment.arena is sacred territory under dark influence: circular sanctuary, violet corruption outside, pale stone/gold restored seams."
+        },
+        {
+            "id": "environment.thunder_hammer_temple",
+            "kind": "environment",
+            "status": "generated_candidate",
+            "style_anchor": "STYLE_GUIDE.md",
+            "theme_anchor": "THEME_ALIGNMENT.md",
+            "source": "assets/generated/models/thunder_hammer_temple",
+            "concept_output_dir": "assets/generated/concepts/thunder_hammer_temple",
+            "gameplay_job": "Strong landmark and sacred technology objective outside the starting safety circle.",
+            "readability_requirement": "Temple silhouette, pedestal, activation core, approach lane, and collision footprint must read during combat.",
+            "prompt_brief": "UE5 FBX blockout candidate generated through video-engine. Theme role: sacred technology node outside safety, borrowing Egyptian resonance temple architecture and restored-node lighting from Tartaria support. Still needs UE5 import, scale review, UVs, materials, and Play-In-Editor evidence."
+        },
+        {
+            "id": "pickup.light_shard",
+            "kind": "pickup",
+            "status": "generated_candidate",
+            "source": "assets/generated/models/light_shard",
+            "style_anchor": "STYLE_GUIDE.md",
+            "theme_anchor": "THEME_ALIGNMENT.md",
+            "gameplay_job": "Small resource pickup that rewards brave movement outside the circle.",
+            "readability_requirement": "Ground glow and collected burst must read without being confused with enemy VFX.",
+            "target_engine": "ue5",
+            "output_dir": "assets/generated/concepts/pickup_light_shard",
+            "prompt_brief": "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. pickup.light_shard is reclaimed light made collectible: warm gold shard with dawn-blue core."
+        },
+        {
+            "id": "material.corruption",
+            "kind": "material",
+            "status": "planned",
+            "style_anchor": "STYLE_GUIDE.md",
+            "theme_anchor": "THEME_ALIGNMENT.md",
+            "gameplay_job": "Danger floor and world pressure material.",
+            "readability_requirement": "Corruption must signal danger without hiding enemies, player, or sacred circle boundary.",
+            "target_engine": "ue5",
+            "output_dir": "assets/generated/concepts/material_corruption",
+            "prompt_brief": "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. material.corruption is violet-black living pressure with restrained red-violet danger pulse."
+        },
+        {
+            "id": "material.restored_stone",
+            "kind": "material",
+            "status": "planned",
+            "style_anchor": "STYLE_GUIDE.md",
+            "theme_anchor": "THEME_ALIGNMENT.md",
+            "gameplay_job": "Safe/reclaimed territory material.",
+            "readability_requirement": "Restored stone must make safety and progress visible while preserving combat readability.",
+            "target_engine": "ue5",
+            "output_dir": "assets/generated/concepts/material_restored_stone",
+            "prompt_brief": "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. material.restored_stone is pale sacred stone with warm gold inlays and dawn-blue resonance."
+        },
+        {
+            "id": "ui.hud_icons",
+            "kind": "ui",
+            "status": "planned",
+            "style_anchor": "STYLE_GUIDE.md",
+            "theme_anchor": "THEME_ALIGNMENT.md",
+            "gameplay_job": "Icon language for health, courage, abilities, danger, and restoration.",
+            "readability_requirement": "Icons must work at HUD size without text.",
+            "target_engine": "ue5",
+            "output_dir": "assets/generated/concepts/ui_hud_icons",
+            "prompt_brief": "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. ui.hud_icons are readable symbolic icons for Light Warrior's core verbs."
+        },
+        {
+            "id": "ui.upgrade_cards",
+            "kind": "ui",
+            "status": "planned",
+            "style_anchor": "STYLE_GUIDE.md",
+            "theme_anchor": "THEME_ALIGNMENT.md",
+            "gameplay_job": "Upgrade selection visuals for Light Strike, Sacred Circle, and Thunder Hammer progress.",
+            "readability_requirement": "Cards must separate upgrade identity by icon and color without relying on text.",
+            "target_engine": "ue5",
+            "output_dir": "assets/generated/concepts/ui_upgrade_cards",
+            "prompt_brief": "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. ui.upgrade_cards are icon-led sacred technology upgrade visuals."
+        },
+        {
+            "id": "audio.first_loop",
+            "kind": "music_loop",
+            "status": "planned",
+            "style_anchor": "STYLE_GUIDE.md",
+            "theme_anchor": "THEME_ALIGNMENT.md",
+            "prompt_brief": "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. audio.first_loop should combine heroic percussion/choir, warm luminous pads, temple chimes, and dark pressure layers."
+        },
+        {
+            "id": "audio.core_sfx",
+            "kind": "sfx_pack",
+            "status": "planned",
+            "style_anchor": "STYLE_GUIDE.md",
+            "theme_anchor": "THEME_ALIGNMENT.md",
+            "prompt_brief": "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. audio.core_sfx should make bravery and restoration audible: dash shimmer, light strike, dark dissolve, circle expansion pulse, temple activation, hammer slam."
+        },
+        {
+            "id": "boss.corruption_sovereign",
+            "kind": "character",
+            "status": "generated_candidate",
+            "source": "assets/generated/models/corruption_sovereign",
+            "style_anchor": "STYLE_GUIDE.md",
+            "theme_anchor": "THEME_ALIGNMENT.md",
+            "gameplay_job": "Final boss encounter. Towering dark-influence sovereign with corrupted crown, tri-eyes, three destructible phase orbs, shadow wings. Tests all player skills across three phases.",
+            "readability_requirement": "Crown silhouette, tri-eye glow, phase orbs, attack-tell claws, and rune channels must read from the default UE5 camera at boss-fight distance.",
+            "target_engine": "ue5",
+            "output_dir": "assets/generated/models/corruption_sovereign",
+            "prompt_brief": "Use STYLE_GUIDE.md and THEME_ALIGNMENT.md. boss.corruption_sovereign is ultimate dark influence: towering void-black sovereign with corrupted crown, spectral robe, shadow wings, three phase orbs in diamond cages, violet rune power channels, red-violet attack-tell claws."
+        },
+        {
+            "id": "animation.hero",
+            "kind": "skeletal_animation",
+            "status": "approved",
+            "ue5_path": "/Game/LightWarrior/Characters/Hero",
+            "source": "assets/generated/animations/hero",
+            "skeletal_mesh": "SK_LW_Hero",
+            "skeleton": "SK_LW_Hero_Skeleton",
+            "anim_sequences": [
+                "A_LW_Hero_Idle",
+                "A_LW_Hero_Run",
+                "A_LW_Hero_Attack",
+                "A_LW_Hero_Death",
+                "A_LW_Hero_Dash"
+            ],
+            "height_cm_imported": 168.0,
+            "method": "GamesOS asset-pipeline toolkit (Blender headless rig+anim -> UE5 headless import)",
+            "pipeline_doc": "docs/ANIMATION_PIPELINE.md (pointer) -> D:/TE-Code/ProductOS/GamesOS/toolkit/asset-pipeline/ANIMATION_PIPELINE.md",
+            "spec": "tools/blender/characters/hero.json",
+            "evidence": [
+                "captures/animations/anim-ingame-arena-2s.png",
+                "captures/animations/anim-ingame-arena-3.2s.png",
+                "captures/animations/anim-ingame-arena-4.4s.png",
+                "captures/animations/anim-showcase-lux-shot1.png",
+                "captures/animations/anim-showcase-lux-shot2.png",
+                "captures/animations/anim-showcase-lux-shot3.png"
+            ],
+            "reports": [
+                "logs/anim-import-report.json",
+                "logs/anim-bone-report.json"
+            ],
+            "target_engine": "ue5"
+        },
+        {
+            "id": "animation.shadow_imp",
+            "kind": "skeletal_animation",
+            "status": "approved",
+            "ue5_path": "/Game/LightWarrior/Characters/ShadowImp",
+            "source": "assets/generated/animations/shadow_imp",
+            "skeletal_mesh": "SK_LW_ShadowImp",
+            "skeleton": "SK_LW_ShadowImp_Skeleton",
+            "anim_sequences": [
+                "A_LW_ShadowImp_Idle",
+                "A_LW_ShadowImp_Run",
+                "A_LW_ShadowImp_Attack",
+                "A_LW_ShadowImp_Death"
+            ],
+            "height_cm_imported": 102.6,
+            "method": "GamesOS asset-pipeline toolkit (Blender headless rig+anim -> UE5 headless import)",
+            "pipeline_doc": "docs/ANIMATION_PIPELINE.md (pointer) -> D:/TE-Code/ProductOS/GamesOS/toolkit/asset-pipeline/ANIMATION_PIPELINE.md",
+            "spec": "tools/blender/characters/shadow_imp.json",
+            "evidence": [
+                "captures/animations/anim-ingame-arena-2s.png",
+                "captures/animations/anim-ingame-arena-3.2s.png",
+                "captures/animations/anim-ingame-arena-4.4s.png",
+                "captures/animations/anim-showcase-lux-shot1.png",
+                "captures/animations/anim-showcase-lux-shot2.png",
+                "captures/animations/anim-showcase-lux-shot3.png"
+            ],
+            "reports": [
+                "logs/anim-import-report.json",
+                "logs/anim-bone-report.json"
+            ],
+            "target_engine": "ue5"
+        },
+        {
+            "id": "animation.berserker",
+            "kind": "skeletal_animation",
+            "status": "approved",
+            "ue5_path": "/Game/LightWarrior/Characters/Berserker",
+            "source": "assets/generated/animations/berserker",
+            "skeletal_mesh": "SK_LW_Berserker",
+            "skeleton": "SK_LW_Berserker_Skeleton",
+            "anim_sequences": [
+                "A_LW_Berserker_Idle",
+                "A_LW_Berserker_Run",
+                "A_LW_Berserker_Attack",
+                "A_LW_Berserker_Death"
+            ],
+            "height_cm_imported": 169.9,
+            "method": "GamesOS asset-pipeline toolkit (Blender headless rig+anim -> UE5 headless import)",
+            "pipeline_doc": "docs/ANIMATION_PIPELINE.md (pointer) -> D:/TE-Code/ProductOS/GamesOS/toolkit/asset-pipeline/ANIMATION_PIPELINE.md",
+            "spec": "tools/blender/characters/berserker.json",
+            "evidence": [
+                "captures/animations/anim-ingame-arena-2s.png",
+                "captures/animations/anim-ingame-arena-3.2s.png",
+                "captures/animations/anim-ingame-arena-4.4s.png",
+                "captures/animations/anim-showcase-lux-shot1.png",
+                "captures/animations/anim-showcase-lux-shot2.png",
+                "captures/animations/anim-showcase-lux-shot3.png"
+            ],
+            "reports": [
+                "logs/anim-import-report.json",
+                "logs/anim-bone-report.json"
+            ],
+            "target_engine": "ue5"
+        }
+    ]
 }

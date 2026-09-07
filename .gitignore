@@ -1,6 +1,12 @@
 # Prototype dependencies/build output
 node_modules/
 dist/
+packaged/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
 
 # Logs and local captures
 *.log

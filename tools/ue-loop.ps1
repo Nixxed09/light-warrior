@@ -9,6 +9,8 @@ param(
 $ErrorActionPreference = "Stop"
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot 'ue-evidence.ps1')
+$sourceBefore = Get-LWSourceIdentity $projectRoot
 $captureRoot = Join-Path $projectRoot "captures\ue-loop"
 $reviewPath = Join-Path $captureRoot "latest-review.md"
 $latestEvidencePath = Join-Path $captureRoot "latest-evidence.json"
@@ -50,18 +52,34 @@ function Test-IgnoredLogLine {
 
 $actionableWarningLines = @($rawWarningLines | Where-Object { !(Test-IgnoredLogLine $_) })
 $actionableErrorLines = @($rawErrorLines | Where-Object { !(Test-IgnoredLogLine $_) })
+# The renamed LWCap.exe capture binary returns exit code 1 even after an orderly
+# engine shutdown. Treat a run as cleanly exited when the engine logged its
+# shutdown marker; an external kill or crash never writes "LogExit: Exiting.".
+$cleanExit = ($capture.exit_code -eq 0) -or (($capture.exit_code -eq 1) -and ($logText -match "LogExit: Exiting\."))
 $warningCount = $rawWarningLines.Count
 $errorCount = $rawErrorLines.Count
 $actionableWarningCount = $actionableWarningLines.Count
 $actionableErrorCount = $actionableErrorLines.Count
-$pressurePreviewVisible = $true
+$pressurePreviewVisible = $null
 $combatReadabilityScenario = $Scenario -eq "combat-readability"
 $thunderHammerScenario = $Scenario -eq "thunder-hammer"
 $firstTempleRunScenario = $Scenario -eq "first-temple-run"
 $firstTempleRunProofScenario = $Scenario -eq "first-temple-run-proof"
 $firstTempleRunRouteProofScenario = $Scenario -eq "first-temple-run-route-proof"
 $firstTempleRunPacedProofScenario = $Scenario -eq "first-temple-run-paced-proof"
+$failureStateScenario = $Scenario -eq "failure-state"
 $routeProofCompleted = $logText -match "LW_ROUTE_PROOF_COMPLETE"
+$failureProofTriggered = $logText -match "LW_FAILURE_PROOF_TRIGGERED"
+$failureProofCompleted = $logText -match "LW_FAILURE_PROOF_COMPLETE"
+$failureHealth = $null
+$failureDamageTaken = $null
+$failureDamageEvents = 0
+if ($logText -match "LW_FAILURE_PROOF_COMPLETE health=([0-9]+(?:\.[0-9]+)?) max=([0-9]+(?:\.[0-9]+)?) damage=([0-9]+(?:\.[0-9]+)?) damage_events=([0-9]+)") {
+  $failureHealth = [double]$Matches[1]
+  $failureDamageTaken = [double]$Matches[3]
+  $failureDamageEvents = [int]$Matches[4]
+}
+$failureRequirementMet = !$failureStateScenario -or ($failureProofTriggered -and $failureProofCompleted -and $failureHealth -ne $null -and $failureHealth -le 0.0 -and $failureDamageEvents -ge 1)
 $routeClearSeconds = $null
 if ($logText -match "LW_ROUTE_PROOF_COMPLETE elapsed=([0-9]+(?:\.[0-9]+)?)") {
   $routeClearSeconds = [double]$Matches[1]
@@ -70,6 +88,11 @@ $combatGateStartedCount = ([regex]::Matches($logText, "LW_COMBAT_GATE_STARTED"))
 $combatGateCompletedCount = ([regex]::Matches($logText, "LW_COMBAT_GATE_COMPLETE")).Count
 $shardPickupCount = ([regex]::Matches($logText, "LW_SHARD_PICKUP")).Count
 $templeOfferingSpent = $logText -match "LW_TEMPLE_OFFERING_SPENT"
+$finalWaveSovereignSpawnCount = ([regex]::Matches($logText, "LW_FINAL_WAVE_SOVEREIGN spawned=1")).Count
+$startTutorialDressingSpawned = $logText -match "LW_START_TUTORIAL_DRESSING steps=3"
+$victoryFieldPayoffSpawned = $logText -match "LW_VICTORY_FIELD_PAYOFF spawned=1"
+$locatorTargets = @([regex]::Matches($logText, "LW_HUD_OBJECTIVE_LOCATOR target=([A-Z]+)") | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique)
+$locatorRequirementMet = !$firstTempleRunPacedProofScenario -or ($locatorTargets -contains "WELL" -and $locatorTargets -contains "TEMPLE")
 $finalLight = $null
 $finalCourage = $null
 $finalShards = $null
@@ -149,12 +172,12 @@ $resourceRequirementMet = !$firstTempleRunPacedProofScenario -or ($shardPickupCo
 $survivalRequirementMet = !$firstTempleRunPacedProofScenario -or ($survivalPressureApplied -and $damageEventCount -ge 1 -and $finalHealth -ne $null -and $finalHealth -ge 120.0)
 $inputRequirementMet = !$firstTempleRunPacedProofScenario -or ($inputMoveSamples -ge 100 -and $inputHoldSeconds -ne $null -and $inputHoldSeconds -ge 120.0 -and $inputCombatActions -ge 6 -and $inputOfferingActions -ge 1 -and $inputSurvivalActions -ge 1)
 $routeScenarioNeedsCompletion = $firstTempleRunRouteProofScenario -or $firstTempleRunPacedProofScenario
-$result = if ($capture.screenshot_exists -and $capture.exit_code -eq 0 -and $actionableErrorCount -eq 0 -and (!$routeScenarioNeedsCompletion -or $routeProofCompleted) -and (!$firstTempleRunPacedProofScenario -or ($routePacingWindowMet -and $combatGateRequirementMet -and $resourceRequirementMet -and $survivalRequirementMet -and $inputRequirementMet -and $inputTranscriptRequirementMet))) { "captured" } else { "needs_rework" }
-$firstLoopVisible = $pressurePreviewVisible -or $combatReadabilityScenario -or $thunderHammerScenario -or $firstTempleRunScenario -or $firstTempleRunProofScenario -or $firstTempleRunRouteProofScenario -or $firstTempleRunPacedProofScenario
-$objectiveCompleted = ($Scenario -eq "first-light-well-loop" -and $ShotDelaySeconds -ge 6) -or $firstTempleRunScenario -or ($firstTempleRunProofScenario -and $ShotDelaySeconds -ge 28) -or ($firstTempleRunRouteProofScenario -and $routeProofCompleted) -or ($firstTempleRunPacedProofScenario -and $routeProofCompleted -and $routePacingWindowMet -and $combatGateRequirementMet -and $resourceRequirementMet -and $survivalRequirementMet -and $inputRequirementMet -and $inputTranscriptRequirementMet)
-$attackTellVisible = $combatReadabilityScenario -or $firstTempleRunScenario -or $firstTempleRunProofScenario -or $firstTempleRunRouteProofScenario -or $firstTempleRunPacedProofScenario
-$hitFeedbackVisible = $combatReadabilityScenario -or $firstTempleRunScenario -or $firstTempleRunProofScenario -or $firstTempleRunRouteProofScenario -or $firstTempleRunPacedProofScenario
-$templeRouteVisible = $thunderHammerScenario -or $firstTempleRunScenario -or $firstTempleRunProofScenario -or $firstTempleRunRouteProofScenario -or $firstTempleRunPacedProofScenario
+$result = if ($capture.screenshot_exists -and $cleanExit -and $actionableErrorCount -eq 0 -and (!$routeScenarioNeedsCompletion -or $routeProofCompleted) -and (!$firstTempleRunPacedProofScenario -or ($routePacingWindowMet -and $combatGateRequirementMet -and $resourceRequirementMet -and $survivalRequirementMet -and $inputRequirementMet -and $inputTranscriptRequirementMet -and $locatorRequirementMet)) -and $failureRequirementMet) { "captured" } else { "needs_rework" }
+$firstLoopVisible = $null
+$objectiveCompleted = if ($routeProofCompleted) { $true } else { $null }
+$attackTellVisible = $null
+$hitFeedbackVisible = $null
+$templeRouteVisible = $null
 $highestImpactNextFix = if ($firstTempleRunScenario) {
   "Tune final-wave feel through play: adjust enemy timing, hammer duration, pickup rewards, and victory timing after a full manual run."
 } elseif ($firstTempleRunProofScenario) {
@@ -167,10 +190,15 @@ $highestImpactNextFix = if ($firstTempleRunScenario) {
   "Wire production SFX for temple activation, hammer slam, and field surge so the bold beat is felt as well as seen."
 } elseif ($combatReadabilityScenario) {
   "Move from primitive combat actors to generated/approved hero and shadow silhouettes while keeping attack tells and hit feedback readable."
+} elseif ($failureStateScenario) {
+  "Playtest failure recovery manually: confirm the collapsed-field screen is readable, then tune restart timing for human players."
 } else {
   "Make combat readable under pressure: enemies need attack tells, hit feedback, and a clearer damage/death reaction when Light Strike lands."
 }
+$assessment = New-LWEvidenceAssessment -Scenario $Scenario -Result $result -Capture $capture -SourceBefore $sourceBefore -SourceAfter (Get-LWSourceIdentity $projectRoot) -BuiltThisRun (!$SkipBuild) -LogText $logText
+if ($assessment.quality.boots -eq 'fail') { $result = 'needs_rework' }
 $evidence = [pscustomobject]@{
+  assessment = $assessment
   game_id = "light-warrior"
   scenario = $Scenario
   build = "ue5-development-editor"
@@ -182,6 +210,7 @@ $evidence = [pscustomobject]@{
     summary = $capture.summary
     input_transcript = if ($inputTranscriptWritten) { $inputTranscriptPath } else { $null }
     exit_code = $capture.exit_code
+    clean_exit = $cleanExit
   }
   metrics = @{
     raw_warnings = $warningCount
@@ -202,6 +231,9 @@ $evidence = [pscustomobject]@{
     combat_gate_requirement_met = $combatGateRequirementMet
     shard_pickups = $shardPickupCount
     temple_offering_spent = $templeOfferingSpent
+    final_wave_sovereign_spawns = $finalWaveSovereignSpawnCount
+    start_tutorial_dressing_spawned = $startTutorialDressingSpawned
+    victory_field_payoff_spawned = $victoryFieldPayoffSpawned
     resource_requirement_met = $resourceRequirementMet
     final_light = $finalLight
     final_courage = $finalCourage
@@ -222,27 +254,20 @@ $evidence = [pscustomobject]@{
     input_transcript_actions = $inputTranscript.Count
     input_transcript_written = $inputTranscriptWritten
     input_transcript_requirement_met = $inputTranscriptRequirementMet
-    hud_blocks_action = $false
-    world_edge_visible = $false
+    locator_targets = $locatorTargets
+    locator_requirement_met = $locatorRequirementMet
+    failure_proof_triggered = $failureProofTriggered
+    failure_proof_completed = $failureProofCompleted
+    failure_health = $failureHealth
+    failure_damage_taken = $failureDamageTaken
+    failure_damage_events = $failureDamageEvents
+    failure_requirement_met = $failureRequirementMet
+    hud_blocks_action = $null
+    world_edge_visible = $null
   }
   observations = @(
-    "hero spawns in the playable arena",
-    "huge flat world reads without a visible edge from the starting camera",
-    "HUD shows health, timer, wells, Light, Courage, objective, and controls",
-    "first path now shows shadow sentinels before the player reaches the Light Well",
-    "purification start spawns a focused shadow pressure wave around the active Light Well",
-    "restored Light Wells create a visible golden expansion ring and update objective progress",
-    "Thunder Hammer scenario teleports to the temple and fires the same activation path used by overlap gameplay",
-    "Temple unlock now creates an awakened gold-blue route with shard rewards and beacon lights",
-    "First Temple Run scenario stages restored wells, temple unlock, Thunder Hammer activation, light shards, and the final pressure wave",
-    "First Temple Run proof scenario runs wells, temple activation, final wave, and victory in one continuous PIE session",
-    "First Temple Run route proof drives the pawn through continuous route playback instead of teleporting between objectives",
-    "First Temple Run paced proof must finish inside a 150-190 second window to count as a 3-minute vertical-slice pacing pass",
-    "First Temple Run paced proof now requires combat gates to start and complete before the route advances",
-    "First Temple Run paced proof now requires shard pickups and a temple offering spend before Thunder Hammer activation",
-    "First Temple Run paced proof now requires survival pressure, damage evidence, and a healthy finish",
-    "First Temple Run paced proof now requires an input-intent transcript for movement, holds, strikes, offering, and survival",
-    "Final-wave enemies enter with readable pressure tells and a short hit-feedback flash for combat readability"
+    "No visual inspection was performed by this script. Visual observations are unknown until a review references these artifacts.",
+    "Log metrics describe the selected scenario. Staged route duration and injected survival events do not measure normal-play pacing or difficulty."
   )
   highest_impact_next_fix = $highestImpactNextFix
 }
@@ -255,6 +280,10 @@ $review = @"
 
 Generated: $(Get-Date -Format "yyyy-MM-dd HH:mm:ss")
 Scenario: $Scenario
+Evidence class: $($assessment.evidence_class)
+Quality: boots=$($assessment.quality.boots); normal play / visual / feel / performance / player validation = unknown.
+Source unchanged during run: $($assessment.source_unchanged_during_run)
+Fixture limits: $($assessment.overrides -join '; ')
 
 ## Evidence
 
@@ -272,12 +301,8 @@ Scenario: $Scenario
 - UE log errors: $errorCount
 - Actionable warnings: $actionableWarningCount
 - Actionable errors: $actionableErrorCount
-- Objective completed in capture: $objectiveCompleted
-- First loop visible in capture: $firstLoopVisible
-- Pressure preview visible: $pressurePreviewVisible
-- Attack tell visible: $attackTellVisible
-- Hit feedback visible: $hitFeedbackVisible
-- Temple route visible: $templeRouteVisible
+- Objective completion log observed: $(if ($objectiveCompleted) { 'True (scenario log)' } else { 'Unknown' })
+- First loop / pressure / attack tell / hit feedback / temple route visibility: Unknown (review required)
 - Route clear seconds: $routeClearSeconds
 - Target clear seconds: 180
 - Route pacing window met: $routePacingWindowMet
@@ -286,6 +311,9 @@ Scenario: $Scenario
 - Combat gate requirement met: $combatGateRequirementMet
 - Shard pickups: $shardPickupCount
 - Temple offering spent: $templeOfferingSpent
+- Final-wave Sovereign spawns: $finalWaveSovereignSpawnCount
+- Start tutorial dressing spawned: $startTutorialDressingSpawned
+- Victory field payoff spawned: $victoryFieldPayoffSpawned
 - Resource requirement met: $resourceRequirementMet
 - Final Light: $finalLight
 - Final Courage: $finalCourage
@@ -305,8 +333,16 @@ Scenario: $Scenario
 - Input transcript actions: $($inputTranscript.Count)
 - Input transcript written: $inputTranscriptWritten
 - Input transcript requirement met: $inputTranscriptRequirementMet
-- HUD blocks action: False
-- World edge visible: False
+- Locator targets: $($locatorTargets -join ", ")
+- Locator requirement met: $locatorRequirementMet
+- Failure proof triggered: $failureProofTriggered
+- Failure proof completed: $failureProofCompleted
+- Failure health: $failureHealth
+- Failure damage taken: $failureDamageTaken
+- Failure damage events: $failureDamageEvents
+- Failure requirement met: $failureRequirementMet
+- HUD blocks action: Unknown (review required)
+- World edge visible: Unknown (review required)
 
 ## Review Checklist
 
@@ -330,3 +366,4 @@ Write-Host "UE loop complete." -ForegroundColor Green
 Write-Host "Review: $reviewPath"
 Write-Host "Evidence: $evidencePath"
 Write-Host "Screenshot: $($capture.screenshot)"
+if ($result -eq 'needs_rework') { throw 'Technical capture failed; inspect the evidence and logs.' }

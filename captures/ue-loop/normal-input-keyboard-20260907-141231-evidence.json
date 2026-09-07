@@ -1,0 +1,142 @@
+{
+    "assessment":  {
+                       "schema_version":  "2.0",
+                       "created_at":  "2026-09-07T20:13:41.5334033Z",
+                       "evidence_class":  "scripted_fixture",
+                       "source_before":  {
+                                             "revision":  "d4676d6fdaf61153f97003a2eff9959bdd42a4db",
+                                             "runtime_inputs_sha256":  "89dcd09bd32b6761416aff7c54e5a144d40d79972d17db5070d3e4f08068ef66",
+                                             "input_files":  493,
+                                             "scope":  "engine/Source, engine/Config, engine/Content, engine project, tools (includes untracked runtime inputs)"
+                                         },
+                       "source_after":  {
+                                            "revision":  "d4676d6fdaf61153f97003a2eff9959bdd42a4db",
+                                            "runtime_inputs_sha256":  "89dcd09bd32b6761416aff7c54e5a144d40d79972d17db5070d3e4f08068ef66",
+                                            "input_files":  493,
+                                            "scope":  "engine/Source, engine/Config, engine/Content, engine project, tools (includes untracked runtime inputs)"
+                                        },
+                       "source_unchanged_during_run":  true,
+                       "built_this_run":  true,
+                       "artifacts":  [
+                                         {
+                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\normal-input-keyboard-20260907-141231.png",
+                                             "bytes":  888338,
+                                             "sha256":  "01cc98b8d169c7a71e30323ce40311e9d7e4ae8495936ed32369e3283620e3e5"
+                                         },
+                                         {
+                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\normal-input-keyboard-20260907-141231.log",
+                                             "bytes":  217500,
+                                             "sha256":  "f258252a5b4a5ae182f5a5e99bedd7ed2e5440c234856507f2aebe054d6bcf3d"
+                                         }
+                                     ],
+                       "engine_binary":  {
+                                             "path":  "D:\\Games\\UE_5.8\\Engine\\Binaries\\Win64\\LWCap.exe",
+                                             "bytes":  512952,
+                                             "sha256":  "bd2f48d592d69fc04b55b2813cb09d0d4d728bc462e7df3ba142e3f2662d1d97"
+                                         },
+                       "game_module":  {
+                                           "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\engine\\Binaries\\Win64\\UnrealEditor-LightWarrior.dll",
+                                           "bytes":  941056,
+                                           "sha256":  "20c6f9e811c130962d35fc6b77bfec2927634d50a1864c0bbc257519d68a8350"
+                                       },
+                       "overrides":  [
+                                         "Legacy fixture may stage positions, use movement bypasses, directly activate objectives, inject damage, force enemy deaths and prescribe waits. Not normal-play or pacing evidence."
+                                     ],
+                       "quality":  {
+                                       "boots":  "fail",
+                                       "normal_play":  "unknown",
+                                       "visual":  "unknown",
+                                       "feel":  "unknown",
+                                       "performance":  "unknown",
+                                       "player_validation":  "unknown"
+                                   },
+                       "review":  {
+                                      "status":  "unknown",
+                                      "reviewer":  null,
+                                      "observations":  [
+
+                                                       ],
+                                      "evidence":  [
+
+                                                   ]
+                                  },
+                       "limitations":  [
+                                           "Technical capture only; no visual or human review is implied.",
+                                           "Source and binary hashes identify this run but an old skipped build is not proof that current C++ was compiled.",
+                                           "Legacy records without this classification remain unreviewed."
+                                       ]
+                   },
+    "game_id":  "light-warrior",
+    "scenario":  "normal-input",
+    "build":  "ue5-development-editor",
+    "result":  "needs_rework",
+    "capture":  {
+                    "clean_exit":  true,
+                    "exit_code":  1,
+                    "input_transcript":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\normal-input-keyboard-20260907-141231-input-transcript.json",
+                    "screenshot":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\normal-input-keyboard-20260907-141231.png",
+                    "screenshot_exists":  true,
+                    "summary":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\normal-input-keyboard-20260907-141231.json",
+                    "log":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\normal-input-keyboard-20260907-141231.log"
+                },
+    "metrics":  {
+                    "victory_field_payoff_spawned":  false,
+                    "final_light":  null,
+                    "input_hold_seconds":  null,
+                    "first_loop_visible":  null,
+                    "failure_proof_triggered":  false,
+                    "start_tutorial_dressing_spawned":  false,
+                    "failure_requirement_met":  true,
+                    "actionable_warnings":  3,
+                    "hit_feedback_visible":  null,
+                    "temple_offering_spent":  false,
+                    "combat_gates_completed":  0,
+                    "survival_requirement_met":  true,
+                    "input_transcript_requirement_met":  true,
+                    "route_pacing_window_met":  false,
+                    "failure_damage_events":  0,
+                    "final_shards":  null,
+                    "route_clear_seconds":  null,
+                    "hud_blocks_action":  null,
+                    "final_wave_sovereign_spawns":  0,
+                    "world_edge_visible":  null,
+                    "combat_gate_requirement_met":  true,
+                    "final_max_health":  null,
+                    "attack_tell_visible":  null,
+                    "shard_pickups":  0,
+                    "final_health":  null,
+                    "final_aether":  null,
+                    "resource_requirement_met":  true,
+                    "input_transcript_actions":  20,
+                    "raw_errors":  4,
+                    "actionable_errors":  1,
+                    "combat_gates_started":  0,
+                    "failure_proof_completed":  false,
+                    "temple_route_visible":  null,
+                    "failure_health":  null,
+                    "damage_events":  0,
+                    "raw_warnings":  25,
+                    "input_combat_actions":  0,
+                    "input_requirement_met":  true,
+                    "locator_requirement_met":  true,
+                    "input_move_samples":  0,
+                    "final_courage":  null,
+                    "survival_pressure_applied":  false,
+                    "input_survival_actions":  0,
+                    "input_transcript_written":  true,
+                    "input_offering_actions":  0,
+                    "target_clear_seconds":  180,
+                    "pressure_preview_visible":  null,
+                    "failure_damage_taken":  null,
+                    "objective_completed":  null,
+                    "total_damage_taken":  null,
+                    "locator_targets":  [
+                                            "WELL"
+                                        ]
+                },
+    "observations":  [
+                         "No visual inspection was performed by this script. Visual observations are unknown until a review references these artifacts.",
+                         "Log metrics describe the selected scenario. Staged route duration and injected survival events do not measure normal-play pacing or difficulty."
+                     ],
+    "highest_impact_next_fix":  "Make combat readable under pressure: enemies need attack tells, hit feedback, and a clearer damage/death reaction when Light Strike lands."
+}

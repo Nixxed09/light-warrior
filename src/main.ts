@@ -138,6 +138,7 @@ const allyWarriors: AllyWarrior[] = [];
 const covenantRings: THREE.Mesh[] = [];
 const covenantSpokes: THREE.Mesh[] = [];
 const restoredSeams: THREE.Mesh[] = [];
+const weaponChargeMax = 100;
 const corruptionShards: THREE.Mesh[] = [];
 
 let state: GameState = "menu";
@@ -156,6 +157,7 @@ let strikeCooldown = 0;
 let hammerTimer = 0;
 let lanceCooldown = 0;
 let weaponMode: WeaponMode = "blade";
+let weaponCharge: Record<WeaponMode, number> = { blade: 0, hammer: 0, lance: 0 };
 let comboStep = 0;
 let comboTimer = 0;
 let weaponPoseTimer = 0;
@@ -853,6 +855,7 @@ function startRun() {
   comboStep = 0;
   comboTimer = 0;
   weaponPoseTimer = 0;
+  weaponCharge = { blade: 0, hammer: 0, lance: 0 };
   attackArcTimer = 0;
   attackArc.visible = false;
   hammerTimer = 0;
@@ -1401,23 +1404,26 @@ function tryStrike() {
 function strike() {
   weaponPoseTimer = weaponMode === "hammer" ? 0.24 : weaponMode === "lance" ? 0.18 : 0.14;
   if (weaponMode === "lance") {
-    strikeLance();
+    strikeLance(consumeWeaponCharge("lance"));
     return;
   }
 
   const empowered = hammerTimer > 0;
   const isHammer = weaponMode === "hammer";
   const isComboFinisher = weaponMode === "blade" && comboStep === 2;
-  const range = isHammer ? (empowered ? 8.8 : 6.6) : isComboFinisher ? 5.6 : 4.8;
-  const closeHitRange = isHammer ? (empowered ? 3.15 : 2.7) : 2.1;
-  const damage = isHammer ? (empowered ? 4 : 2) : isComboFinisher ? 2 : 1;
-  const knockbackForce = isHammer ? (empowered ? 4.2 : 2.7) : isComboFinisher ? 2.2 : 1.25;
+  const chargedStrike = consumeWeaponCharge(weaponMode);
+  const range = isHammer
+    ? (empowered ? 8.8 : 6.6) + (chargedStrike ? 2.2 : 0)
+    : (isComboFinisher ? 5.6 : 4.8) + (chargedStrike ? 1.6 : 0);
+  const closeHitRange = isHammer ? (empowered ? 3.15 : 2.7) + (chargedStrike ? 0.6 : 0) : 2.1;
+  const damage = isHammer ? (empowered ? 4 : 2) + (chargedStrike ? 2 : 0) : (isComboFinisher ? 2 : 1) + (chargedStrike ? 2 : 0);
+  const knockbackForce = isHammer ? (empowered ? 4.2 : 2.7) + (chargedStrike ? 1.8 : 0) : (isComboFinisher ? 2.2 : 1.25) + (chargedStrike ? 1.3 : 0);
   const hitOrigin = playerPosition.clone();
   const facing = new THREE.Vector3(Math.sin(player.rotation.y), 0, Math.cos(player.rotation.y));
   const forward = getAssistedAttackDirection(hitOrigin, facing, range, closeHitRange);
   player.rotation.y = Math.atan2(forward.x, forward.z);
   const hits: Array<{ enemy: Enemy; distance: number }> = [];
-  const arcDot = isHammer ? -0.04 : isComboFinisher ? 0.08 : 0.26;
+  const arcDot = isHammer ? (chargedStrike ? -0.18 : -0.04) : isComboFinisher || chargedStrike ? 0.08 : 0.26;
 
   for (const enemy of enemies) {
     const toEnemy = enemy.mesh.position.clone().sub(hitOrigin);
@@ -1432,9 +1438,16 @@ function strike() {
   hits.sort((a, b) => a.distance - b.distance);
   const treeHits = getTreesInArc(hitOrigin, forward, range, closeHitRange, arcDot);
 
-  showAttackArc(hits.length + treeHits.length > 0, isHammer ? (empowered ? 1.92 : 1.45) : isComboFinisher ? 1.16 : 1, isHammer ? 5 : 9);
+  showAttackArc(
+    hits.length + treeHits.length > 0,
+    isHammer ? (empowered ? 1.92 : 1.45) + (chargedStrike ? 0.55 : 0) : isComboFinisher || chargedStrike ? 1.18 : 1,
+    isHammer ? 5 : chargedStrike ? 13 : 9
+  );
 
-  if (isHammer && empowered) {
+  if (chargedStrike) {
+    burst(playerPosition, isHammer ? 0x8eeaff : 0xfff0ad, isHammer ? 44 : 30, isHammer ? 16 : 10);
+    showFloatingText(isHammer ? "THUNDERFALL" : "RADIANT COMBO", playerPosition.clone().setY(4.4), isHammer ? 0x8eeaff : 0xfff0ad);
+  } else if (isHammer && empowered) {
     burst(playerPosition, 0x74d7ff, 32, 13);
     lightRadius = Math.min(27, lightRadius + 1.3);
   } else if (isHammer) {
@@ -1451,6 +1464,10 @@ function strike() {
     damageTree(tree);
   }
 
+  if (chargedStrike && isHammer) {
+    hammerShockwave(range + 2.5);
+  }
+
   if (hits.length === 0 && treeHits.length === 0) {
     showFloatingText(isHammer ? "SMASH" : "SWING", hitOrigin.clone().add(forward.clone().multiplyScalar(2.8)), isHammer ? 0x9ee7ff : 0xfff0ad);
   }
@@ -1461,9 +1478,10 @@ function strike() {
   }
 }
 
-function strikeLance() {
-  const range = hammerTimer > 0 ? 18 : 14;
-  const damage = hammerTimer > 0 ? 3 : 2;
+function strikeLance(chargedStrike: boolean) {
+  const range = (hammerTimer > 0 ? 18 : 14) + (chargedStrike ? 8 : 0);
+  const damage = (hammerTimer > 0 ? 3 : 2) + (chargedStrike ? 2 : 0);
+  const beamWidth = chargedStrike ? 0.82 : 0.42;
   const hitOrigin = playerPosition.clone();
   const facing = new THREE.Vector3(Math.sin(player.rotation.y), 0, Math.cos(player.rotation.y));
   const forward = getAssistedAttackDirection(hitOrigin, facing, range, 1.4);
@@ -1476,20 +1494,21 @@ function strikeLance() {
     if (forwardDistance < 0.4 || forwardDistance > range + enemy.hitRadius) continue;
     const closest = forward.clone().multiplyScalar(forwardDistance);
     const sideDistance = toEnemy.sub(closest).length();
-    if (sideDistance <= enemy.hitRadius + 0.42) hits.push({ enemy, forwardDistance, sideDistance });
+    if (sideDistance <= enemy.hitRadius + beamWidth) hits.push({ enemy, forwardDistance, sideDistance });
   }
   hits.sort((a, b) => a.forwardDistance - b.forwardDistance);
-  const pierced = hits.slice(0, hammerTimer > 0 ? 4 : 3);
-  const treeHits = getTreesInLance(hitOrigin, forward, range).slice(0, hammerTimer > 0 ? 3 : 2);
+  const pierced = hits.slice(0, chargedStrike ? 8 : hammerTimer > 0 ? 4 : 3);
+  const treeHits = getTreesInLance(hitOrigin, forward, range, beamWidth).slice(0, chargedStrike ? 6 : hammerTimer > 0 ? 3 : 2);
 
   const lastEnemyDistance = pierced.length > 0 ? pierced[pierced.length - 1].forwardDistance : 0;
   const lastTreeDistance = treeHits.length > 0 ? treeHits[treeHits.length - 1].forwardDistance : 0;
   const beamDistance = Math.max(lastEnemyDistance, lastTreeDistance);
-  showLanceBeam(hitOrigin, forward, beamDistance > 0 ? Math.min(range, beamDistance + 1.4) : range);
-  burst(hitOrigin.clone().add(forward.clone().multiplyScalar(1.5)), 0x74d7ff, 14, 8);
+  showLanceBeam(hitOrigin, forward, beamDistance > 0 ? Math.min(range, beamDistance + 1.4) : range, chargedStrike);
+  burst(hitOrigin.clone().add(forward.clone().multiplyScalar(1.5)), chargedStrike ? 0xd8fbff : 0x74d7ff, chargedStrike ? 28 : 14, chargedStrike ? 13 : 8);
+  if (chargedStrike) showFloatingText("PRISM LANCE", hitOrigin.clone().add(forward.clone().multiplyScalar(5.4)), 0x8eeaff);
 
   for (const { enemy } of pierced) {
-    damageEnemy(enemy, damage, 1.05, 0.12);
+    damageEnemy(enemy, damage, chargedStrike ? 2.0 : 1.05, chargedStrike ? 0.2 : 0.12);
   }
 
   for (const { tree } of treeHits) {
@@ -1497,6 +1516,17 @@ function strikeLance() {
   }
 
   if (pierced.length === 0 && treeHits.length === 0) showFloatingText("LANCE", hitOrigin.clone().add(forward.clone().multiplyScalar(4.2)), 0x74d7ff);
+}
+
+function hammerShockwave(radius: number) {
+  for (const enemy of [...enemies]) {
+    const distance = enemy.mesh.position.clone().sub(playerPosition).setY(0).length();
+    if (distance <= radius + enemy.hitRadius) damageEnemy(enemy, 2, 3.5, 0.26);
+  }
+
+  for (const tree of getTreesInRadius(playerPosition, radius)) {
+    damageTree(tree);
+  }
 }
 
 function damageEnemy(enemy: Enemy, damage: number, knockbackForce: number, stun: number) {
@@ -1546,7 +1576,7 @@ function getTreesInArc(origin: THREE.Vector3, forward: THREE.Vector3, range: num
   return hits.sort((a, b) => a.distance - b.distance);
 }
 
-function getTreesInLance(origin: THREE.Vector3, forward: THREE.Vector3, range: number) {
+function getTreesInLance(origin: THREE.Vector3, forward: THREE.Vector3, range: number, beamWidth = 0.42) {
   const hits: Array<{ tree: TreeResource; forwardDistance: number; sideDistance: number }> = [];
   for (const tree of trees) {
     if (!tree.mesh.visible) continue;
@@ -1555,9 +1585,13 @@ function getTreesInLance(origin: THREE.Vector3, forward: THREE.Vector3, range: n
     if (forwardDistance < 0.4 || forwardDistance > range + tree.hitRadius) continue;
     const closest = forward.clone().multiplyScalar(forwardDistance);
     const sideDistance = toTree.sub(closest).length();
-    if (sideDistance <= tree.hitRadius + 0.42) hits.push({ tree, forwardDistance, sideDistance });
+    if (sideDistance <= tree.hitRadius + beamWidth) hits.push({ tree, forwardDistance, sideDistance });
   }
   return hits.sort((a, b) => a.forwardDistance - b.forwardDistance);
+}
+
+function getTreesInRadius(origin: THREE.Vector3, radius: number) {
+  return trees.filter((tree) => tree.mesh.visible && tree.mesh.position.clone().sub(origin).setY(0).length() <= radius + tree.hitRadius);
 }
 
 function damageTree(tree: TreeResource) {
@@ -1571,6 +1605,7 @@ function damageTree(tree: TreeResource) {
   }
 
   branches += tree.reward;
+  addWeaponCharge(tree.size === "big" ? 16 : 10);
   tree.mesh.visible = false;
   tree.respawnTimer = 15;
   burst(tree.mesh.position.clone().setY(1.6), 0xffd76d, tree.size === "big" ? 30 : 22, tree.size === "big" ? 11 : 8);
@@ -1786,12 +1821,41 @@ function cycleWeapon() {
   }
 }
 
+function addWeaponCharge(amount: number) {
+  const previous = weaponCharge[weaponMode];
+  weaponCharge[weaponMode] = Math.min(weaponChargeMax, previous + amount);
+  if (previous < weaponChargeMax && weaponCharge[weaponMode] >= weaponChargeMax) {
+    showFloatingText(`${getWeaponName(weaponMode).toUpperCase()} READY`, playerPosition.clone().setY(4.2), getWeaponColor(weaponMode));
+    burst(playerPosition, getWeaponColor(weaponMode), 24, 9);
+  }
+}
+
+function consumeWeaponCharge(mode: WeaponMode) {
+  if (weaponCharge[mode] < weaponChargeMax) return false;
+  weaponCharge[mode] = 0;
+  return true;
+}
+
+function getWeaponName(mode: WeaponMode) {
+  if (mode === "blade") return "Blade";
+  if (mode === "hammer") return "Hammer";
+  return "Lance";
+}
+
+function getWeaponColor(mode: WeaponMode) {
+  if (mode === "blade") return 0xfff0ad;
+  if (mode === "hammer") return 0x8eeaff;
+  return 0x74d7ff;
+}
+
 function updateWeaponPose(attacking: boolean) {
   sword.visible = weaponMode === "blade";
   battleHammer.visible = weaponMode === "hammer";
   lightLance.visible = weaponMode === "lance";
 
-  const pulse = hammerTimer > 0 ? 1 + Math.sin(elapsed * 13) * 0.08 : 1;
+  const chargedPulse = weaponCharge[weaponMode] >= weaponChargeMax ? 1 + Math.sin(elapsed * 18) * 0.12 : 1;
+  const templePulseScale = hammerTimer > 0 ? 1 + Math.sin(elapsed * 13) * 0.08 : 1;
+  const pulse = chargedPulse * templePulseScale;
   sword.scale.setScalar(weaponMode === "blade" ? pulse : 1);
   battleHammer.scale.setScalar(weaponMode === "hammer" ? pulse : 1);
   lightLance.scale.setScalar(weaponMode === "lance" ? pulse : 1);
@@ -1815,6 +1879,7 @@ function killEnemy(enemy: Enemy) {
   const index = enemies.indexOf(enemy);
   if (index >= 0) enemies.splice(index, 1);
   const isBoss = enemy.kind === "boss";
+  addWeaponCharge(isBoss ? 100 : enemy.kind === "warden" ? 32 : enemy.kind === "berserker" ? 24 : 18);
   burst(enemy.mesh.position, getEnemyBurstColor(enemy.kind), isBoss ? 70 : enemy.kind === "imp" ? 18 : 28, isBoss ? 16 : 9);
   showFloatingText(isBoss ? "DARK CORE BROKEN" : "LIGHT RECLAIMED", enemy.mesh.position.clone().setY(enemy.height + 0.35), isBoss ? 0xfff0ad : getEnemyBurstColor(enemy.kind));
   scene.remove(enemy.mesh);
@@ -2051,14 +2116,14 @@ function updateAttackArc(delta: number) {
   if (attackArcTimer <= 0) attackArc.visible = false;
 }
 
-function showLanceBeam(origin: THREE.Vector3, forward: THREE.Vector3, length: number) {
+function showLanceBeam(origin: THREE.Vector3, forward: THREE.Vector3, length: number, chargedStrike = false) {
   const midpoint = origin.clone().add(forward.clone().multiplyScalar(length / 2));
   const beam = new THREE.Mesh(
-    new THREE.BoxGeometry(0.18, 0.18, length),
+    new THREE.BoxGeometry(chargedStrike ? 0.42 : 0.18, chargedStrike ? 0.32 : 0.18, length),
     new THREE.MeshBasicMaterial({
-      color: 0x8eeaff,
+      color: chargedStrike ? 0xd8fbff : 0x8eeaff,
       transparent: true,
-      opacity: 0.9,
+      opacity: chargedStrike ? 0.96 : 0.9,
       depthWrite: false,
       blending: THREE.AdditiveBlending
     })
@@ -2069,13 +2134,13 @@ function showLanceBeam(origin: THREE.Vector3, forward: THREE.Vector3, length: nu
   scene.add(beam);
   particles.push({
     mesh: beam,
-    velocity: new THREE.Vector3(0, 1.2, 0),
-    life: 0.18,
-    maxLife: 0.18
+    velocity: new THREE.Vector3(0, chargedStrike ? 1.8 : 1.2, 0),
+    life: chargedStrike ? 0.28 : 0.18,
+    maxLife: chargedStrike ? 0.28 : 0.18
   });
 
   const flare = new THREE.Mesh(
-    new THREE.SphereGeometry(0.34, 12, 8),
+    new THREE.SphereGeometry(chargedStrike ? 0.58 : 0.34, 12, 8),
     new THREE.MeshBasicMaterial({
       color: 0xd8fbff,
       transparent: true,
@@ -2464,16 +2529,17 @@ function getEnemyTimerText() {
 
 function getWeaponHudText() {
   const empowered = hammerTimer > 0 ? "*" : "";
+  const charge = weaponCharge[weaponMode] >= weaponChargeMax ? "READY" : `${Math.round(weaponCharge[weaponMode])}%`;
   if (weaponMode === "blade") {
-    return `Blade ${comboStep + 1}/3${empowered}`;
+    return `Blade ${comboStep + 1}/3 ${charge}${empowered}`;
   }
   if (weaponMode === "hammer") {
-    return `Hammer${empowered}`;
+    return `Hammer ${charge}${empowered}`;
   }
   if (lanceCooldown > 0) {
     return `Lance ${lanceCooldown.toFixed(1)}s`;
   }
-  return `Lance${empowered}`;
+  return `Lance ${charge}${empowered}`;
 }
 
 function checkEndState() {

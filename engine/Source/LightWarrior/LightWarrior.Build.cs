@@ -12,7 +12,15 @@ public class LightWarrior : ModuleRules
             "CoreUObject",
             "Engine",
             "InputCore",
-            "AudioMixer"
+            "EnhancedInput",
+            "ApplicationCore",
+            "AIModule",
+            "NavigationSystem",
+            "Niagara",
+            "AudioMixer",
+            "UMG",
+            "Slate",
+            "SlateCore"
         });
     }
 }

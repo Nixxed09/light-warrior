@@ -1,5 +1,8 @@
 #include "LightWell.h"
 
+#include "LightWarriorVfx.h"
+#include "NiagaraComponent.h"
+
 #include "Components/PointLightComponent.h"
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -23,8 +26,8 @@ void ApplyLightWellMeshColor(UStaticMeshComponent* MeshComponent, const FLinearC
     }
 
     const TCHAR* MaterialPath = bEmissive
-        ? TEXT("/Engine/ArtTools/RenderToTexture/Materials/Debug/M_Emissive_Color.M_Emissive_Color")
-        : TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial");
+        ? TEXT("/Game/LightWarrior/Materials/M_LW_EmissiveTint.M_LW_EmissiveTint")
+        : TEXT("/Game/LightWarrior/Materials/M_LW_SolidTint.M_LW_SolidTint");
 
     UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, MaterialPath);
     if (!Material)
@@ -58,25 +61,63 @@ ALightWell::ALightWell()
     WellMesh->SetRelativeScale3D(FVector(1.35f, 1.35f, 0.45f));
     WellMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> GeneratedWellMeshAsset(TEXT("/Game/LightWarrior/Meshes/Arena/SM_LW_TemplePedestal.SM_LW_TemplePedestal"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> WellMeshAsset(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-    if (WellMeshAsset.Succeeded())
+    if (GeneratedWellMeshAsset.Succeeded())
+    {
+        WellMesh->SetStaticMesh(GeneratedWellMeshAsset.Object);
+        WellMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -48.0f));
+        WellMesh->SetRelativeScale3D(FVector(0.34f));
+    }
+    else if (WellMeshAsset.Succeeded())
     {
         WellMesh->SetStaticMesh(WellMeshAsset.Object);
     }
-    ApplyLightWellMeshColor(WellMesh, FLinearColor(0.34f, 0.95f, 1.0f), true);
-
     RestorationRingMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RestorationRingMesh"));
     RestorationRingMesh->SetupAttachment(SceneRoot);
     RestorationRingMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -10.0f));
     RestorationRingMesh->SetRelativeScale3D(FVector(0.01f, 0.01f, 0.025f));
     RestorationRingMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     RestorationRingMesh->SetHiddenInGame(true);
-    if (WellMeshAsset.Succeeded())
+    if (UStaticMesh* GeneratedRingMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Arena/SM_LW_InnerRing_4m.SM_LW_InnerRing_4m")))
+    {
+        RestorationRingMesh->SetStaticMesh(GeneratedRingMesh);
+        RestorationRingMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -42.0f));
+        RestorationRingMesh->SetRelativeScale3D(FVector(0.42f));
+    }
+    else if (WellMeshAsset.Succeeded())
     {
         RestorationRingMesh->SetStaticMesh(WellMeshAsset.Object);
     }
-    ApplyLightWellMeshColor(RestorationRingMesh, FLinearColor(0.84f, 0.62f, 0.18f), false);
-
+    PurificationProgressRingMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PurificationProgressRingMesh"));
+    PurificationProgressRingMesh->SetupAttachment(SceneRoot);
+    PurificationProgressRingMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 24.0f));
+    PurificationProgressRingMesh->SetRelativeScale3D(FVector(0.01f, 0.01f, 0.01f));
+    PurificationProgressRingMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    PurificationProgressRingMesh->SetCastShadow(false);
+    PurificationProgressRingMesh->SetHiddenInGame(false);
+    if (UStaticMesh* ProgressRingMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/VFX/SM_SacredCircle_MainRing.SM_SacredCircle_MainRing")))
+    {
+        PurificationProgressRingMesh->SetStaticMesh(ProgressRingMesh);
+    }
+    else if (UStaticMesh* ArenaRingMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Arena/SM_LW_InnerRing_4m.SM_LW_InnerRing_4m")))
+    {
+        PurificationProgressRingMesh->SetStaticMesh(ArenaRingMesh);
+    }
+    BeaconCoreMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BeaconCoreMesh"));
+    BeaconCoreMesh->SetupAttachment(SceneRoot);
+    BeaconCoreMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 210.0f));
+    BeaconCoreMesh->SetRelativeScale3D(FVector(1.35f, 1.35f, 1.35f));
+    BeaconCoreMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    BeaconCoreMesh->SetCastShadow(false);
+    if (UStaticMesh* LightShardMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Pickups/SM_LW_LightShard.SM_LW_LightShard")))
+    {
+        BeaconCoreMesh->SetStaticMesh(LightShardMesh);
+    }
+    else if (UStaticMesh* RuneNodeMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/VFX/SM_SacredCircle_RuneNode_0.SM_SacredCircle_RuneNode_0")))
+    {
+        BeaconCoreMesh->SetStaticMesh(RuneNodeMesh);
+    }
     PurificationSphere = CreateDefaultSubobject<USphereComponent>(TEXT("PurificationSphere"));
     PurificationSphere->SetupAttachment(SceneRoot);
     PurificationSphere->SetSphereRadius(PurificationRadius);
@@ -86,6 +127,13 @@ ALightWell::ALightWell()
     WellLight->SetLightColor(FLinearColor(0.70f, 0.95f, 1.0f));
     WellLight->SetIntensity(900.0f);
     WellLight->SetAttenuationRadius(900.0f);
+
+    BeaconLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("BeaconLight"));
+    BeaconLight->SetupAttachment(SceneRoot);
+    BeaconLight->SetRelativeLocation(FVector(0.0f, 0.0f, 320.0f));
+    BeaconLight->SetLightColor(FLinearColor(0.46f, 0.92f, 1.0f));
+    BeaconLight->SetIntensity(2400.0f);
+    BeaconLight->SetAttenuationRadius(1550.0f);
 
     WellLabel = CreateDefaultSubobject<UTextRenderComponent>(TEXT("WellLabel"));
     WellLabel->SetupAttachment(SceneRoot);
@@ -101,6 +149,13 @@ void ALightWell::BeginPlay()
 {
     Super::BeginPlay();
 
+    // Dynamic material tinting must run at play time; doing it in the constructor
+    // taints the CDO and makes placed instances unserializable into a .umap.
+    ApplyLightWellMeshColor(WellMesh, FLinearColor(0.34f, 0.95f, 1.0f), true);
+    ApplyLightWellMeshColor(RestorationRingMesh, FLinearColor(0.84f, 0.62f, 0.18f), false);
+    ApplyLightWellMeshColor(PurificationProgressRingMesh, FLinearColor(0.35f, 0.92f, 1.0f), true);
+    ApplyLightWellMeshColor(BeaconCoreMesh, FLinearColor(0.42f, 0.96f, 1.0f), true);
+
     PurificationSphere->SetSphereRadius(PurificationRadius);
     PurificationSphere->OnComponentBeginOverlap.AddDynamic(this, &ALightWell::OnPurificationBegin);
     PurificationSphere->OnComponentEndOverlap.AddDynamic(this, &ALightWell::OnPurificationEnd);
@@ -113,16 +168,15 @@ void ALightWell::Tick(float DeltaSeconds)
 
     if (bPurified)
     {
+        RefreshWellVisuals();
         return;
     }
 
     if (bPlayerInside)
     {
-        const float Pulse = 0.5f + 0.5f * FMath::Sin(GetWorld()->GetTimeSeconds() * 7.0f);
-        WellLight->SetIntensity(FMath::Lerp(1800.0f, 4200.0f, Pulse));
-
         TimeSincePlayerLeft = 0.0f;
         SetPurificationProgress(PurificationProgress + DeltaSeconds);
+        RefreshWellVisuals();
 
         if (PurificationProgress >= PurificationSeconds)
         {
@@ -138,6 +192,8 @@ void ALightWell::Tick(float DeltaSeconds)
         const float DecayRate = PurificationSeconds / FMath::Max(0.01f, DecaySeconds);
         SetPurificationProgress(PurificationProgress - DecayRate * DeltaSeconds);
     }
+
+    RefreshWellVisuals();
 }
 
 float ALightWell::GetPurification01() const
@@ -194,6 +250,23 @@ void ALightWell::SetPlayerInside(bool bNewPlayerInside)
     }
 
     bPlayerInside = bNewPlayerInside;
+    const FLinearColor ActiveColor = bPlayerInside ? FLinearColor(1.0f, 0.82f, 0.24f) : FLinearColor(0.42f, 0.96f, 1.0f);
+    ApplyLightWellMeshColor(WellMesh, ActiveColor, true);
+    ApplyLightWellMeshColor(PurificationProgressRingMesh, ActiveColor, true);
+    ApplyLightWellMeshColor(BeaconCoreMesh, ActiveColor, true);
+
+    // A Niagara fountain marks the well as actively purifying.
+    if (bPlayerInside && !bPurified && !PurifyingVfx)
+    {
+        PurifyingVfx = FLightWarriorVfx::SpawnAttached(SceneRoot, TEXT("/Game/LightWarrior/VFX/NS_LW_WellBeacon.NS_LW_WellBeacon"), 1.4f);
+    }
+    else if (!bPlayerInside && PurifyingVfx)
+    {
+        PurifyingVfx->Deactivate();
+        PurifyingVfx->DestroyComponent();
+        PurifyingVfx = nullptr;
+    }
+
     OnPurificationChanged.Broadcast(GetPurification01(), IsBeingPurified());
 }
 
@@ -211,6 +284,7 @@ void ALightWell::SetPurificationProgress(float NewProgress)
     const float LightAlpha = GetPurification01();
     WellLight->SetIntensity(FMath::Lerp(650.0f, 3600.0f, LightAlpha));
     WellLight->SetAttenuationRadius(FMath::Lerp(720.0f, 1250.0f, LightAlpha));
+    RefreshWellVisuals();
 }
 
 void ALightWell::CompletePurification()
@@ -222,13 +296,37 @@ void ALightWell::CompletePurification()
 
     bPurified = true;
     PurificationProgress = PurificationSeconds;
-    WellMesh->SetRelativeScale3D(FVector(1.85f, 1.85f, 0.62f));
+    if (WellMesh && WellMesh->GetStaticMesh() && WellMesh->GetStaticMesh()->GetName().StartsWith(TEXT("SM_LW_")))
+    {
+        WellMesh->SetRelativeScale3D(FVector(0.42f));
+    }
+    else
+    {
+        WellMesh->SetRelativeScale3D(FVector(1.85f, 1.85f, 0.62f));
+    }
     ApplyLightWellMeshColor(WellMesh, FLinearColor(0.94f, 0.68f, 0.20f), false);
-    RestorationRingMesh->SetHiddenInGame(false);
-    RestorationRingMesh->SetRelativeScale3D(FVector(3.2f, 3.2f, 0.025f));
+    ApplyLightWellMeshColor(BeaconCoreMesh, FLinearColor(1.0f, 0.88f, 0.24f), true);
+    BeaconCoreMesh->SetRelativeScale3D(FVector(2.0f, 2.0f, 2.0f));
+
+    if (PurifyingVfx)
+    {
+        PurifyingVfx->Deactivate();
+        PurifyingVfx->DestroyComponent();
+        PurifyingVfx = nullptr;
+    }
+
+    // Niagara restoration burst; the scaled halo ring only as a fallback.
+    if (!FLightWarriorVfx::SpawnAt(GetWorld(), TEXT("/Game/LightWarrior/VFX/NS_LW_WellBurst.NS_LW_WellBurst"), GetActorLocation() + FVector(0.0f, 0.0f, 40.0f), 1.6f))
+    {
+        RestorationRingMesh->SetHiddenInGame(false);
+        RestorationRingMesh->SetRelativeScale3D(FVector(3.2f, 3.2f, 0.025f));
+    }
     WellLight->SetLightColor(FLinearColor(1.0f, 0.92f, 0.45f));
     WellLight->SetIntensity(4200.0f);
     WellLight->SetAttenuationRadius(1450.0f);
+    BeaconLight->SetLightColor(FLinearColor(1.0f, 0.82f, 0.22f));
+    BeaconLight->SetIntensity(6200.0f);
+    BeaconLight->SetAttenuationRadius(1850.0f);
     WellLabel->SetText(FText::FromString(TEXT("FIELD EXPANDS")));
     WellLabel->SetTextRenderColor(FColor(245, 245, 180));
     ULightWarriorAudio::PlaySfx(this, ELightWarriorSfx::CircleExpand, GetActorLocation(), 0.92f);
@@ -237,6 +335,48 @@ void ALightWell::CompletePurification()
     RepelNearbyShadows();
     OnPurificationChanged.Broadcast(1.0f, false);
     OnPurified.Broadcast(this);
+}
+
+void ALightWell::RefreshWellVisuals()
+{
+    const float Progress01 = GetPurification01();
+    const float Pulse = GetWorld()
+        ? 0.5f + 0.5f * FMath::Sin(GetWorld()->GetTimeSeconds() * (bPlayerInside ? 9.0f : 3.2f))
+        : 0.5f;
+
+    if (PurificationProgressRingMesh)
+    {
+        const float RingScale = bPurified
+            ? 52.0f
+            : FMath::Lerp(24.0f, 46.0f, Progress01) + Pulse * (bPlayerInside ? 5.0f : 1.8f);
+        PurificationProgressRingMesh->SetHiddenInGame(false);
+        PurificationProgressRingMesh->SetRelativeScale3D(FVector(RingScale / 100.0f));
+        PurificationProgressRingMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -50.0f + Pulse * 2.0f));
+    }
+
+    if (BeaconCoreMesh)
+    {
+        const float CoreScale = bPurified
+            ? 2.0f
+            : FMath::Lerp(bPlayerInside ? 1.45f : 1.05f, 1.9f, FMath::Max(Progress01, Pulse * 0.55f));
+        BeaconCoreMesh->SetRelativeScale3D(FVector(CoreScale, CoreScale, CoreScale));
+        BeaconCoreMesh->SetRelativeLocation(FVector(0.0f, 0.0f, bPurified ? 245.0f : 205.0f + Pulse * (bPlayerInside ? 42.0f : 22.0f)));
+        BeaconCoreMesh->AddLocalRotation(FRotator(0.0f, bPlayerInside ? 3.0f : 1.0f, 0.0f));
+    }
+
+    if (WellLight && !bPurified)
+    {
+        const float BaseIntensity = bPlayerInside ? FMath::Lerp(2200.0f, 5200.0f, Pulse) : FMath::Lerp(900.0f, 1450.0f, Pulse);
+        WellLight->SetIntensity(BaseIntensity + Progress01 * 1800.0f);
+        WellLight->SetLightColor(FMath::Lerp(FLinearColor(0.46f, 0.92f, 1.0f), FLinearColor(1.0f, 0.82f, 0.24f), Progress01));
+        WellLight->SetAttenuationRadius(FMath::Lerp(920.0f, 1480.0f, Progress01));
+    }
+
+    if (BeaconLight && !bPurified)
+    {
+        BeaconLight->SetIntensity(FMath::Lerp(1800.0f, bPlayerInside ? 7200.0f : 3200.0f, FMath::Max(Progress01, Pulse * 0.42f)));
+        BeaconLight->SetLightColor(bPlayerInside ? FLinearColor(1.0f, 0.82f, 0.24f) : FLinearColor(0.46f, 0.92f, 1.0f));
+    }
 }
 
 void ALightWell::ExpandSacredCircle() const

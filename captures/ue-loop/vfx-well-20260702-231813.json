@@ -1,0 +1,13 @@
+{
+    "name":  "vfx-well",
+    "timestamp":  "20260702-231813",
+    "scenario":  "first-light-well-loop",
+    "record_input":  false,
+    "exit_code":  1,
+    "screenshot":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\vfx-well-20260702-231813.png",
+    "screenshot_exists":  true,
+    "log":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\vfx-well-20260702-231813.log",
+    "input_transcript":  null,
+    "input_transcript_actions":  0,
+    "summary":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\vfx-well-20260702-231813.json"
+}

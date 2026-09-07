@@ -1,6 +1,10 @@
 $ErrorActionPreference = "Stop"
 
+# LWCap.exe is a byte-identical copy of UnrealEditor.exe. Light Warrior game
+# captures launch through it so concurrent pipeline sessions that clean up
+# stray "UnrealEditor" processes by name do not kill long capture runs.
 $candidates = @(
+  "D:\Games\UE_5.8\Engine\Binaries\Win64\LWCap.exe",
   "D:\Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe",
   "D:\Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor.exe",
   "D:\Games\UE_5.6\Engine\Binaries\Win64\UnrealEditor.exe",

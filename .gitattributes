@@ -1,0 +1,9 @@
+# Engine assets and evidence must survive checkout without byte conversion.
+*.uasset -text
+*.umap -text
+*.fbx -text
+*.blend -text
+*.png -text
+*.mp4 -text
+*.wav -text
+*.log -text

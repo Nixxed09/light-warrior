@@ -1,0 +1,13 @@
+{
+    "name":  "subsys-paced2",
+    "timestamp":  "20260702-211912",
+    "scenario":  "first-temple-run-paced-proof",
+    "record_input":  false,
+    "exit_code":  1,
+    "screenshot":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\subsys-paced2-20260702-211912.png",
+    "screenshot_exists":  true,
+    "log":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\subsys-paced2-20260702-211912.log",
+    "input_transcript":  null,
+    "input_transcript_actions":  0,
+    "summary":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\subsys-paced2-20260702-211912.json"
+}

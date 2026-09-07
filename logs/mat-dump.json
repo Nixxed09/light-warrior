@@ -1,0 +1,89 @@
+{
+ "/Game/LightWarrior/Characters/Hero/M_LW_HeroFabric": {
+  "class": "MaterialInstanceConstant",
+  "parent": "/InterchangeAssets/Materials/FBXLegacyPhongSurfaceMaterial.FBXLegacyPhongSurfaceMaterial",
+  "vector_params": {
+   "DiffuseColor": [
+    0.13,
+    0.34,
+    0.7,
+    1.0
+   ],
+   "AmbientColor": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "SpecularColor": [
+    0.032,
+    0.085,
+    0.175,
+    1.0
+   ]
+  },
+  "scalar_params": {
+   "Shininess": 4.0
+  }
+ },
+ "/Game/LightWarrior/Characters/Hero/M_LW_HeroGoldGlow": {
+  "class": "MaterialInstanceConstant",
+  "parent": "/InterchangeAssets/Materials/FBXLegacyPhongSurfaceMaterial.FBXLegacyPhongSurfaceMaterial",
+  "vector_params": {
+   "DiffuseColor": [
+    1.0,
+    0.68,
+    0.0,
+    1.0
+   ],
+   "AmbientColor": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "EmissiveColor": [
+    3.0,
+    2.04,
+    0.0,
+    1.0
+   ],
+   "SpecularColor": [
+    0.25,
+    0.17,
+    0.0,
+    1.0
+   ]
+  },
+  "scalar_params": {
+   "Shininess": 56.25
+  }
+ },
+ "/Game/LightWarrior/Characters/ShadowImp/M_LW_ShadowBody": {
+  "class": "MaterialInstanceConstant",
+  "parent": "/InterchangeAssets/Materials/FBXLegacyPhongSurfaceMaterial.FBXLegacyPhongSurfaceMaterial",
+  "vector_params": {
+   "DiffuseColor": [
+    0.08,
+    0.03,
+    0.12,
+    1.0
+   ],
+   "AmbientColor": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "SpecularColor": [
+    0.02,
+    0.007,
+    0.03,
+    1.0
+   ]
+  },
+  "scalar_params": {
+   "Shininess": 9.0
+  }
+ }
+}

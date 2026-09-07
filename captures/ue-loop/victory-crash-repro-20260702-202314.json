@@ -1,0 +1,13 @@
+{
+    "name":  "victory-crash-repro",
+    "timestamp":  "20260702-202314",
+    "scenario":  "first-temple-run-route-proof",
+    "record_input":  false,
+    "exit_code":  -1,
+    "screenshot":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\victory-crash-repro-20260702-202314.png",
+    "screenshot_exists":  false,
+    "log":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\victory-crash-repro-20260702-202314.log",
+    "input_transcript":  null,
+    "input_transcript_actions":  0,
+    "summary":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\victory-crash-repro-20260702-202314.json"
+}

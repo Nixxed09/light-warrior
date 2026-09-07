@@ -1,0 +1,13 @@
+{
+    "name":  "skel-combat",
+    "timestamp":  "20260702-221310",
+    "scenario":  "combat-readability",
+    "record_input":  false,
+    "exit_code":  1,
+    "screenshot":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\skel-combat-20260702-221310.png",
+    "screenshot_exists":  true,
+    "log":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\skel-combat-20260702-221310.log",
+    "input_transcript":  null,
+    "input_transcript_actions":  0,
+    "summary":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\skel-combat-20260702-221310.json"
+}

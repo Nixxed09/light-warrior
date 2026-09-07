@@ -1,0 +1,64 @@
+{
+  "character": "hero",
+  "asset_name": "SK_LW_Hero",
+  "height_m": 1.65,
+  "style_notes": "Light Warrior hero: white-gold armor, dawn-blue fabric + eyes, sacred gold trim. Proportions match SM_LW_* hero parts in Meshes/Characters (source: light_warrior_character/source.blend), scaled to 1.65 m.",
+  "materials": [
+    { "name": "M_LW_HeroArmor",    "color": [0.79, 0.73, 0.63, 1.0], "metallic": 0.7, "roughness": 0.35 },
+    { "name": "M_LW_HeroFabric",   "color": [0.13, 0.34, 0.70, 1.0], "roughness": 0.8 },
+    { "name": "M_LW_HeroGoldGlow", "color": [1.0, 0.68, 0.0, 1.0],  "metallic": 0.9, "roughness": 0.25, "emission_color": [1.0, 0.68, 0.0, 1.0], "emission_strength": 3.0 },
+    { "name": "M_LW_HeroSkin",     "color": [0.64, 0.39, 0.18, 1.0], "roughness": 0.5 },
+    { "name": "M_LW_HeroEyes",     "color": [0.20, 0.55, 1.0, 1.0],  "emission_color": [0.20, 0.55, 1.0, 1.0], "emission_strength": 8.0 }
+  ],
+  "skeleton": {
+    "joints": {
+      "pelvis":     [0, 0, 0.92],
+      "spine_01":   [0, 0, 1.02],
+      "spine_02":   [0, 0, 1.14],
+      "spine_03":   [0, 0, 1.26],
+      "neck_01":    [0, 0, 1.40],
+      "head":       [0, 0, 1.46],
+      "head_top":   [0, 0, 1.65],
+      "clavicle_l": [0.06, -0.02, 1.37],
+      "upperarm_l": [0.25, -0.02, 1.36],
+      "lowerarm_l": [0.27, -0.02, 1.08],
+      "hand_l":     [0.29, -0.03, 0.84],
+      "hand_tip_l": [0.30, -0.03, 0.72],
+      "thigh_l":    [0.13, 0, 0.88],
+      "calf_l":     [0.13, 0, 0.48],
+      "foot_l":     [0.13, 0, 0.10],
+      "ball_l":     [0.13, -0.12, 0.03],
+      "toe_tip_l":  [0.13, -0.18, 0.03]
+    }
+  },
+  "parts": [
+    { "name": "Head",        "shape": "box",      "size": [0.24, 0.22, 0.22], "loc": [0, 0, 1.52],      "material": "M_LW_HeroSkin",     "bone": "head" },
+    { "name": "Helmet",      "shape": "box",      "size": [0.27, 0.25, 0.13], "loc": [0, 0, 1.60],      "material": "M_LW_HeroArmor",    "bone": "head", "bevel": 0.015 },
+    { "name": "HelmetCrest", "shape": "box",      "size": [0.015, 0.10, 0.10], "loc": [0, -0.02, 1.69], "material": "M_LW_HeroGoldGlow", "bone": "head" },
+    { "name": "Eye_L",       "shape": "sphere",   "radius": 0.024, "loc": [0.055, -0.115, 1.53],        "material": "M_LW_HeroEyes",     "bone": "head", "mirror": true },
+    { "name": "Neck",        "shape": "cylinder", "radius": 0.05, "depth": 0.10, "loc": [0, 0, 1.42],   "material": "M_LW_HeroSkin",     "bone": "neck_01" },
+    { "name": "Torso",       "shape": "box",      "size": [0.38, 0.26, 0.42], "loc": [0, 0, 1.16],      "material": "M_LW_HeroFabric",   "bone": "spine_02", "bevel": 0.02 },
+    { "name": "ChestPlate",  "shape": "box",      "size": [0.40, 0.10, 0.24], "loc": [0, -0.10, 1.27],  "material": "M_LW_HeroArmor",    "bone": "spine_03", "bevel": 0.015 },
+    { "name": "ChestEmblem", "shape": "cylinder", "radius": 0.09, "depth": 0.02, "loc": [0, -0.16, 1.27], "rot_deg": [90, 0, 0], "material": "M_LW_HeroGoldGlow", "bone": "spine_03" },
+    { "name": "BackCircle",  "shape": "cylinder", "radius": 0.11, "depth": 0.02, "loc": [0, 0.15, 1.30], "rot_deg": [90, 0, 0], "material": "M_LW_HeroGoldGlow", "bone": "spine_03" },
+    { "name": "Belt",        "shape": "box",      "size": [0.40, 0.30, 0.06], "loc": [0, 0, 0.96],      "material": "M_LW_HeroGoldGlow", "bone": "pelvis" },
+    { "name": "Hips",        "shape": "box",      "size": [0.34, 0.24, 0.14], "loc": [0, 0, 0.88],      "material": "M_LW_HeroFabric",   "bone": "pelvis" },
+    { "name": "Pauldron_L",  "shape": "box",      "size": [0.16, 0.18, 0.12], "loc": [0.27, -0.01, 1.42], "material": "M_LW_HeroArmor",  "bone": "clavicle_l", "bevel": 0.02, "mirror": true },
+    { "name": "PauldronTrim_L", "shape": "cylinder", "radius": 0.10, "depth": 0.024, "loc": [0.355, -0.01, 1.42], "rot_deg": [0, 90, 0], "material": "M_LW_HeroGoldGlow", "bone": "clavicle_l", "mirror": true },
+    { "name": "UpperArm_L",  "shape": "box",      "size": [0.11, 0.11, 0.26], "loc": [0.25, -0.02, 1.23], "material": "M_LW_HeroFabric", "bone": "upperarm_l", "mirror": true },
+    { "name": "Bracer_L",    "shape": "box",      "size": [0.12, 0.12, 0.28], "loc": [0.27, -0.02, 0.97], "material": "M_LW_HeroArmor",  "bone": "lowerarm_l", "bevel": 0.015, "mirror": true },
+    { "name": "BracerTrim_L", "shape": "cylinder", "radius": 0.08, "depth": 0.02, "loc": [0.27, -0.02, 0.85], "material": "M_LW_HeroGoldGlow", "bone": "lowerarm_l", "mirror": true },
+    { "name": "Hand_L",      "shape": "box",      "size": [0.07, 0.06, 0.10], "loc": [0.29, -0.03, 0.78], "material": "M_LW_HeroSkin",   "bone": "hand_l", "mirror": true },
+    { "name": "UpperLeg_L",  "shape": "box",      "size": [0.15, 0.15, 0.44], "loc": [0.13, 0, 0.66],   "material": "M_LW_HeroFabric",   "bone": "thigh_l", "mirror": true },
+    { "name": "KneeGuard_L", "shape": "box",      "size": [0.13, 0.08, 0.12], "loc": [0.13, -0.07, 0.50], "material": "M_LW_HeroGoldGlow", "bone": "calf_l", "mirror": true },
+    { "name": "LowerLeg_L",  "shape": "box",      "size": [0.13, 0.13, 0.40], "loc": [0.13, 0, 0.32],   "material": "M_LW_HeroArmor",    "bone": "calf_l", "mirror": true },
+    { "name": "Boot_L",      "shape": "box",      "size": [0.12, 0.22, 0.10], "loc": [0.13, -0.04, 0.06], "material": "M_LW_HeroArmor",  "bone": "foot_l", "mirror": true }
+  ],
+  "animations": {
+    "idle":   { "frames": 48, "breath": 0.012, "sway_deg": 3.0 },
+    "run":    { "frames": 20, "stride_deg": 42, "arm_deg": 32, "knee_deg": 55, "bob": 0.035, "lean_deg": 8 },
+    "attack": { "frames": 26, "arms": ["r"], "windup_deg": 55, "strike_deg": -75, "torso_twist_deg": 12 },
+    "death":  { "frames": 36, "fall": "back" },
+    "dash":   { "frames": 14, "lean_deg": 28 }
+  }
+}

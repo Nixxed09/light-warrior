@@ -1,0 +1,173 @@
+{
+  "config": "D:\\Phoenix\\nix-code\\games\\light-warrior\\tools\\anim-pipeline.config.json",
+  "characters": [
+    {
+      "character": "hero",
+      "asset_name": "SK_LW_Hero",
+      "fbx": "D:/Phoenix/nix-code/games/light-warrior/assets/generated/animations\\hero\\SK_LW_Hero.fbx",
+      "dest": "/Game/LightWarrior/Characters/Hero",
+      "errors": [],
+      "warnings": [],
+      "imported_object_paths": [
+        "/Game/LightWarrior/Characters/Hero/M_LW_HeroSkin.M_LW_HeroSkin",
+        "/Game/LightWarrior/Characters/Hero/M_LW_HeroArmor.M_LW_HeroArmor",
+        "/Game/LightWarrior/Characters/Hero/M_LW_HeroGoldGlow.M_LW_HeroGoldGlow",
+        "/Game/LightWarrior/Characters/Hero/M_LW_HeroEyes.M_LW_HeroEyes",
+        "/Game/LightWarrior/Characters/Hero/M_LW_HeroFabric.M_LW_HeroFabric",
+        "/Game/LightWarrior/Characters/Hero/SK_LW_Hero_Skeleton.SK_LW_Hero_Skeleton",
+        "/Game/LightWarrior/Characters/Hero/SK_LW_Hero.SK_LW_Hero",
+        "/Game/LightWarrior/Characters/Hero/SK_LW_HeroIdle.SK_LW_HeroIdle",
+        "/Game/LightWarrior/Characters/Hero/SK_LW_HeroRun.SK_LW_HeroRun",
+        "/Game/LightWarrior/Characters/Hero/SK_LW_HeroAttack.SK_LW_HeroAttack",
+        "/Game/LightWarrior/Characters/Hero/SK_LW_HeroDeath.SK_LW_HeroDeath",
+        "/Game/LightWarrior/Characters/Hero/SK_LW_HeroDash.SK_LW_HeroDash"
+      ],
+      "inventory": {
+        "MaterialInstanceConstant": [
+          "M_LW_HeroSkin",
+          "M_LW_HeroArmor",
+          "M_LW_HeroGoldGlow",
+          "M_LW_HeroEyes",
+          "M_LW_HeroFabric"
+        ],
+        "Skeleton": [
+          "SK_LW_Hero_Skeleton"
+        ],
+        "SkeletalMesh": [
+          "SK_LW_Hero"
+        ],
+        "AnimSequence": [
+          "SK_LW_HeroIdle",
+          "SK_LW_HeroRun",
+          "SK_LW_HeroAttack",
+          "SK_LW_HeroDeath",
+          "SK_LW_HeroDash"
+        ]
+      },
+      "anim_renames": {
+        "SK_LW_HeroIdle": "A_LW_Hero_Idle",
+        "SK_LW_HeroRun": "A_LW_Hero_Run",
+        "SK_LW_HeroAttack": "A_LW_Hero_Attack",
+        "SK_LW_HeroDeath": "A_LW_Hero_Death",
+        "SK_LW_HeroDash": "A_LW_Hero_Dash"
+      },
+      "anim_sequences": {
+        "A_LW_Hero_Idle": 1.567,
+        "A_LW_Hero_Run": 0.633,
+        "A_LW_Hero_Attack": 0.833,
+        "A_LW_Hero_Death": 1.167,
+        "A_LW_Hero_Dash": 0.433
+      },
+      "height_cm": 168.0,
+      "scale_check": "OK (168.0cm vs spec 165cm)"
+    },
+    {
+      "character": "shadow_imp",
+      "asset_name": "SK_LW_ShadowImp",
+      "fbx": "D:/Phoenix/nix-code/games/light-warrior/assets/generated/animations\\shadow_imp\\SK_LW_ShadowImp.fbx",
+      "dest": "/Game/LightWarrior/Characters/ShadowImp",
+      "errors": [],
+      "warnings": [],
+      "imported_object_paths": [
+        "/Game/LightWarrior/Characters/ShadowImp/M_LW_ShadowBody.M_LW_ShadowBody",
+        "/Game/LightWarrior/Characters/ShadowImp/M_LW_ShadowDetail.M_LW_ShadowDetail",
+        "/Game/LightWarrior/Characters/ShadowImp/M_LW_ShadowEyes.M_LW_ShadowEyes",
+        "/Game/LightWarrior/Characters/ShadowImp/M_LW_AttackTell.M_LW_AttackTell",
+        "/Game/LightWarrior/Characters/ShadowImp/SK_LW_ShadowImp_Skeleton.SK_LW_ShadowImp_Skeleton",
+        "/Game/LightWarrior/Characters/ShadowImp/SK_LW_ShadowImp.SK_LW_ShadowImp",
+        "/Game/LightWarrior/Characters/ShadowImp/SK_LW_ShadowImpIdle.SK_LW_ShadowImpIdle",
+        "/Game/LightWarrior/Characters/ShadowImp/SK_LW_ShadowImpRun.SK_LW_ShadowImpRun",
+        "/Game/LightWarrior/Characters/ShadowImp/SK_LW_ShadowImpAttack.SK_LW_ShadowImpAttack",
+        "/Game/LightWarrior/Characters/ShadowImp/SK_LW_ShadowImpDeath.SK_LW_ShadowImpDeath"
+      ],
+      "inventory": {
+        "AnimSequence": [
+          "SK_LW_ShadowImpDeath",
+          "SK_LW_ShadowImpAttack",
+          "SK_LW_ShadowImpRun",
+          "SK_LW_ShadowImpIdle"
+        ],
+        "SkeletalMesh": [
+          "SK_LW_ShadowImp"
+        ],
+        "Skeleton": [
+          "SK_LW_ShadowImp_Skeleton"
+        ],
+        "MaterialInstanceConstant": [
+          "M_LW_AttackTell",
+          "M_LW_ShadowEyes",
+          "M_LW_ShadowDetail",
+          "M_LW_ShadowBody"
+        ]
+      },
+      "anim_renames": {
+        "SK_LW_ShadowImpDeath": "A_LW_ShadowImp_Death",
+        "SK_LW_ShadowImpAttack": "A_LW_ShadowImp_Attack",
+        "SK_LW_ShadowImpRun": "A_LW_ShadowImp_Run",
+        "SK_LW_ShadowImpIdle": "A_LW_ShadowImp_Idle"
+      },
+      "anim_sequences": {
+        "A_LW_ShadowImp_Death": 0.967,
+        "A_LW_ShadowImp_Attack": 0.633,
+        "A_LW_ShadowImp_Run": 0.433,
+        "A_LW_ShadowImp_Idle": 1.167
+      },
+      "height_cm": 102.6,
+      "scale_check": "OK (102.6cm vs spec 90cm)"
+    },
+    {
+      "character": "berserker",
+      "asset_name": "SK_LW_Berserker",
+      "fbx": "D:/Phoenix/nix-code/games/light-warrior/assets/generated/animations\\berserker\\SK_LW_Berserker.fbx",
+      "dest": "/Game/LightWarrior/Characters/Berserker",
+      "errors": [],
+      "warnings": [],
+      "imported_object_paths": [
+        "/Game/LightWarrior/Characters/Berserker/M_LW_ShadowBody.M_LW_ShadowBody",
+        "/Game/LightWarrior/Characters/Berserker/M_LW_ShadowDetail.M_LW_ShadowDetail",
+        "/Game/LightWarrior/Characters/Berserker/M_LW_AttackTell.M_LW_AttackTell",
+        "/Game/LightWarrior/Characters/Berserker/M_LW_ShadowEyes.M_LW_ShadowEyes",
+        "/Game/LightWarrior/Characters/Berserker/SK_LW_Berserker_Skeleton.SK_LW_Berserker_Skeleton",
+        "/Game/LightWarrior/Characters/Berserker/SK_LW_Berserker.SK_LW_Berserker",
+        "/Game/LightWarrior/Characters/Berserker/SK_LW_BerserkerIdle.SK_LW_BerserkerIdle",
+        "/Game/LightWarrior/Characters/Berserker/SK_LW_BerserkerRun.SK_LW_BerserkerRun",
+        "/Game/LightWarrior/Characters/Berserker/SK_LW_BerserkerAttack.SK_LW_BerserkerAttack",
+        "/Game/LightWarrior/Characters/Berserker/SK_LW_BerserkerDeath.SK_LW_BerserkerDeath"
+      ],
+      "inventory": {
+        "AnimSequence": [
+          "SK_LW_BerserkerDeath",
+          "SK_LW_BerserkerAttack",
+          "SK_LW_BerserkerRun",
+          "SK_LW_BerserkerIdle"
+        ],
+        "SkeletalMesh": [
+          "SK_LW_Berserker"
+        ],
+        "Skeleton": [
+          "SK_LW_Berserker_Skeleton"
+        ],
+        "MaterialInstanceConstant": [
+          "M_LW_ShadowEyes",
+          "M_LW_AttackTell",
+          "M_LW_ShadowDetail",
+          "M_LW_ShadowBody"
+        ]
+      },
+      "anim_renames": {
+        "SK_LW_BerserkerDeath": "A_LW_Berserker_Death",
+        "SK_LW_BerserkerAttack": "A_LW_Berserker_Attack",
+        "SK_LW_BerserkerRun": "A_LW_Berserker_Run",
+        "SK_LW_BerserkerIdle": "A_LW_Berserker_Idle"
+      },
+      "anim_sequences": {
+        "A_LW_Berserker_Death": 1.433,
+        "A_LW_Berserker_Attack": 0.967,
+        "A_LW_Berserker_Run": 0.767,
+        "A_LW_Berserker_Idle": 1.833
+      },
+      "height_cm": 169.9,
+      "scale_check": "OK (169.9cm vs spec 175cm)"
+    }
+  ]
+}

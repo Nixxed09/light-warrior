@@ -2,6 +2,14 @@
 
 ## Identity Sentence
 
+September 2026 recovery constraint: imported centimetre-scale meshes must not be
+scaled by another 100. Keep glyphs non-solid, real architecture collidable, the
+hero readable against matte blue-grey stone, and bloom restrained. The revised
+HUD reserves the centre for combat and shows purification only when active.
+This is readability repair, not final art approval. The procedural skeletal hero
+remains a blockout pending comparison with the existing detailed concept and
+qualification of an animated production mesh.
+
 A heroic light-vs-dark arena where sacred gold light pushes back living violet shadow through brave movement and explosive weapon moments.
 
 ## Theme Pack Alignment
@@ -104,3 +112,13 @@ The style must make the hook readable before UI text explains it. The player sho
 - Screenshot/video references: pending.
 - Approved assets: none yet.
 - Rejected directions: flat canvas shooter, generic medieval arena.
+
+## 2026-07-02 Material & Lighting Pass (UE5, playable-game goal Phase 2.5)
+
+- Runtime tinting parents to authored `M_LW_EmissiveTint` / `M_LW_SolidTint` (BaseColor + EmissiveColor parameters); no /Engine debug materials remain at runtime.
+- Arena floor: authored `M_LW_ArenaFloorDark` (near-black blue-gray, roughness 0.85) so gold guide seams and character accents carry the readability.
+- Oversized rune pads: `M_LW_RunePadGlow` (calm cyan emissive) instead of blinding imported gold.
+- Skeletal hero/imp/berserker keep their imported `M_LW_*` character materials from the animation pipeline.
+- Lumen GI + reflections enabled project-wide (`r.DynamicGlobalIlluminationMethod=1`, `r.ReflectionMethod=1`, mesh distance fields on); light bounce from gold seams and beacons now grounds the palette.
+- Lighting: warm gold sun (255,219,158), midnight-blue skylight, deep-violet exponential fog (0.11,0.09,0.24) matching "deep violets, midnight blue, warm gold, pale stone".
+- Evidence: `captures/material-quality-pass.png`.

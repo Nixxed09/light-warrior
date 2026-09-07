@@ -2,6 +2,7 @@
 
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
+#include "LightWarriorPersistenceSubsystem.h"
 #include "Sound/SoundBase.h"
 #include "Sound/SoundWaveProcedural.h"
 #include "TimerManager.h"
@@ -132,6 +133,15 @@ void ULightWarriorAudio::PlaySfx(const UObject* WorldContextObject, ELightWarrio
     if (!World)
     {
         return;
+    }
+
+    // Player-configured SFX volume from settings.
+    if (UGameInstance* GameInstance = World->GetGameInstance())
+    {
+        if (const ULightWarriorPersistenceSubsystem* Persistence = GameInstance->GetSubsystem<ULightWarriorPersistenceSubsystem>())
+        {
+            Volume *= Persistence->GetSfxVolume();
+        }
     }
 
     if (USoundBase* ProductionSound = LoadProductionSound(Sfx))

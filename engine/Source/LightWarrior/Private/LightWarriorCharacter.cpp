@@ -1,7 +1,17 @@
 #include "LightWarriorCharacter.h"
 
+#include "Animation/AnimSequence.h"
 #include "Camera/CameraComponent.h"
+#include "Containers/Ticker.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
 #include "Components/InputComponent.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "InputAction.h"
+#include "InputActionValue.h"
+#include "InputMappingContext.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -15,6 +25,10 @@
 #include "Kismet/GameplayStatics.h"
 #include "LightWarriorProgressionComponent.h"
 #include "LightWarriorAudio.h"
+#include "LightWarriorPersistenceSubsystem.h"
+#include "LightWarriorShellSubsystem.h"
+#include "LightWarriorVfx.h"
+#include "NavigationInvokerComponent.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "SacredCircle.h"
@@ -23,6 +37,50 @@
 ALightWarriorCharacter::ALightWarriorCharacter()
 {
     PrimaryActorTick.bCanEverTick = true;
+
+    // The arena map has authored geometry near the spawn pad; never fail the
+    // player spawn over a solvable overlap.
+    SpawnCollisionHandlingMethod = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
+
+    // Enemies path on invoker-generated navmesh; the chase target must also
+    // keep tiles generated around itself.
+    NavInvoker = CreateDefaultSubobject<UNavigationInvokerComponent>(TEXT("NavInvoker"));
+    NavInvoker->SetGenerationRadii(3000.0f, 3600.0f);
+
+    static ConstructorHelpers::FObjectFinder<UInputMappingContext> MappingContextAsset(TEXT("/Game/LightWarrior/Input/IMC_LightWarrior.IMC_LightWarrior"));
+    static ConstructorHelpers::FObjectFinder<UInputAction> MoveActionAsset(TEXT("/Game/LightWarrior/Input/IA_Move.IA_Move"));
+    static ConstructorHelpers::FObjectFinder<UInputAction> LookActionAsset(TEXT("/Game/LightWarrior/Input/IA_Look.IA_Look"));
+    static ConstructorHelpers::FObjectFinder<UInputAction> DashActionAsset(TEXT("/Game/LightWarrior/Input/IA_Dash.IA_Dash"));
+    static ConstructorHelpers::FObjectFinder<UInputAction> StrikeActionAsset(TEXT("/Game/LightWarrior/Input/IA_LightStrike.IA_LightStrike"));
+    static ConstructorHelpers::FObjectFinder<UInputAction> PauseActionAsset(TEXT("/Game/LightWarrior/Input/IA_Pause.IA_Pause"));
+    DefaultMappingContext = MappingContextAsset.Object;
+    MoveAction = MoveActionAsset.Object;
+    LookAction = LookActionAsset.Object;
+    DashAction = DashActionAsset.Object;
+    StrikeAction = StrikeActionAsset.Object;
+    PauseAction = PauseActionAsset.Object;
+
+    // Skeletal hero from the animation pipeline. Scale 1.0, faces +Y at yaw 0,
+    // so the mesh sits at the capsule base with the mannequin-style -90 yaw.
+    static ConstructorHelpers::FObjectFinder<USkeletalMesh> HeroSkeletalAsset(TEXT("/Game/LightWarrior/Characters/Hero/SK_LW_Hero.SK_LW_Hero"));
+    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroIdleAsset(TEXT("/Game/LightWarrior/Characters/Hero/A_LW_Hero_Idle.A_LW_Hero_Idle"));
+    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroRunAsset(TEXT("/Game/LightWarrior/Characters/Hero/A_LW_Hero_Run.A_LW_Hero_Run"));
+    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroAttackAsset(TEXT("/Game/LightWarrior/Characters/Hero/A_LW_Hero_Attack.A_LW_Hero_Attack"));
+    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroDeathAsset(TEXT("/Game/LightWarrior/Characters/Hero/A_LW_Hero_Death.A_LW_Hero_Death"));
+    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroDashAsset(TEXT("/Game/LightWarrior/Characters/Hero/A_LW_Hero_Dash.A_LW_Hero_Dash"));
+    if (HeroSkeletalAsset.Succeeded() && GetMesh())
+    {
+        bUsingSkeletalHero = true;
+        GetMesh()->SetSkeletalMesh(HeroSkeletalAsset.Object);
+        GetMesh()->SetRelativeLocation(FVector(0.0f, 0.0f, -88.0f));
+        GetMesh()->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+        GetMesh()->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+        HeroIdleAnim = HeroIdleAsset.Object;
+        HeroRunAnim = HeroRunAsset.Object;
+        HeroAttackAnim = HeroAttackAsset.Object;
+        HeroDeathAnim = HeroDeathAsset.Object;
+        HeroDashAnim = HeroDashAsset.Object;
+    }
 
     bUseControllerRotationPitch = false;
     bUseControllerRotationYaw = false;
@@ -38,10 +96,10 @@ ALightWarriorCharacter::ALightWarriorCharacter()
 
     CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
     CameraBoom->SetupAttachment(RootComponent);
-    CameraBoom->TargetArmLength = 900.0f;
-    CameraBoom->SocketOffset = FVector(0.0f, 0.0f, 112.0f);
-    CameraBoom->TargetOffset = FVector(0.0f, 0.0f, 74.0f);
-    CameraBoom->SetRelativeRotation(FRotator(-34.0f, 0.0f, 0.0f));
+    CameraBoom->TargetArmLength = 620.0f;
+    CameraBoom->SocketOffset = FVector(0.0f, 0.0f, 35.0f);
+    CameraBoom->TargetOffset = FVector(0.0f, 0.0f, 20.0f);
+    CameraBoom->SetRelativeRotation(FRotator(-30.0f, 0.0f, 0.0f));
     CameraBoom->bUsePawnControlRotation = false;
     CameraBoom->bDoCollisionTest = false;
     CameraBoom->bEnableCameraLag = true;
@@ -51,6 +109,7 @@ ALightWarriorCharacter::ALightWarriorCharacter()
     FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
     FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
     FollowCamera->bUsePawnControlRotation = false;
+    FollowCamera->SetFieldOfView(68.0f);
 
     HeroMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeroMesh"));
     HeroMesh->SetupAttachment(RootComponent);
@@ -59,7 +118,7 @@ ALightWarriorCharacter::ALightWarriorCharacter()
     HeroMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     HeroMesh->SetHiddenInGame(false);
 
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> GeneratedHeroAsset(TEXT("/Game/LightWarrior/Meshes/Characters/SM_LW_Hero_Hyper3D.SM_LW_Hero_Hyper3D"));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> GeneratedHeroAsset(TEXT("/Game/LightWarrior/Meshes/Characters/SM_LW_Torso.SM_LW_Torso"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> HeroMeshAsset(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> HeroSphereAsset(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> HeroCubeAsset(TEXT("/Engine/BasicShapes/Cube.Cube"));
@@ -67,9 +126,9 @@ ALightWarriorCharacter::ALightWarriorCharacter()
     {
         bUsingGeneratedHeroMesh = true;
         HeroMesh->SetStaticMesh(GeneratedHeroAsset.Object);
-        HeroMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -98.0f));
-        HeroMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 90.0f));
-        HeroMesh->SetRelativeScale3D(FVector(0.019f, 0.019f, 0.019f));
+        HeroMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -70.0f));
+        HeroMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+        HeroMesh->SetRelativeScale3D(FVector(64.0f, 64.0f, 64.0f));
     }
     else if (HeroMeshAsset.Succeeded())
     {
@@ -82,33 +141,51 @@ ALightWarriorCharacter::ALightWarriorCharacter()
     HeroHeadMesh->SetRelativeScale3D(FVector(0.82f, 0.82f, 0.82f));
     HeroHeadMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     HeroHeadMesh->SetHiddenInGame(false);
-    if (HeroSphereAsset.Succeeded())
+    if (UStaticMesh* GeneratedHeadMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Characters/SM_LW_Head.SM_LW_Head")))
+    {
+        HeroHeadMesh->SetStaticMesh(GeneratedHeadMesh);
+        HeroHeadMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -70.0f));
+        HeroHeadMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+        HeroHeadMesh->SetRelativeScale3D(FVector(64.0f, 64.0f, 64.0f));
+    }
+    else if (HeroSphereAsset.Succeeded())
     {
         HeroHeadMesh->SetStaticMesh(HeroSphereAsset.Object);
     }
-    HeroHeadMesh->SetHiddenInGame(bUsingGeneratedHeroMesh);
 
     HeroLeftEyeMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeroLeftEyeMesh"));
     HeroLeftEyeMesh->SetupAttachment(RootComponent);
     HeroLeftEyeMesh->SetRelativeLocation(FVector(103.0f, -20.0f, 136.0f));
     HeroLeftEyeMesh->SetRelativeScale3D(FVector(0.12f, 0.08f, 0.12f));
     HeroLeftEyeMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    if (HeroSphereAsset.Succeeded())
+    if (UStaticMesh* GeneratedEyeMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Characters/SM_LW_Eye_L.SM_LW_Eye_L")))
+    {
+        HeroLeftEyeMesh->SetStaticMesh(GeneratedEyeMesh);
+        HeroLeftEyeMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -70.0f));
+        HeroLeftEyeMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+        HeroLeftEyeMesh->SetRelativeScale3D(FVector(64.0f, 64.0f, 64.0f));
+    }
+    else if (HeroSphereAsset.Succeeded())
     {
         HeroLeftEyeMesh->SetStaticMesh(HeroSphereAsset.Object);
     }
-    HeroLeftEyeMesh->SetHiddenInGame(bUsingGeneratedHeroMesh);
 
     HeroRightEyeMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeroRightEyeMesh"));
     HeroRightEyeMesh->SetupAttachment(RootComponent);
     HeroRightEyeMesh->SetRelativeLocation(FVector(103.0f, 20.0f, 136.0f));
     HeroRightEyeMesh->SetRelativeScale3D(FVector(0.12f, 0.08f, 0.12f));
     HeroRightEyeMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    if (HeroSphereAsset.Succeeded())
+    if (UStaticMesh* GeneratedEyeMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Characters/SM_LW_Eye_R.SM_LW_Eye_R")))
+    {
+        HeroRightEyeMesh->SetStaticMesh(GeneratedEyeMesh);
+        HeroRightEyeMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -70.0f));
+        HeroRightEyeMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+        HeroRightEyeMesh->SetRelativeScale3D(FVector(64.0f, 64.0f, 64.0f));
+    }
+    else if (HeroSphereAsset.Succeeded())
     {
         HeroRightEyeMesh->SetStaticMesh(HeroSphereAsset.Object);
     }
-    HeroRightEyeMesh->SetHiddenInGame(bUsingGeneratedHeroMesh);
 
     HeroLeftArmMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeroLeftArmMesh"));
     HeroLeftArmMesh->SetupAttachment(RootComponent);
@@ -116,11 +193,17 @@ ALightWarriorCharacter::ALightWarriorCharacter()
     HeroLeftArmMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, -28.0f));
     HeroLeftArmMesh->SetRelativeScale3D(FVector(0.24f, 0.24f, 1.22f));
     HeroLeftArmMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    if (HeroMeshAsset.Succeeded())
+    if (UStaticMesh* GeneratedArmMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Characters/SM_LW_UpperArm_L.SM_LW_UpperArm_L")))
+    {
+        HeroLeftArmMesh->SetStaticMesh(GeneratedArmMesh);
+        HeroLeftArmMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -70.0f));
+        HeroLeftArmMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+        HeroLeftArmMesh->SetRelativeScale3D(FVector(64.0f, 64.0f, 64.0f));
+    }
+    else if (HeroMeshAsset.Succeeded())
     {
         HeroLeftArmMesh->SetStaticMesh(HeroMeshAsset.Object);
     }
-    HeroLeftArmMesh->SetHiddenInGame(bUsingGeneratedHeroMesh);
 
     HeroRightArmMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeroRightArmMesh"));
     HeroRightArmMesh->SetupAttachment(RootComponent);
@@ -128,19 +211,93 @@ ALightWarriorCharacter::ALightWarriorCharacter()
     HeroRightArmMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, 24.0f));
     HeroRightArmMesh->SetRelativeScale3D(FVector(0.26f, 0.26f, 1.32f));
     HeroRightArmMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    if (HeroMeshAsset.Succeeded())
+    if (UStaticMesh* GeneratedArmMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Characters/SM_LW_UpperArm_R.SM_LW_UpperArm_R")))
+    {
+        HeroRightArmMesh->SetStaticMesh(GeneratedArmMesh);
+        HeroRightArmMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -70.0f));
+        HeroRightArmMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+        HeroRightArmMesh->SetRelativeScale3D(FVector(64.0f, 64.0f, 64.0f));
+    }
+    else if (HeroMeshAsset.Succeeded())
     {
         HeroRightArmMesh->SetStaticMesh(HeroMeshAsset.Object);
     }
-    HeroRightArmMesh->SetHiddenInGame(bUsingGeneratedHeroMesh);
+
+    auto AddGeneratedHeroDetail = [this](const TCHAR* ComponentName, const TCHAR* AssetPath, const FLinearColor& Tint)
+    {
+        UStaticMeshComponent* DetailMesh = CreateDefaultSubobject<UStaticMeshComponent>(ComponentName);
+        DetailMesh->SetupAttachment(RootComponent);
+        DetailMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        DetailMesh->SetCastShadow(false);
+        DetailMesh->SetHiddenInGame(true);
+        if (UStaticMesh* GeneratedMesh = LoadObject<UStaticMesh>(nullptr, AssetPath))
+        {
+            DetailMesh->SetStaticMesh(GeneratedMesh);
+            DetailMesh->SetHiddenInGame(false);
+            DetailMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -70.0f));
+            DetailMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+            DetailMesh->SetRelativeScale3D(FVector(64.0f, 64.0f, 64.0f));
+        }
+        HeroDetailMeshes.Add(DetailMesh);
+        HeroDetailColors.Add(Tint);
+        return DetailMesh;
+    };
+
+    AddGeneratedHeroDetail(TEXT("HeroChestPlateMesh"), TEXT("/Game/LightWarrior/Meshes/Characters/SM_LW_ChestPlate.SM_LW_ChestPlate"), FLinearColor(0.18f, 0.40f, 0.58f));
+    AddGeneratedHeroDetail(TEXT("HeroChestEmblemMesh"), TEXT("/Game/LightWarrior/Meshes/Characters/SM_LW_ChestEmblem.SM_LW_ChestEmblem"), FLinearColor(1.0f, 0.84f, 0.24f));
+    AddGeneratedHeroDetail(TEXT("HeroHelmetMesh"), TEXT("/Game/LightWarrior/Meshes/Characters/SM_LW_Helmet.SM_LW_Helmet"), FLinearColor(0.16f, 0.34f, 0.52f));
+    AddGeneratedHeroDetail(TEXT("HeroHelmetCrestMesh"), TEXT("/Game/LightWarrior/Meshes/Characters/SM_LW_HelmetCrest.SM_LW_HelmetCrest"), FLinearColor(0.95f, 0.76f, 0.18f));
+    AddGeneratedHeroDetail(TEXT("HeroCrownBandMesh"), TEXT("/Game/LightWarrior/Meshes/Characters/SM_LW_CrownBand.SM_LW_CrownBand"), FLinearColor(1.0f, 0.82f, 0.22f));
+    AddGeneratedHeroDetail(TEXT("HeroBeltMesh"), TEXT("/Game/LightWarrior/Meshes/Characters/SM_LW_Belt.SM_LW_Belt"), FLinearColor(0.95f, 0.70f, 0.22f));
+    AddGeneratedHeroDetail(TEXT("HeroLeftPauldronMesh"), TEXT("/Game/LightWarrior/Meshes/Characters/SM_LW_Pauldron_L.SM_LW_Pauldron_L"), FLinearColor(0.16f, 0.38f, 0.58f));
+    AddGeneratedHeroDetail(TEXT("HeroRightPauldronMesh"), TEXT("/Game/LightWarrior/Meshes/Characters/SM_LW_Pauldron_R.SM_LW_Pauldron_R"), FLinearColor(0.16f, 0.38f, 0.58f));
+    AddGeneratedHeroDetail(TEXT("HeroLeftBracerMesh"), TEXT("/Game/LightWarrior/Meshes/Characters/SM_LW_Bracer_L.SM_LW_Bracer_L"), FLinearColor(0.18f, 0.35f, 0.50f));
+    AddGeneratedHeroDetail(TEXT("HeroRightBracerMesh"), TEXT("/Game/LightWarrior/Meshes/Characters/SM_LW_Bracer_R.SM_LW_Bracer_R"), FLinearColor(0.18f, 0.35f, 0.50f));
+
+    HeroCapeMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeroCapeMesh"));
+    HeroCapeMesh->SetupAttachment(RootComponent);
+    HeroCapeMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    HeroCapeMesh->SetCastShadow(false);
+    HeroCapeMesh->SetHiddenInGame(true);
+    if (UStaticMesh* GeneratedCapeMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Characters/SM_LW_Cape.SM_LW_Cape")))
+    {
+        HeroCapeMesh->SetStaticMesh(GeneratedCapeMesh);
+        HeroCapeMesh->SetHiddenInGame(false);
+        HeroCapeMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -70.0f));
+        HeroCapeMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+        HeroCapeMesh->SetRelativeScale3D(FVector(74.0f, 74.0f, 74.0f));
+    }
+
+    HeroBackHaloMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeroBackHaloMesh"));
+    HeroBackHaloMesh->SetupAttachment(RootComponent);
+    HeroBackHaloMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    HeroBackHaloMesh->SetCastShadow(false);
+    HeroBackHaloMesh->SetHiddenInGame(true);
+    if (UStaticMesh* GeneratedBackHaloMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Characters/SM_LW_BackSacredCircle.SM_LW_BackSacredCircle")))
+    {
+        HeroBackHaloMesh->SetStaticMesh(GeneratedBackHaloMesh);
+        HeroBackHaloMesh->SetHiddenInGame(false);
+        HeroBackHaloMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -70.0f));
+        HeroBackHaloMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+        HeroBackHaloMesh->SetRelativeScale3D(FVector(78.0f, 78.0f, 78.0f));
+    }
 
     HeroHammerHandleMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeroHammerHandleMesh"));
     HeroHammerHandleMesh->SetupAttachment(RootComponent);
-    HeroHammerHandleMesh->SetRelativeLocation(FVector(78.0f, 128.0f, 75.0f));
+    HeroHammerHandleMesh->SetRelativeLocation(FVector(34.0f, 58.0f, 82.0f));
     HeroHammerHandleMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, -16.0f));
-    HeroHammerHandleMesh->SetRelativeScale3D(FVector(0.13f, 0.13f, 1.55f));
+    HeroHammerHandleMesh->SetRelativeScale3D(FVector(0.12f, 0.12f, 1.34f));
     HeroHammerHandleMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    if (HeroMeshAsset.Succeeded())
+    if (UStaticMesh* GeneratedGripMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Weapons/SM_LW_ThunderHammer_Grip.SM_LW_ThunderHammer_Grip")))
+    {
+        bUsingGeneratedHammerMesh = true;
+        HeroHammerHandleMesh->SetStaticMesh(GeneratedGripMesh);
+        HeroHammerHandleMesh->SetHiddenInGame(true);
+        HeroHammerHandleMesh->SetRelativeLocation(FVector(42.0f, 68.0f, 128.0f));
+        HeroHammerHandleMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, -18.0f));
+        HeroHammerHandleMesh->SetRelativeScale3D(FVector(4.0f, 4.0f, 4.0f));
+    }
+    else if (HeroMeshAsset.Succeeded())
     {
         HeroHammerHandleMesh->SetStaticMesh(HeroMeshAsset.Object);
     }
@@ -151,30 +308,58 @@ ALightWarriorCharacter::ALightWarriorCharacter()
     HeroHammerHeadMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, -16.0f));
     HeroHammerHeadMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> PolishedHammerAsset(TEXT("/Game/LightWarrior/Meshes/Weapons/SM_LW_ThunderHammer_Hyper3D.SM_LW_ThunderHammer_Hyper3D"));
-    if (PolishedHammerAsset.Succeeded())
+    if (UStaticMesh* GeneratedHammerHeadMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Weapons/SM_LW_ThunderHammer_Head.SM_LW_ThunderHammer_Head")))
     {
         bUsingGeneratedHammerMesh = true;
-        HeroHammerHeadMesh->SetStaticMesh(PolishedHammerAsset.Object);
-        HeroHammerHeadMesh->SetRelativeLocation(FVector(52.0f, 82.0f, 92.0f));
-        HeroHammerHeadMesh->SetRelativeRotation(FRotator(68.0f, -28.0f, -44.0f));
-        HeroHammerHeadMesh->SetRelativeScale3D(FVector(0.62f, 0.62f, 0.62f));
-        HeroHammerHandleMesh->SetHiddenInGame(true);
+        HeroHammerHeadMesh->SetStaticMesh(GeneratedHammerHeadMesh);
+        HeroHammerHeadMesh->SetHiddenInGame(true);
+        HeroHammerHeadMesh->SetRelativeLocation(FVector(42.0f, 80.0f, 146.0f));
+        HeroHammerHeadMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, -18.0f));
+        HeroHammerHeadMesh->SetRelativeScale3D(FVector(18.0f, 18.0f, 18.0f));
     }
     else if (HeroCubeAsset.Succeeded())
     {
+        bUsingGeneratedHammerMesh = false;
         HeroHammerHeadMesh->SetStaticMesh(HeroCubeAsset.Object);
-        HeroHammerHeadMesh->SetRelativeScale3D(FVector(0.82f, 0.30f, 0.28f));
+        HeroHammerHeadMesh->SetRelativeLocation(FVector(42.0f, 68.0f, 128.0f));
+        HeroHammerHeadMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, -18.0f));
+        HeroHammerHeadMesh->SetRelativeScale3D(FVector(0.74f, 0.32f, 0.32f));
+    }
+
+    HeroHammerCoreMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeroHammerCoreMesh"));
+    HeroHammerCoreMesh->SetupAttachment(RootComponent);
+    HeroHammerCoreMesh->SetRelativeLocation(FVector(42.0f, 80.0f, 146.0f));
+    HeroHammerCoreMesh->SetRelativeRotation(FRotator(0.0f, 0.0f, -18.0f));
+    HeroHammerCoreMesh->SetRelativeScale3D(FVector(20.0f, 20.0f, 20.0f));
+    HeroHammerCoreMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    HeroHammerCoreMesh->SetCastShadow(false);
+    if (UStaticMesh* GeneratedHammerCoreMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Pickups/SM_LW_LightShard.SM_LW_LightShard")))
+    {
+        bUsingGeneratedHammerMesh = true;
+        HeroHammerCoreMesh->SetStaticMesh(GeneratedHammerCoreMesh);
+    }
+    else
+    {
+        HeroHammerCoreMesh->SetHiddenInGame(true);
     }
 
     HeroAuraMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HeroAuraMesh"));
     HeroAuraMesh->SetupAttachment(RootComponent);
     HeroAuraMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -78.0f));
-    HeroAuraMesh->SetRelativeScale3D(FVector(2.65f, 2.65f, 0.035f));
+    HeroAuraMesh->SetRelativeScale3D(FVector(1.25f, 1.25f, 0.018f));
     HeroAuraMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    HeroAuraMesh->SetHiddenInGame(false);
+    HeroAuraMesh->SetCastShadow(false);
+    HeroAuraMesh->SetHiddenInGame(true);
 
-    if (HeroMeshAsset.Succeeded())
+    if (UStaticMesh* GeneratedAuraMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/VFX/SM_SacredCircle_MainRing.SM_SacredCircle_MainRing")))
+    {
+        HeroAuraMesh->SetStaticMesh(GeneratedAuraMesh);
+    }
+    else if (UStaticMesh* GeneratedInnerAuraMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/VFX/SM_SacredCircle_InnerRing_250.SM_SacredCircle_InnerRing_250")))
+    {
+        HeroAuraMesh->SetStaticMesh(GeneratedInnerAuraMesh);
+    }
+    else if (HeroMeshAsset.Succeeded())
     {
         HeroAuraMesh->SetStaticMesh(HeroMeshAsset.Object);
     }
@@ -200,12 +385,16 @@ ALightWarriorCharacter::ALightWarriorCharacter()
     StrikePulseMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -72.0f));
     StrikePulseMesh->SetRelativeScale3D(FVector(0.01f, 0.01f, 0.025f));
     StrikePulseMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    StrikePulseMesh->SetCastShadow(false);
     StrikePulseMesh->SetHiddenInGame(true);
 
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> StrikePulseMeshAsset(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-    if (StrikePulseMeshAsset.Succeeded())
+    if (UStaticMesh* GeneratedStrikePulseMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/VFX/SM_SacredCircle_ExpansionPulse.SM_SacredCircle_ExpansionPulse")))
     {
-        StrikePulseMesh->SetStaticMesh(StrikePulseMeshAsset.Object);
+        StrikePulseMesh->SetStaticMesh(GeneratedStrikePulseMesh);
+    }
+    else if (UStaticMesh* GeneratedStrikeRingMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/VFX/SM_SacredCircle_MainRing.SM_SacredCircle_MainRing")))
+    {
+        StrikePulseMesh->SetStaticMesh(GeneratedStrikeRingMesh);
     }
 
     StrikeLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("StrikeLight"));
@@ -217,10 +406,10 @@ ALightWarriorCharacter::ALightWarriorCharacter()
 
     StrikeLabel = CreateDefaultSubobject<UTextRenderComponent>(TEXT("StrikeLabel"));
     StrikeLabel->SetupAttachment(RootComponent);
-    StrikeLabel->SetRelativeLocation(FVector(0.0f, 0.0f, 330.0f));
+    StrikeLabel->SetRelativeLocation(FVector(0.0f, 0.0f, 220.0f));
     StrikeLabel->SetHorizontalAlignment(EHTA_Center);
     StrikeLabel->SetTextRenderColor(FColor(255, 246, 170));
-    StrikeLabel->SetWorldSize(104.0f);
+    StrikeLabel->SetWorldSize(44.0f);
     StrikeLabel->SetText(FText::FromString(TEXT("LIGHT STRIKE")));
     StrikeLabel->SetHiddenInGame(true);
 
@@ -234,6 +423,44 @@ void ALightWarriorCharacter::BeginPlay()
     TotalDamageTaken = 0.0f;
     DamageEventCount = 0;
     bRecordPlayerInput = FParse::Param(FCommandLine::Get(), TEXT("LWRecordInput"));
+    // The input-proof scenario injects real device events through the Enhanced
+    // Input stack and needs the same markers to verify they arrived.
+    FString AutomationScenario;
+    FParse::Value(FCommandLine::Get(), TEXT("LWScenario="), AutomationScenario);
+    bRecordPlayerInput |= AutomationScenario.Equals(TEXT("input-proof"), ESearchCase::IgnoreCase);
+    bRecordPlayerInput |= AutomationScenario.Equals(TEXT("normal-input"), ESearchCase::IgnoreCase);
+
+    if (bUsingSkeletalHero)
+    {
+        HideLegacyHeroParts();
+        PlayHeroLoopAnim(HeroIdleAnim);
+    }
+
+    // Seed this run's resources from the persistent save so Light, Courage,
+    // and Resonance Shards carry across runs and sessions.
+    if (ProgressionComponent)
+    {
+        if (UGameInstance* GameInstance = GetGameInstance())
+        {
+            if (ULightWarriorPersistenceSubsystem* Persistence = GameInstance->GetSubsystem<ULightWarriorPersistenceSubsystem>())
+            {
+                if (Persistence->HasSave())
+                {
+                    ProgressionComponent->AddResource(ELightWarriorResource::Light, Persistence->GetSavedLight());
+                    ProgressionComponent->AddResource(ELightWarriorResource::Courage, Persistence->GetSavedCourage());
+                    ProgressionComponent->AddResource(ELightWarriorResource::ResonanceShards, Persistence->GetSavedResonanceShards());
+                    UE_LOG(
+                        LogTemp,
+                        Display,
+                        TEXT("LW_SAVE_SEEDED light=%.0f courage=%.0f shards=%.0f"),
+                        Persistence->GetSavedLight(),
+                        Persistence->GetSavedCourage(),
+                        Persistence->GetSavedResonanceShards());
+                }
+            }
+        }
+    }
+
     if (bRecordPlayerInput)
     {
         LogRecordedInputAction(TEXT("recording_started"));
@@ -260,8 +487,15 @@ void ALightWarriorCharacter::BeginPlay()
     ApplyColor(HeroRightEyeMesh, FLinearColor(0.02f, 0.05f, 0.08f));
     ApplyColor(HeroLeftArmMesh, FLinearColor(0.92f, 0.72f, 0.42f));
     ApplyColor(HeroRightArmMesh, FLinearColor(0.92f, 0.72f, 0.42f));
+    for (int32 DetailIndex = 0; DetailIndex < HeroDetailMeshes.Num(); ++DetailIndex)
+    {
+        ApplyColor(HeroDetailMeshes[DetailIndex], HeroDetailColors.IsValidIndex(DetailIndex) ? HeroDetailColors[DetailIndex] : FLinearColor(0.18f, 0.40f, 0.58f));
+    }
+    ApplyColor(HeroCapeMesh, FLinearColor(0.12f, 0.38f, 0.72f));
+    ApplyColor(HeroBackHaloMesh, FLinearColor(0.94f, 0.78f, 0.22f));
     ApplyColor(HeroHammerHandleMesh, FLinearColor(0.24f, 0.18f, 0.10f));
     ApplyColor(HeroHammerHeadMesh, FLinearColor(1.0f, 0.78f, 0.18f));
+    ApplyColor(HeroHammerCoreMesh, FLinearColor(0.78f, 0.96f, 1.0f));
     ApplyColor(HeroAuraMesh, FLinearColor(0.25f, 0.95f, 1.0f));
     ApplyColor(StrikePulseMesh, FLinearColor(0.55f, 0.92f, 1.0f));
 }
@@ -272,7 +506,9 @@ void ALightWarriorCharacter::Tick(float DeltaSeconds)
 
     DashCooldownRemaining = FMath::Max(0.0f, DashCooldownRemaining - DeltaSeconds);
     DashTimeRemaining = FMath::Max(0.0f, DashTimeRemaining - DeltaSeconds);
+    DamageFeedbackRemaining = FMath::Max(0.0f, DamageFeedbackRemaining - DeltaSeconds);
     CheckFallDeath();
+    UpdateHeroAnimation(DeltaSeconds);
 
     if (IsDefeated())
     {
@@ -299,12 +535,77 @@ void ALightWarriorCharacter::SetupPlayerInputComponent(UInputComponent* PlayerIn
 {
     Super::SetupPlayerInputComponent(PlayerInputComponent);
 
-    PlayerInputComponent->BindAxis(TEXT("MoveForward"), this, &ALightWarriorCharacter::MoveForward);
-    PlayerInputComponent->BindAxis(TEXT("MoveRight"), this, &ALightWarriorCharacter::MoveRight);
-    PlayerInputComponent->BindAxis(TEXT("Turn"), this, &ALightWarriorCharacter::Turn);
-    PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &ALightWarriorCharacter::LookUp);
-    PlayerInputComponent->BindAction(TEXT("Dash"), IE_Pressed, this, &ALightWarriorCharacter::StartDash);
-    PlayerInputComponent->BindAction(TEXT("LightStrike"), IE_Pressed, this, &ALightWarriorCharacter::LightStrike);
+    bool bContextAdded = false;
+    if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
+    {
+        if (UEnhancedInputLocalPlayerSubsystem* InputSubsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
+        {
+            InputSubsystem->ClearAllMappings();
+            if (DefaultMappingContext)
+            {
+                InputSubsystem->AddMappingContext(DefaultMappingContext, 0);
+                bContextAdded = true;
+            }
+        }
+    }
+    UE_LOG(LogTemp, Display, TEXT("LW_INPUT_CONTEXT added=%d context=%d move=%d controller=%d"),
+        bContextAdded ? 1 : 0,
+        DefaultMappingContext ? 1 : 0,
+        MoveAction ? 1 : 0,
+        GetController() ? 1 : 0);
+
+    UEnhancedInputComponent* EnhancedInput = Cast<UEnhancedInputComponent>(PlayerInputComponent);
+    if (!EnhancedInput)
+    {
+        UE_LOG(LogTemp, Error, TEXT("LW_INPUT expected UEnhancedInputComponent; check DefaultInput.ini DefaultInputComponentClass"));
+        return;
+    }
+
+    if (MoveAction)
+    {
+        EnhancedInput->BindAction(MoveAction, ETriggerEvent::Triggered, this, &ALightWarriorCharacter::Move);
+    }
+    if (LookAction)
+    {
+        EnhancedInput->BindAction(LookAction, ETriggerEvent::Triggered, this, &ALightWarriorCharacter::Look);
+    }
+    if (DashAction)
+    {
+        EnhancedInput->BindAction(DashAction, ETriggerEvent::Started, this, &ALightWarriorCharacter::StartDash);
+    }
+    if (StrikeAction)
+    {
+        EnhancedInput->BindAction(StrikeAction, ETriggerEvent::Started, this, &ALightWarriorCharacter::LightStrike);
+    }
+    if (PauseAction)
+    {
+        EnhancedInput->BindAction(PauseAction, ETriggerEvent::Started, this, &ALightWarriorCharacter::TogglePauseMenu);
+    }
+}
+
+void ALightWarriorCharacter::Move(const FInputActionValue& Value)
+{
+    const FVector2D Axis = Value.Get<FVector2D>();
+    MoveForward(Axis.Y);
+    MoveRight(Axis.X);
+}
+
+void ALightWarriorCharacter::Look(const FInputActionValue& Value)
+{
+    const FVector2D Axis = Value.Get<FVector2D>();
+    Turn(Axis.X);
+    LookUp(Axis.Y);
+}
+
+void ALightWarriorCharacter::TogglePauseMenu()
+{
+    if (UWorld* World = GetWorld())
+    {
+        if (ULightWarriorShellSubsystem* Shell = World->GetSubsystem<ULightWarriorShellSubsystem>())
+        {
+            Shell->TogglePauseMenu();
+        }
+    }
 }
 
 float ALightWarriorCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
@@ -322,6 +623,10 @@ float ALightWarriorCharacter::TakeDamage(float DamageAmount, FDamageEvent const&
     {
         TotalDamageTaken += ActualDamage;
         ++DamageEventCount;
+        DamageFeedbackRemaining = DamageFeedbackDuration;
+        StrikeLight->SetLightColor(FLinearColor(1.0f, 0.16f, 0.18f));
+        StrikeLight->SetIntensity(18000.0f);
+        StrikeLight->SetAttenuationRadius(1100.0f);
         UE_LOG(LogTemp, Display, TEXT("LW_PLAYER_DAMAGE amount=%.1f health=%.1f events=%d"), ActualDamage, Health, DamageEventCount);
     }
     return AppliedDamage;
@@ -408,6 +713,18 @@ void ALightWarriorCharacter::MoveRight(float Value)
     }
 }
 
+float ALightWarriorCharacter::GetUserLookSensitivity() const
+{
+    if (const UGameInstance* GameInstance = GetGameInstance())
+    {
+        if (const ULightWarriorPersistenceSubsystem* Persistence = GameInstance->GetSubsystem<ULightWarriorPersistenceSubsystem>())
+        {
+            return Persistence->GetMouseSensitivity();
+        }
+    }
+    return 1.0f;
+}
+
 void ALightWarriorCharacter::Turn(float Value)
 {
     if (FMath::IsNearlyZero(Value) || !CameraBoom)
@@ -416,7 +733,7 @@ void ALightWarriorCharacter::Turn(float Value)
     }
 
     const FRotator CurrentRotation = CameraBoom->GetRelativeRotation();
-    CameraBoom->SetRelativeRotation(FRotator(CurrentRotation.Pitch, CurrentRotation.Yaw + Value * CameraYawSensitivity, 0.0f));
+    CameraBoom->SetRelativeRotation(FRotator(CurrentRotation.Pitch, CurrentRotation.Yaw + Value * CameraYawSensitivity * GetUserLookSensitivity(), 0.0f));
     if (bRecordPlayerInput && GetWorld() && GetWorld()->GetTimeSeconds() - LastRecordedLookInputTime >= 0.35f)
     {
         LastRecordedLookInputTime = GetWorld()->GetTimeSeconds();
@@ -432,7 +749,7 @@ void ALightWarriorCharacter::LookUp(float Value)
     }
 
     const FRotator CurrentRotation = CameraBoom->GetRelativeRotation();
-    const float NewPitch = FMath::Clamp(CurrentRotation.Pitch + Value * CameraPitchSensitivity, MinCameraPitch, MaxCameraPitch);
+    const float NewPitch = FMath::Clamp(CurrentRotation.Pitch + Value * CameraPitchSensitivity * GetUserLookSensitivity(), MinCameraPitch, MaxCameraPitch);
     CameraBoom->SetRelativeRotation(FRotator(NewPitch, CurrentRotation.Yaw, 0.0f));
     if (bRecordPlayerInput && GetWorld() && GetWorld()->GetTimeSeconds() - LastRecordedLookInputTime >= 0.35f)
     {
@@ -447,6 +764,8 @@ void ALightWarriorCharacter::StartDash()
     {
         return;
     }
+
+    PlayHeroActionAnim(HeroDashAnim, 0.30f);
 
     FVector RawDashDirection = GetLastMovementInputVector();
     if (RawDashDirection.IsNearlyZero())
@@ -479,40 +798,80 @@ void ALightWarriorCharacter::FinishDash()
 
 void ALightWarriorCharacter::LightStrike()
 {
-    const float DamageAmount = HasThunderHammer() ? 80.0f : 35.0f;
-    const float Radius = HasThunderHammer() ? StrikeRadius * 1.75f : StrikeRadius;
+    if (IsDefeated())
+    {
+        return;
+    }
+
+    // Quick follow-up strikes chain a 3-hit combo: faster swings, more damage.
+    const float NowSeconds = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
+    ComboStep = (NowSeconds - LastStrikeTimeSeconds <= ComboWindowSeconds) ? (ComboStep + 1) % 3 : 0;
+    LastStrikeTimeSeconds = NowSeconds;
+    static constexpr float ComboDamageMultiplier[3] = { 1.0f, 1.2f, 1.6f };
+    static constexpr float ComboAnimRate[3] = { 1.0f, 1.15f, 1.3f };
+
+    PlayHeroActionAnim(HeroAttackAnim, 0.55f / ComboAnimRate[ComboStep]);
+    if (bUsingSkeletalHero && GetMesh())
+    {
+        GetMesh()->SetPlayRate(ComboAnimRate[ComboStep]);
+    }
+
+    const float DamageAmount = (HasThunderHammer() ? 80.0f : 35.0f) * ComboDamageMultiplier[ComboStep];
     bool bHitDarkness = false;
     StrikePulseTimer = StrikePulseDuration;
-    StrikePulseMesh->SetHiddenInGame(false);
+    // Niagara strike burst; the scaled-mesh pulse only runs as a fallback.
+    if (!FLightWarriorVfx::SpawnAt(GetWorld(), TEXT("/Game/LightWarrior/VFX/NS_LW_Strike.NS_LW_Strike"), GetActorLocation(), HasThunderHammer() ? 1.8f : 1.2f))
+    {
+        StrikePulseMesh->SetHiddenInGame(false);
+    }
     StrikeLabel->SetHiddenInGame(false);
     StrikeLabel->SetText(HasThunderHammer() ? FText::FromString(TEXT("THUNDER STRIKE")) : FText::FromString(TEXT("LIGHT STRIKE")));
     StrikeLabel->SetTextRenderColor(HasThunderHammer() ? FColor(255, 210, 72) : FColor(210, 250, 255));
     ULightWarriorAudio::PlaySfx(this, HasThunderHammer() ? ELightWarriorSfx::HammerSlam : ELightWarriorSfx::LightStrike, GetActorLocation(), HasThunderHammer() ? 1.05f : 0.8f);
     LogRecordedInputAction(HasThunderHammer() ? TEXT("thunder_strike") : TEXT("light_strike"));
 
-    TArray<FOverlapResult> Overlaps;
-    FCollisionShape Sphere = FCollisionShape::MakeSphere(Radius);
-    FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(LightStrike), false, this);
-
-    if (GetWorld()->OverlapMultiByObjectType(
-        Overlaps,
-        GetActorLocation(),
-        FQuat::Identity,
-        FCollisionObjectQueryParams(ECC_Pawn),
-        Sphere,
-        QueryParams))
+    // Weapon-arc sweeps replace the old 360-degree radial overlap: the swing
+    // covers a frontal arc with real reach, so strikes are aimed and missable.
+    TSet<AShadowEnemy*> HitEnemies;
+    const float Reach = HasThunderHammer() ? 340.0f : 260.0f;
+    const float SweepRadius = HasThunderHammer() ? 140.0f : 100.0f;
+    const FVector Origin = GetActorLocation();
+    const FVector Forward = GetActorForwardVector();
+    static constexpr float ArcAngles[3] = { -38.0f, 0.0f, 38.0f };
+    FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(LightStrikeSweep), false, this);
+    for (const float Angle : ArcAngles)
     {
-        for (const FOverlapResult& Result : Overlaps)
+        const FVector Direction = Forward.RotateAngleAxis(Angle, FVector::UpVector);
+        TArray<FHitResult> SweepHits;
+        GetWorld()->SweepMultiByObjectType(
+            SweepHits,
+            Origin + Direction * 40.0f,
+            Origin + Direction * Reach,
+            FQuat::Identity,
+            FCollisionObjectQueryParams(ECC_Pawn),
+            FCollisionShape::MakeSphere(SweepRadius),
+            QueryParams);
+        for (const FHitResult& SweepHit : SweepHits)
         {
-            AShadowEnemy* Enemy = Cast<AShadowEnemy>(Result.GetActor());
-            if (!Enemy)
+            if (AShadowEnemy* Enemy = Cast<AShadowEnemy>(SweepHit.GetActor()))
             {
-                continue;
+                HitEnemies.Add(Enemy);
             }
-
-            UGameplayStatics::ApplyDamage(Enemy, DamageAmount, GetController(), this, UDamageType::StaticClass());
-            bHitDarkness = true;
         }
+    }
+
+    for (AShadowEnemy* Enemy : HitEnemies)
+    {
+        UGameplayStatics::ApplyDamage(Enemy, DamageAmount, GetController(), this, UDamageType::StaticClass());
+        Enemy->ReactToWeaponHit(Origin);
+        bHitDarkness = true;
+    }
+
+    UE_LOG(LogTemp, Display, TEXT("LW_COMBO step=%d hits=%d damage=%.0f"), ComboStep + 1, HitEnemies.Num(), DamageAmount);
+
+    if (bHitDarkness)
+    {
+        ApplyHitStop(0.05f + ComboStep * 0.02f);
     }
 
     if (bHitDarkness)
@@ -532,6 +891,31 @@ void ALightWarriorCharacter::LightStrike()
     }
 }
 
+void ALightWarriorCharacter::ApplyHitStop(float DurationSeconds)
+{
+    UWorld* World = GetWorld();
+    if (!World)
+    {
+        return;
+    }
+
+    UGameplayStatics::SetGlobalTimeDilation(World, 0.05f);
+    UE_LOG(LogTemp, Display, TEXT("LW_HIT_STOP duration=%.2f"), DurationSeconds);
+
+    // Real-time restore: the world clock is dilated during the stop.
+    TWeakObjectPtr<ALightWarriorCharacter> WeakThis(this);
+    FTSTicker::GetCoreTicker().AddTicker(
+        FTickerDelegate::CreateLambda([WeakThis](float)
+        {
+            if (WeakThis.IsValid() && WeakThis->GetWorld())
+            {
+                UGameplayStatics::SetGlobalTimeDilation(WeakThis->GetWorld(), 1.0f);
+            }
+            return false;
+        }),
+        DurationSeconds);
+}
+
 void ALightWarriorCharacter::UpdateStrikePulse(float DeltaSeconds)
 {
     StrikePulseTimer = FMath::Max(0.0f, StrikePulseTimer - DeltaSeconds);
@@ -539,7 +923,17 @@ void ALightWarriorCharacter::UpdateStrikePulse(float DeltaSeconds)
     {
         StrikePulseMesh->SetHiddenInGame(true);
         StrikeLabel->SetHiddenInGame(true);
-        StrikeLight->SetIntensity(0.0f);
+        if (DamageFeedbackRemaining > 0.0f)
+        {
+            const float DamageFlash = FMath::Square(DamageFeedbackRemaining / FMath::Max(0.01f, DamageFeedbackDuration));
+            StrikeLight->SetLightColor(FLinearColor(1.0f, 0.16f, 0.18f));
+            StrikeLight->SetIntensity(18000.0f * DamageFlash);
+            StrikeLight->SetAttenuationRadius(1100.0f);
+        }
+        else
+        {
+            StrikeLight->SetIntensity(0.0f);
+        }
         return;
     }
 
@@ -549,10 +943,12 @@ void ALightWarriorCharacter::UpdateStrikePulse(float DeltaSeconds)
         : FMath::Lerp(1.4f, 9.0f, Alpha);
     const float Flash = FMath::Square(1.0f - Alpha);
 
-    StrikePulseMesh->SetRelativeScale3D(FVector(PulseRadius, PulseRadius, 0.025f));
+    const float PulseMeshRadius = StrikePulseMesh->GetStaticMesh() ? FMath::Max(1.0f, StrikePulseMesh->GetStaticMesh()->GetBounds().BoxExtent.X) : 50.0f;
+    const float PulseScale = PulseRadius * 50.0f / PulseMeshRadius;
+    StrikePulseMesh->SetRelativeScale3D(FVector(PulseScale, PulseScale, 0.025f));
     StrikeLight->SetIntensity(HasThunderHammer() ? 26000.0f * Flash : 15000.0f * Flash);
     StrikeLight->SetLightColor(HasThunderHammer() ? FLinearColor(1.0f, 0.74f, 0.18f) : FLinearColor(0.72f, 0.96f, 1.0f));
-    StrikeLabel->SetRelativeLocation(FVector(0.0f, 0.0f, 330.0f + Alpha * 95.0f));
+    StrikeLabel->SetRelativeLocation(FVector(0.0f, 0.0f, 220.0f + Alpha * 45.0f));
 }
 
 void ALightWarriorCharacter::UpdateHeroReadability(float DeltaSeconds)
@@ -560,27 +956,103 @@ void ALightWarriorCharacter::UpdateHeroReadability(float DeltaSeconds)
     const float SpeedAlpha = FMath::Clamp(GetVelocity().Size2D() / FMath::Max(1.0f, GetCharacterMovement()->MaxWalkSpeed), 0.0f, 1.0f);
     const float DashAlpha = DashTimeRemaining > 0.0f ? 1.0f : 0.0f;
     const float ThunderAlpha = HasThunderHammer() ? 1.0f : 0.0f;
+    const float DamageAlpha = DamageFeedbackDuration > 0.0f ? FMath::Clamp(DamageFeedbackRemaining / DamageFeedbackDuration, 0.0f, 1.0f) : 0.0f;
     const float Pulse = 0.5f + 0.5f * FMath::Sin(GetWorld()->GetTimeSeconds() * (HasThunderHammer() ? 13.0f : 7.0f));
+
+    if (CameraBoom)
+    {
+        const float TargetArmLength = 620.0f - DashAlpha * 46.0f + ThunderAlpha * 30.0f - DamageAlpha * 18.0f;
+        CameraBoom->TargetArmLength = FMath::FInterpTo(CameraBoom->TargetArmLength, TargetArmLength, DeltaSeconds, 8.0f);
+        CameraBoom->CameraLagSpeed = FMath::FInterpTo(CameraBoom->CameraLagSpeed, DashAlpha > 0.0f ? 18.0f : 13.0f, DeltaSeconds, 7.0f);
+        CameraBoom->SocketOffset = FMath::VInterpTo(CameraBoom->SocketOffset, FVector(0.0f, 0.0f, 35.0f + ThunderAlpha * 9.0f + DamageAlpha * 5.0f), DeltaSeconds, 7.5f);
+    }
+
+    if (FollowCamera)
+    {
+        const float TargetFov = 68.0f + SpeedAlpha * 1.5f + DashAlpha * 4.0f + ThunderAlpha * 2.0f + DamageAlpha * 2.0f;
+        FollowCamera->SetFieldOfView(FMath::FInterpTo(FollowCamera->FieldOfView, TargetFov, DeltaSeconds, 8.0f));
+    }
 
     if (HeroAuraMesh)
     {
-        const float AuraScale = 2.45f + SpeedAlpha * 0.42f + DashAlpha * 1.45f + ThunderAlpha * 0.95f + Pulse * 0.22f;
+        const float AuraMeshRadius = HeroAuraMesh->GetStaticMesh() ? FMath::Max(1.0f, HeroAuraMesh->GetStaticMesh()->GetBounds().BoxExtent.X) : 50.0f;
+        const float AuraScale = (60.0f + SpeedAlpha * 10.0f + DashAlpha * 25.0f + ThunderAlpha * 20.0f + Pulse * 5.0f) / AuraMeshRadius;
+        HeroAuraMesh->SetHiddenInGame(false);
         HeroAuraMesh->SetRelativeScale3D(FVector(AuraScale, AuraScale, 0.035f));
+        HeroAuraMesh->SetRelativeRotation(FRotator(0.0f, GetWorld()->GetTimeSeconds() * (HasThunderHammer() ? 72.0f : 34.0f), 0.0f));
+    }
+
+    if (HeroBackHaloMesh && HeroBackHaloMesh->GetStaticMesh())
+    {
+        const float HaloScale = 78.0f * (1.0f + ThunderAlpha * 0.10f + DashAlpha * 0.06f + Pulse * 0.035f);
+        HeroBackHaloMesh->SetRelativeScale3D(FVector(HaloScale, HaloScale, HaloScale));
+        HeroBackHaloMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -62.0f + ThunderAlpha * 8.0f + Pulse * 3.0f));
+    }
+
+    if (HeroCapeMesh && HeroCapeMesh->GetStaticMesh())
+    {
+        const float CapeLift = SpeedAlpha * 6.0f + DashAlpha * 13.0f + ThunderAlpha * 5.0f;
+        const float CapeScale = 74.0f * (1.0f + SpeedAlpha * 0.025f + DashAlpha * 0.04f);
+        HeroCapeMesh->SetRelativeScale3D(FVector(CapeScale, CapeScale, CapeScale));
+        HeroCapeMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -70.0f + CapeLift));
+    }
+
+    if (bUsingSkeletalHero)
+    {
+        // Skeletal hero: the hammer rides the hand_r bone (transforms set once
+        // in HideLegacyHeroParts) and appears only while Thunder Hammer is live.
+        const bool bHideHammer = !HasThunderHammer();
+        if (HeroHammerHandleMesh)
+        {
+            HeroHammerHandleMesh->SetHiddenInGame(bHideHammer);
+        }
+        if (HeroHammerHeadMesh)
+        {
+            HeroHammerHeadMesh->SetHiddenInGame(bHideHammer);
+        }
+        if (HeroHammerCoreMesh)
+        {
+            HeroHammerCoreMesh->SetHiddenInGame(bHideHammer);
+        }
+        return;
     }
 
     if (HeroHammerHeadMesh)
     {
+        if (bUsingGeneratedHammerMesh)
+        {
+            HeroHammerHeadMesh->SetHiddenInGame(true);
+        }
         const float HammerGlowScale = 1.0f + ThunderAlpha * 0.28f + DashAlpha * 0.12f + Pulse * ThunderAlpha * 0.16f;
         const FVector BaseHammerScale = bUsingGeneratedHammerMesh
-            ? FVector(0.62f, 0.62f, 0.62f)
+            ? FVector(18.0f, 18.0f, 18.0f)
             : FVector(0.82f, 0.30f, 0.28f);
         HeroHammerHeadMesh->SetRelativeScale3D(BaseHammerScale * HammerGlowScale);
         if (bUsingGeneratedHammerMesh)
         {
             const float HammerLift = ThunderAlpha * 30.0f + DashAlpha * 12.0f + Pulse * ThunderAlpha * 8.0f;
-            HeroHammerHeadMesh->SetRelativeLocation(FVector(52.0f, 82.0f, 92.0f + HammerLift));
-            HeroHammerHeadMesh->SetRelativeRotation(FRotator(68.0f - ThunderAlpha * 24.0f, -28.0f, -44.0f + DashAlpha * 12.0f));
+            HeroHammerHeadMesh->SetRelativeLocation(FVector(42.0f, 80.0f, 146.0f + HammerLift));
+            HeroHammerHeadMesh->SetRelativeRotation(FRotator(-ThunderAlpha * 18.0f, 0.0f, -18.0f + DashAlpha * 12.0f));
         }
+    }
+
+    if (bUsingGeneratedHammerMesh && HeroHammerHandleMesh)
+    {
+        HeroHammerHandleMesh->SetHiddenInGame(true);
+        const float HammerGlowScale = 1.0f + ThunderAlpha * 0.12f + DashAlpha * 0.08f;
+        const float HammerLift = ThunderAlpha * 30.0f + DashAlpha * 12.0f + Pulse * ThunderAlpha * 8.0f;
+        HeroHammerHandleMesh->SetRelativeScale3D(FVector(4.0f, 4.0f, 4.0f) * HammerGlowScale);
+        HeroHammerHandleMesh->SetRelativeLocation(FVector(42.0f, 68.0f, 128.0f + HammerLift));
+        HeroHammerHandleMesh->SetRelativeRotation(FRotator(-ThunderAlpha * 18.0f, 0.0f, -18.0f + DashAlpha * 12.0f));
+    }
+
+    if (bUsingGeneratedHammerMesh && HeroHammerCoreMesh)
+    {
+        const float CoreGlowScale = 1.0f + ThunderAlpha * 0.36f + DashAlpha * 0.10f + Pulse * (ThunderAlpha ? 0.20f : 0.06f);
+        const float HammerLift = ThunderAlpha * 30.0f + DashAlpha * 12.0f + Pulse * ThunderAlpha * 8.0f;
+        HeroHammerCoreMesh->SetRelativeScale3D(FVector(0.58f, 0.58f, 0.58f) * CoreGlowScale);
+        HeroHammerCoreMesh->SetRelativeLocation(FVector(52.0f, 82.0f, 142.0f + HammerLift * 0.65f));
+        HeroHammerCoreMesh->SetRelativeRotation(FRotator(-ThunderAlpha * 18.0f, 0.0f, -18.0f + DashAlpha * 12.0f));
     }
 
     if (!bUsingGeneratedHeroMesh && HeroLeftArmMesh && HeroRightArmMesh)
@@ -646,6 +1118,147 @@ void ALightWarriorCharacter::KillFromFall()
     ThunderHammerTimer = 0.0f;
     DashTimeRemaining = 0.0f;
     FinishDash();
+}
+
+void ALightWarriorCharacter::HideLegacyHeroParts()
+{
+    const TArray<UStaticMeshComponent*> LegacyParts = {
+        HeroMesh, HeroHeadMesh, HeroLeftEyeMesh, HeroRightEyeMesh,
+        HeroLeftArmMesh, HeroRightArmMesh, HeroCapeMesh, HeroBackHaloMesh
+    };
+    for (UStaticMeshComponent* Part : LegacyParts)
+    {
+        if (Part)
+        {
+            Part->SetHiddenInGame(true);
+            Part->SetVisibility(false, true);
+        }
+    }
+    for (UStaticMeshComponent* Detail : HeroDetailMeshes)
+    {
+        if (Detail)
+        {
+            Detail->SetHiddenInGame(true);
+            Detail->SetVisibility(false, true);
+        }
+    }
+
+    // The Thunder Hammer follows the skeletal right hand instead of floating
+    // beside the old static assembly.
+    if (GetMesh())
+    {
+        const FAttachmentTransformRules AttachRules(EAttachmentRule::KeepRelative, false);
+        if (HeroHammerHandleMesh)
+        {
+            HeroHammerHandleMesh->AttachToComponent(GetMesh(), AttachRules, TEXT("hand_r"));
+            HeroHammerHandleMesh->SetRelativeLocation(FVector(0.0f, 6.0f, 2.0f));
+            HeroHammerHandleMesh->SetRelativeRotation(FRotator(75.0f, 0.0f, 0.0f));
+            HeroHammerHandleMesh->SetRelativeScale3D(FVector(3.2f, 3.2f, 3.2f));
+        }
+        if (HeroHammerHeadMesh)
+        {
+            HeroHammerHeadMesh->AttachToComponent(GetMesh(), AttachRules, TEXT("hand_r"));
+            HeroHammerHeadMesh->SetRelativeLocation(FVector(0.0f, 8.0f, 30.0f));
+            HeroHammerHeadMesh->SetRelativeRotation(FRotator(75.0f, 0.0f, 0.0f));
+            HeroHammerHeadMesh->SetRelativeScale3D(FVector(14.0f, 14.0f, 14.0f));
+        }
+        if (HeroHammerCoreMesh)
+        {
+            HeroHammerCoreMesh->AttachToComponent(GetMesh(), AttachRules, TEXT("hand_r"));
+            HeroHammerCoreMesh->SetRelativeLocation(FVector(0.0f, 8.0f, 30.0f));
+            HeroHammerCoreMesh->SetRelativeRotation(FRotator(75.0f, 0.0f, 0.0f));
+            HeroHammerCoreMesh->SetRelativeScale3D(FVector(15.0f, 15.0f, 15.0f));
+        }
+    }
+}
+
+void ALightWarriorCharacter::UpdateHeroAnimation(float DeltaSeconds)
+{
+    if (!bUsingSkeletalHero)
+    {
+        return;
+    }
+
+    if (bDeathAnimStarted)
+    {
+        return;
+    }
+
+    if (IsDefeated())
+    {
+        StartHeroDeathAnim();
+        return;
+    }
+
+    if (HeroAnimActionLockRemaining > 0.0f)
+    {
+        HeroAnimActionLockRemaining -= DeltaSeconds;
+        return;
+    }
+
+    // Measure actual displacement instead of CharacterMovement velocity so
+    // locomotion reads correctly even when headless capture slides the actor.
+    const FVector CurrentLocation = GetActorLocation();
+    const float FrameSpeed = DeltaSeconds > UE_SMALL_NUMBER
+        ? FVector::Dist2D(CurrentLocation, LastAnimSampleLocation) / DeltaSeconds
+        : 0.0f;
+    LastAnimSampleLocation = CurrentLocation;
+    PlayHeroLoopAnim(FrameSpeed > 60.0f ? HeroRunAnim : HeroIdleAnim);
+}
+
+void ALightWarriorCharacter::PlayHeroLoopAnim(UAnimSequence* Anim)
+{
+    if (!bUsingSkeletalHero || !Anim || CurrentHeroLoopAnim == Anim || !GetMesh())
+    {
+        return;
+    }
+
+    CurrentHeroLoopAnim = Anim;
+    GetMesh()->PlayAnimation(Anim, true);
+    UE_LOG(LogTemp, Display, TEXT("LW_ANIM_STATE hero_loop=%s"), *Anim->GetName());
+}
+
+void ALightWarriorCharacter::PlayHeroActionAnim(UAnimSequence* Anim, float LockSeconds)
+{
+    if (!bUsingSkeletalHero || !Anim || bDeathAnimStarted || !GetMesh())
+    {
+        return;
+    }
+
+    CurrentHeroLoopAnim = nullptr;
+    GetMesh()->PlayAnimation(Anim, false);
+    HeroAnimActionLockRemaining = LockSeconds;
+    UE_LOG(LogTemp, Display, TEXT("LW_ANIM_STATE hero_action=%s"), *Anim->GetName());
+}
+
+void ALightWarriorCharacter::StartHeroDeathAnim()
+{
+    bDeathAnimStarted = true;
+    if (!bUsingSkeletalHero || !HeroDeathAnim || !GetMesh())
+    {
+        return;
+    }
+
+    CurrentHeroLoopAnim = nullptr;
+    GetMesh()->PlayAnimation(HeroDeathAnim, false);
+    UE_LOG(LogTemp, Display, TEXT("LW_ANIM_STATE hero_death=1"));
+
+    // Freeze near the end so the pose holds instead of snapping back.
+    if (UWorld* World = GetWorld())
+    {
+        FTimerHandle FreezeHandle;
+        World->GetTimerManager().SetTimer(
+            FreezeHandle,
+            FTimerDelegate::CreateWeakLambda(this, [this]()
+            {
+                if (GetMesh())
+                {
+                    GetMesh()->bPauseAnims = true;
+                }
+            }),
+            HeroDeathAnim->GetPlayLength() * 0.85f,
+            false);
+    }
 }
 
 void ALightWarriorCharacter::ApplyCirclePressure(float DeltaSeconds)

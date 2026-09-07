@@ -30,6 +30,12 @@ protected:
     TObjectPtr<UStaticMeshComponent> ShardMesh;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+    TObjectPtr<UStaticMeshComponent> PickupHaloMesh;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+    TObjectPtr<UStaticMeshComponent> CollectBurstMesh;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     TObjectPtr<USphereComponent> PickupSphere;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
@@ -47,6 +53,12 @@ protected:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Pickup")
     float CircleExpansionReward = 24.0f;
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Pickup")
+    float MagnetRadius = 460.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Pickup")
+    float MagnetSpeed = 720.0f;
+
 private:
     UFUNCTION()
     void OnPickupOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
@@ -54,5 +66,6 @@ private:
     void Collect(ALightWarriorCharacter* Character);
 
     float LifeTimeSeconds = 0.0f;
+    float CollectBurstAge = 0.0f;
     bool bCollected = false;
 };

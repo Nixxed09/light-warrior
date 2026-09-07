@@ -48,6 +48,12 @@ protected:
     TObjectPtr<UStaticMeshComponent> TempleRingMesh;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+    TArray<TObjectPtr<UStaticMeshComponent>> TempleColumnMeshes;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+    TArray<TObjectPtr<UStaticMeshComponent>> TempleRingSegmentMeshes;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     TObjectPtr<UStaticMeshComponent> TempleCrownMesh;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")

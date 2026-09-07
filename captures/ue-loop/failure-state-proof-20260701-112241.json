@@ -1,0 +1,13 @@
+{
+    "name":  "failure-state-proof",
+    "timestamp":  "20260701-112241",
+    "scenario":  "failure-state",
+    "record_input":  false,
+    "exit_code":  0,
+    "screenshot":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\failure-state-proof-20260701-112241.png",
+    "screenshot_exists":  true,
+    "log":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\failure-state-proof-20260701-112241.log",
+    "input_transcript":  null,
+    "input_transcript_actions":  0,
+    "summary":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\failure-state-proof-20260701-112241.json"
+}

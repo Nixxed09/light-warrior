@@ -42,6 +42,9 @@ public:
     UFUNCTION(BlueprintPure, Category = "Light Warrior|Run")
     float GetRemainingRunSeconds() const { return RemainingRunSeconds; }
 
+    UFUNCTION(BlueprintPure, Category = "Light Warrior|Run")
+    float GetRunDurationSeconds() const { return RunDurationSeconds; }
+
     UFUNCTION(BlueprintPure, Category = "Light Warrior|Objectives")
     int32 GetPurifiedLightWells() const { return PurifiedLightWells; }
 
@@ -63,6 +66,16 @@ public:
     UFUNCTION(BlueprintPure, Category = "Light Warrior|Objectives")
     int32 GetActiveFinalWaveEnemies() const;
 
+    // Enemy/wave spawning surface used by gameplay and the automation driver.
+    AShadowEnemy* SpawnPressureEnemy(const FVector& SpawnLocation, const TCHAR* LabelPrefix, int32 Index, EShadowEnemyArchetype Archetype = EShadowEnemyArchetype::ShadowImp);
+    class AThunderHammerTemple* FindThunderHammerTemple() const;
+    FVector GetFinalWaveCenter() const;
+    void TryStartFinalWave();
+
+    // Marks all wells restored and the temple unlocked so automation scenarios
+    // can stage late-run beats without playing the whole route.
+    void ForceObjectivesCompleteForAutomation();
+
     UPROPERTY(BlueprintAssignable, Category = "Light Warrior|Run")
     FLightWarriorRunStateChanged OnRunStateChanged;
 
@@ -76,14 +89,16 @@ protected:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Run")
     float RunDurationSeconds = 180.0f;
 
+    // Editor override to bypass the title screen entirely. Automation and the
+    // retry flow decide auto-start on their own in BeginPlay.
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Run")
-    bool bAutoStartRun = true;
+    bool bAutoStartRun = false;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Run")
     bool bRestartAfterFailure = true;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Run")
-    float FailureRestartDelaySeconds = 1.25f;
+    float FailureRestartDelaySeconds = 4.0f;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Light Warrior|Run")
     ELightWarriorRunState RunState = ELightWarriorRunState::Waiting;
@@ -110,7 +125,7 @@ protected:
     float FinalWaveEntryPreviewSeconds = 7.5f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Arena")
-    bool bAutoSpawnArenaIfEmpty = true;
+    bool bSpawnOpeningEnemies = true;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Arena")
     int32 AutoSpawnEnemyCount = 5;
@@ -125,79 +140,18 @@ private:
     UFUNCTION()
     void HandleFinalWaveEnemyDestroyed(AActor* DestroyedActor);
 
-    void BootstrapPlayableArenaIfNeeded();
+    void SpawnOpeningEnemies();
     void BindLightWellObjectives();
     void SpawnLightWellPressure(class ALightWell* LightWell, int32 EnemyCount, float SpawnRadius, const TCHAR* LabelPrefix);
-    AShadowEnemy* SpawnPressureEnemy(const FVector& SpawnLocation, const TCHAR* LabelPrefix, int32 Index, EShadowEnemyArchetype Archetype = EShadowEnemyArchetype::ShadowImp);
-    void SpawnLightShard(const FVector& SpawnLocation, const TCHAR* LabelPrefix, int32 Index);
-    void SpawnRouteSegment(const FVector& Start, const FVector& End, const FLinearColor& Color, const TCHAR* Label);
-    void SpawnBeaconLight(const FVector& Location, const FLinearColor& Color, float Intensity, float Radius, const TCHAR* Label);
-    void SpawnTempleUnlockRewards();
-    class AThunderHammerTemple* FindThunderHammerTemple() const;
-    FVector GetFinalWaveCenter() const;
-    void TryStartFinalWave();
     void StartFinalWave();
     void UpdateFinalWave(float DeltaSeconds);
-    void PlaceAutomationPlayerAtFirstLightWell();
-    void PlaceAutomationPlayerInCombat();
-    void StageAutomationThunderHammer(bool bSpawnShowcaseEnemies);
-    void PlaceAutomationPlayerAtThunderHammer();
-    void PlaceAutomationPlayerAtFirstTempleRun();
-    void StartAutomationFirstTempleRunProof();
-    void StartAutomationFirstTempleRunRouteProof();
-    void StartAutomationFirstTempleRunPacedProof();
-    void UpdateAutomationRoute(float DeltaSeconds);
-    void MoveAutomationPlayerToLocation(const FVector& Location, float YawDegrees);
-    void BreakAutomationFinalWaveEnemies();
-    class ALightWell* FindAutomationLightWellNear(const FVector& TargetLocation) const;
-    void ConfigureAutomationLoop();
-    void CaptureAutomationScreenshot();
-    void QuitAfterAutomationCapture();
+    void ClearVictoryField();
     bool IsPlayerDefeated() const;
     void RestartLevelAfterFailure();
     void SetRunState(ELightWarriorRunState NewState);
 
-    FString AutomationScreenshotPath;
-    FString AutomationScenario;
-
-    struct FAutomationRouteStep
-    {
-        FVector Target = FVector::ZeroVector;
-        float AcceptanceRadius = 160.0f;
-        float HoldSeconds = 0.0f;
-        bool bActivateTemple = false;
-        bool bStartFinalWave = false;
-        bool bBreakFinalWave = false;
-        int32 GateImpCount = 0;
-        int32 GateBerserkerCount = 0;
-    };
-
-    void SpawnAutomationCombatGate(const FAutomationRouteStep& Step, const FVector& GateCenter);
-    int32 GetActiveAutomationCombatGateEnemies() const;
-    void UpdateAutomationCombatGate(float DeltaSeconds, class ALightWarriorCharacter* Character);
-    void ApplyAutomationSurvivalPressure(class ALightWarriorCharacter* Character);
-
-    TArray<FAutomationRouteStep> AutomationRouteSteps;
-    int32 AutomationRouteStepIndex = INDEX_NONE;
-    float AutomationRouteHoldRemaining = 0.0f;
-    float AutomationRouteStartWorldSeconds = 0.0f;
-    float AutomationCombatStrikeCooldownRemaining = 0.0f;
-    float AutomationInputHoldSeconds = 0.0f;
-    int32 AutomationInputMoveSamples = 0;
-    int32 AutomationInputCombatActions = 0;
-    int32 AutomationInputOfferingActions = 0;
-    int32 AutomationInputSurvivalActions = 0;
-    int32 AutomationCombatGatesStarted = 0;
-    int32 AutomationCombatGatesCompleted = 0;
-    bool bAutomationRouteActive = false;
-    bool bAutomationRouteStepActionFired = false;
-    bool bAutomationRouteStepMoveLogged = false;
-    bool bAutomationCombatGateActive = false;
-    bool bAutomationSurvivalPressureApplied = false;
-
     TSet<TWeakObjectPtr<class ALightWell>> LightWellsWithPressure;
     TSet<TWeakObjectPtr<AShadowEnemy>> ActiveFinalWaveEnemies;
-    TSet<TWeakObjectPtr<AShadowEnemy>> ActiveAutomationCombatGateEnemies;
     bool bTempleUnlocked = false;
     bool bFinalWaveStarted = false;
     bool bFinalWaveCleared = false;

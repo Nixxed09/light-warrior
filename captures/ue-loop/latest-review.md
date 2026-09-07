@@ -1,59 +1,70 @@
 # Light Warrior UE Loop Review
 
-Generated: 2026-06-25 13:39:09
-Scenario: first-temple-run-paced-proof
+Generated: 2026-09-07 14:40:42
+Scenario: normal-input
+Evidence class: normal_input
+Quality: boots=pass; normal play / visual / feel / performance / player validation = unknown.
+Source unchanged during run: True
+Fixture limits: 
 
 ## Evidence
 
-- Screenshot: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\first-temple-run-composition-02-20260625-133542.png
+- Screenshot: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\normal-input-vfx-regression-20260907-143939.png
 - Screenshot exists: True
-- Exit code: 0
-- Log: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\first-temple-run-composition-02-20260625-133542.log
-- Summary: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\first-temple-run-composition-02-20260625-133542.json
-- Evidence JSON: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\first-temple-run-composition-02-20260625-133542-evidence.json
-- Input transcript: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\first-temple-run-composition-02-20260625-133542-input-transcript.json
+- Exit code: 1
+- Log: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\normal-input-vfx-regression-20260907-143939.log
+- Summary: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\normal-input-vfx-regression-20260907-143939.json
+- Evidence JSON: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\normal-input-vfx-regression-20260907-143939-evidence.json
+- Input transcript: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\normal-input-vfx-regression-20260907-143939-input-transcript.json
 
 ## Measurements
 
-- UE log warnings: 22
+- UE log warnings: 25
 - UE log errors: 3
-- Actionable warnings: 0
+- Actionable warnings: 3
 - Actionable errors: 0
-- Objective completed in capture: True
-- First loop visible in capture: True
-- Pressure preview visible: True
-- Attack tell visible: True
-- Hit feedback visible: True
-- Temple route visible: True
-- Route clear seconds: 163.54
+- Objective completion log observed: Unknown
+- First loop / pressure / attack tell / hit feedback / temple route visibility: Unknown (review required)
+- Route clear seconds: 
 - Target clear seconds: 180
-- Route pacing window met: True
-- Combat gates started: 3
-- Combat gates completed: 3
+- Route pacing window met: False
+- Combat gates started: 0
+- Combat gates completed: 0
 - Combat gate requirement met: True
-- Shard pickups: 7
-- Temple offering spent: True
+- Shard pickups: 12
+- Temple offering spent: False
+- Final-wave Sovereign spawns: 1
+- Start tutorial dressing spawned: False
+- Victory field payoff spawned: True
 - Resource requirement met: True
-- Final Light: 106
-- Final Courage: 67
-- Final Shards: 4
-- Final Aether: 1
-- Survival pressure applied: True
-- Damage events: 1
-- Final health: 166
-- Total damage taken: 34
+- Final Light: 
+- Final Courage: 
+- Final Shards: 
+- Final Aether: 
+- Survival pressure applied: False
+- Damage events: 0
+- Final health: 
+- Total damage taken: 
 - Survival requirement met: True
-- Input move samples: 2448
-- Input hold seconds: 139.3
-- Input combat actions: 15
-- Input offering actions: 1
-- Input survival actions: 1
+- Input move samples: 0
+- Input hold seconds: 
+- Input combat actions: 0
+- Input offering actions: 0
+- Input survival actions: 0
 - Input requirement met: True
-- Input transcript actions: 27
+- Input transcript actions: 90
 - Input transcript written: True
 - Input transcript requirement met: True
-- HUD blocks action: False
-- World edge visible: False
+- Locator targets: WELL, TEMPLE, FORECOURT
+- Locator requirement met: True
+- Failure proof triggered: False
+- Failure proof completed: False
+- Failure health: 
+- Failure damage taken: 
+- Failure damage events: 0
+- Failure requirement met: True
+- HUD blocks action: Unknown (review required)
+- World edge visible: Unknown (review required)
 
 ## Review Checklist
 
@@ -68,4 +79,4 @@ Scenario: first-temple-run-paced-proof
 
 ## Next Improvement
 
-Run a visible recorded manual playtest, compare its transcript against this paced baseline, then tune hesitation points, route readability, pickups, pressure, and hammer timing.
+Make combat readable under pressure: enemies need attack tells, hit feedback, and a clearer damage/death reaction when Light Strike lands.
