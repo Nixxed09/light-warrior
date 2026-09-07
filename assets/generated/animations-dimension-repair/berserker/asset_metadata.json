@@ -1,0 +1,91 @@
+{
+  "asset_id": "animation.berserker",
+  "name": "SK_LW_Berserker",
+  "status": "generated_candidate",
+  "tool": "GamesOS asset-pipeline rig_lib (Blender headless / MCP)",
+  "blender_version": "4.5.5 LTS",
+  "height_m": 1.75,
+  "source_file": "source_rig.blend",
+  "fbx": "SK_LW_Berserker.fbx",
+  "fbx_export": {
+    "apply_scale_options": "FBX_SCALE_NONE",
+    "axis_forward": "-Y",
+    "axis_up": "Z",
+    "use_armature_deform_only": true,
+    "add_leaf_bones": false,
+    "bake_anim_use_nla_strips": true
+  },
+  "skeleton": {
+    "root": "root",
+    "bones": [
+      "root",
+      "pelvis",
+      "spine_01",
+      "spine_02",
+      "spine_03",
+      "neck_01",
+      "head",
+      "clavicle_l",
+      "upperarm_l",
+      "lowerarm_l",
+      "hand_l",
+      "clavicle_r",
+      "upperarm_r",
+      "lowerarm_r",
+      "hand_r",
+      "thigh_l",
+      "calf_l",
+      "foot_l",
+      "ball_l",
+      "thigh_r",
+      "calf_r",
+      "foot_r",
+      "ball_r"
+    ]
+  },
+  "skinning": "rigid (each part 100% to one bone)",
+  "animations": [
+    {
+      "name": "Idle",
+      "frames": 56,
+      "seconds": 1.867
+    },
+    {
+      "name": "Run",
+      "frames": 24,
+      "seconds": 0.8
+    },
+    {
+      "name": "Attack",
+      "frames": 30,
+      "seconds": 1.0
+    },
+    {
+      "name": "Death",
+      "frames": 44,
+      "seconds": 1.467
+    }
+  ],
+  "fps": 30,
+  "materials": [
+    "M_LW_ShadowBody",
+    "M_LW_ShadowDetail",
+    "M_LW_AttackTell",
+    "M_LW_ShadowEyes"
+  ],
+  "previews": [
+    "previews\\Idle_start.png",
+    "previews\\Idle_mid.png",
+    "previews\\Idle_late.png",
+    "previews\\Run_start.png",
+    "previews\\Run_mid.png",
+    "previews\\Run_late.png",
+    "previews\\Attack_start.png",
+    "previews\\Attack_mid.png",
+    "previews\\Attack_late.png",
+    "previews\\Death_start.png",
+    "previews\\Death_mid.png",
+    "previews\\Death_late.png"
+  ],
+  "next_gate": "engine import, scale check, viewport animation evidence"
+}

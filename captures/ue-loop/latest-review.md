@@ -1,6 +1,6 @@
 # Light Warrior UE Loop Review
 
-Generated: 2026-09-07 14:40:42
+Generated: 2026-09-07 15:07:50
 Scenario: normal-input
 Evidence class: normal_input
 Quality: boots=pass; normal play / visual / feel / performance / player validation = unknown.
@@ -9,13 +9,13 @@ Fixture limits:
 
 ## Evidence
 
-- Screenshot: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\normal-input-vfx-regression-20260907-143939.png
+- Screenshot: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\character-repair-final-20260907-150645.png
 - Screenshot exists: True
 - Exit code: 1
-- Log: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\normal-input-vfx-regression-20260907-143939.log
-- Summary: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\normal-input-vfx-regression-20260907-143939.json
-- Evidence JSON: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\normal-input-vfx-regression-20260907-143939-evidence.json
-- Input transcript: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\normal-input-vfx-regression-20260907-143939-input-transcript.json
+- Log: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\character-repair-final-20260907-150645.log
+- Summary: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\character-repair-final-20260907-150645.json
+- Evidence JSON: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\character-repair-final-20260907-150645-evidence.json
+- Input transcript: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\character-repair-final-20260907-150645-input-transcript.json
 
 ## Measurements
 
@@ -31,7 +31,7 @@ Fixture limits:
 - Combat gates started: 0
 - Combat gates completed: 0
 - Combat gate requirement met: True
-- Shard pickups: 12
+- Shard pickups: 13
 - Temple offering spent: False
 - Final-wave Sovereign spawns: 1
 - Start tutorial dressing spawned: False

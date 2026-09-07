@@ -1,5 +1,10 @@
 # Animation Pipeline (pointer)
 
+September correction: current runtime uses `CharactersDimensionRepair`, generated
+with `tools/anim-dimension-repair.config.json`. The original folders listed below
+are historical and retained. Read [dimension repair](CHARACTER_DIMENSION_REPAIR.md)
+before regeneration; pull the GamesOS full-box-dimension fix first.
+
 Light Warrior's skeletal characters and animations are produced by the **GamesOS
 Asset & Animation Pipeline Kit** — the canonical doc lives in the toolkit:
 

@@ -1,12 +1,19 @@
 # Production Log
 
-## 2026-09-07 quality recovery (Phoenix)
+## 2026-09-07 sync and character dimension repair
+
+- Owner explicitly requested COMMIT PUSH all. All authored game work, including previously dirty source/assets/captures, pushed to `Nixxed09/light-warrior` main at `bf810d6`. Generated packages/caches/dependencies and secrets remain excluded. LAN Craft source separately pushed to private `Nixxed09/lan-craft` main at `bf86636`.
+- Fixed shared GamesOS rig generator: unit cubes were scaled to half each requested dimension while bones retained full spacing. Two Blender geometry tests pass; wrapper now runs them before rig generation. Regenerated all three characters into a separate folder and changed explicit runtime/cook references; old assets remain intact. See `docs/CHARACTER_DIMENSION_REPAIR.md`.
+- Fresh build/entry capture `character-dimensions-fixed-20260907-145847.png` shows connected character silhouettes. Normal-input run `character-dimensions-normal-20260907-145932` reached victory with three wells, 13871.7cm travel and health 200. Art/feel/player approval remain pending.
+- Backup correction: the previous `BeforeQualityUnits` duplicate existed only in memory, not on disk. The exact original pre-repair map was NOT preserved. The script now saves and checks a real `BeforeUnitRepairCheckpoint` file before editing; first persisted checkpoint is the already-repaired map (245600 bytes). Re-run changed zero tagged placements. `bf810d6` also preserves the repaired map.
+
+## 2026-09-07 quality recovery (Phoenix; earlier checkpoint)
 
 - GamesOS plan published to ProductOS master (`b1204a9`); preserve this game's pre-existing dirty source/assets. No blanket game commit was made.
 - Evidence no longer awards visual/feel/player quality from scenario names. Current source/content/tools and binaries are hashed, changed inputs invalidate capture, and missing proof stays unknown. Reopened first-ten-seconds human validation and vertical-slice visual approval.
 - LAN Craft startup/browser verification is tracked separately in the GamesOS recovery status.
 - Added isolated `LightWarriorNormalInputProof`: observed objectives/navigation guide actual WASD/mouse events; no teleport, forced waits, injected damage or forced deaths. Save progression stays disabled for this test, and gameplay entry does not validate menus.
-- First fresh probe: movement events arrived but spawn overlapped many 100x-scaled blocking assets. Corrected 73 existing authored mesh placements, persisted NoCollision profiles for decorative glyphs, and retained solid obstacles. Original level preserved as `/Game/LightWarrior/Maps/L_LightWarrior_Arena_BeforeQualityUnits`; repair is tagged/idempotent. Updated the builder to prevent recurrence.
+- First fresh probe: movement events arrived but spawn overlapped many 100x-scaled blocking assets. Corrected 73 existing authored mesh placements, persisted NoCollision profiles for decorative glyphs, and retained solid obstacles. Repair is tagged/idempotent; updated the builder to prevent recurrence. The originally claimed pre-repair backup was not persisted; see the correction above.
 - `normal-input-navigation-20260907-142406`: normal-control route purified all three wells and reached victory at approximately 35 seconds, distance 14350cm, health 200. This is a bot success, not proof of fun; failure/retry remain unknown. The old 166-second paced fixture is not a pacing baseline.
 - Initial Q3 repair: normalized runtime well/temple imported mesh scales; closer, calmer camera; compact survival/objective HUD with contextual purification; matte stone material and restrained bloom. Visual and normal-control regression captures must be inspected before further approval.
 - Remaining primary art gap: the active `SK_LW_Hero` is the procedural skeletal blockout, not proof of the detailed concept/Hyper3D hero's production readiness. Rig, deformation, materials and attack weight need in-engine qualification; importing assets or listing animation names is not approval.

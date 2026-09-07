@@ -62,12 +62,12 @@ ALightWarriorCharacter::ALightWarriorCharacter()
 
     // Skeletal hero from the animation pipeline. Scale 1.0, faces +Y at yaw 0,
     // so the mesh sits at the capsule base with the mannequin-style -90 yaw.
-    static ConstructorHelpers::FObjectFinder<USkeletalMesh> HeroSkeletalAsset(TEXT("/Game/LightWarrior/Characters/Hero/SK_LW_Hero.SK_LW_Hero"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroIdleAsset(TEXT("/Game/LightWarrior/Characters/Hero/A_LW_Hero_Idle.A_LW_Hero_Idle"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroRunAsset(TEXT("/Game/LightWarrior/Characters/Hero/A_LW_Hero_Run.A_LW_Hero_Run"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroAttackAsset(TEXT("/Game/LightWarrior/Characters/Hero/A_LW_Hero_Attack.A_LW_Hero_Attack"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroDeathAsset(TEXT("/Game/LightWarrior/Characters/Hero/A_LW_Hero_Death.A_LW_Hero_Death"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroDashAsset(TEXT("/Game/LightWarrior/Characters/Hero/A_LW_Hero_Dash.A_LW_Hero_Dash"));
+    static ConstructorHelpers::FObjectFinder<USkeletalMesh> HeroSkeletalAsset(TEXT("/Game/LightWarrior/CharactersDimensionRepair/Hero/SK_LW_Hero.SK_LW_Hero"));
+    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroIdleAsset(TEXT("/Game/LightWarrior/CharactersDimensionRepair/Hero/A_LW_Hero_Idle.A_LW_Hero_Idle"));
+    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroRunAsset(TEXT("/Game/LightWarrior/CharactersDimensionRepair/Hero/A_LW_Hero_Run.A_LW_Hero_Run"));
+    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroAttackAsset(TEXT("/Game/LightWarrior/CharactersDimensionRepair/Hero/A_LW_Hero_Attack.A_LW_Hero_Attack"));
+    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroDeathAsset(TEXT("/Game/LightWarrior/CharactersDimensionRepair/Hero/A_LW_Hero_Death.A_LW_Hero_Death"));
+    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroDashAsset(TEXT("/Game/LightWarrior/CharactersDimensionRepair/Hero/A_LW_Hero_Dash.A_LW_Hero_Dash"));
     if (HeroSkeletalAsset.Succeeded() && GetMesh())
     {
         bUsingSkeletalHero = true;

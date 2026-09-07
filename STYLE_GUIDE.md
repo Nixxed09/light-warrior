@@ -8,7 +8,10 @@ hero readable against matte blue-grey stone, and bloom restrained. The revised
 HUD reserves the centre for combat and shows purification only when active.
 This is readability repair, not final art approval. The procedural skeletal hero
 remains a blockout pending comparison with the existing detailed concept and
-qualification of an animated production mesh.
+qualification of an animated production mesh. The September dimension repair fixes
+half-size box parts at full-size bone spacing; active `CharactersDimensionRepair`
+assets are connected blockouts, not approved final characters. See
+`docs/CHARACTER_DIMENSION_REPAIR.md` for actual captures and remaining review work.
 
 A heroic light-vs-dark arena where sacred gold light pushes back living violet shadow through brave movement and explosive weapon moments.
 

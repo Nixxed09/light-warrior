@@ -10,9 +10,9 @@
   "next_task": {
     "id": "quality.qualify_animated_hero",
     "outcome": "Qualify one animated hero against the existing concept from the current gameplay camera; identify exact mesh, deformation, material and attack-weight gaps before replacing assets.",
-    "read_files": ["STYLE_GUIDE.md", "ASSET_MANIFEST.json", "docs/ANIMATION_PIPELINE.md", "engine/Source/LightWarrior/Private/LightWarriorCharacter.cpp", "tools/anim-pipeline.config.json"],
+    "read_files": ["STYLE_GUIDE.md", "ASSET_MANIFEST.json", "docs/ANIMATION_PIPELINE.md", "docs/CHARACTER_DIMENSION_REPAIR.md", "engine/Source/LightWarrior/Private/LightWarriorCharacter.cpp", "tools/anim-dimension-repair.config.json"],
     "edit_files": ["ASSET_MANIFEST.json", "STYLE_GUIDE.md", "PLAYTEST_NOTES.md"],
     "acceptance": ["Compare actual idle, run, strike and dash frames at gameplay distance with the existing detailed hero concept.", "Identify which imported mesh is actually rendered; do not approve the Hyper3D source just because a separate procedural skeleton animates.", "Record any silhouette, skinning, foot sliding, material or weapon-contact failures with capture paths; keep visual approval pending independent review."],
-    "do_not_change": ["Production engine/root", "Current input mappings and collision behaviour", "Save format", "Gameplay balance, new bosses, temples or meta-progression", "Pre-existing uncommitted assets and source outside this review"]
+    "do_not_change": ["Production engine/root", "Current input mappings and collision behaviour", "Save format", "Gameplay balance, new bosses, temples or meta-progression", "Preserved original assets outside CharactersDimensionRepair"]
   }
 }

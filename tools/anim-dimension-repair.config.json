@@ -1,0 +1,95 @@
+{
+  "game": "light-warrior",
+  "project_root": "D:/Phoenix/nix-code/games/light-warrior",
+  "toolkit": "D:/TE-Code/ProductOS/GamesOS/toolkit/asset-pipeline",
+  "blender_exe": "C:/Program Files/Blender Foundation/Blender 4.5/blender.exe",
+  "unreal_cmd_exe": "D:/Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe",
+  "unreal_editor_exe": "D:/Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe",
+  "uproject": "{project_root}/engine/LightWarrior.uproject",
+  "ue_log": "{project_root}/engine/Saved/Logs/LightWarrior.log",
+  "characters_dir": "{project_root}/tools/blender/characters",
+  "output_dir": "{project_root}/assets/generated/animations-dimension-repair",
+  "captures_dir": "{project_root}/captures/animations-dimension-repair",
+  "ue_content_path": "/Game/LightWarrior/CharactersDimensionRepair",
+  "ue_showcase_map": "/Game/LightWarrior/Maps/AnimShowcase",
+  "anim_prefix": "A_LW",
+  "characters": [
+    "hero",
+    "shadow_imp",
+    "berserker"
+  ],
+  "fps": 30,
+  "showcase": {
+    "_comment": "Showcase = duplicate of the real arena map with the lineup 6 m in front of the game's hard-coded pawn spawn (-420,0,140 yaw 90); captured in -game with -LWAutoCapture where the arena's tuned lighting exposes correctly.",
+    "duplicate_map_from": "/Game/LightWarrior/Maps/L_LightWarrior_Arena",
+    "lineup": [
+      {
+        "character": "hero",
+        "anim": "Run",
+        "pos_cm": [
+          -660,
+          600,
+          2
+        ],
+        "yaw": -90
+      },
+      {
+        "character": "shadow_imp",
+        "anim": "Attack",
+        "pos_cm": [
+          -420,
+          600,
+          2
+        ],
+        "yaw": -90
+      },
+      {
+        "character": "berserker",
+        "anim": "Run",
+        "pos_cm": [
+          -180,
+          600,
+          2
+        ],
+        "yaw": -90
+      }
+    ],
+    "camera": {
+      "pos_cm": [
+        -420,
+        260,
+        160
+      ],
+      "look_at_cm": [
+        -420,
+        600,
+        90
+      ],
+      "fov": 60
+    },
+    "spawn_camera": false,
+    "player_start_cm": [
+      -420,
+      0,
+      100
+    ],
+    "player_start_yaw": 90,
+    "studio_lighting": false,
+    "game_capture": {
+      "delays": [
+        2,
+        3.2,
+        4.4
+      ],
+      "args": [
+        "-LWAutoCapture",
+        "-LWShot={shot}",
+        "-LWShotDelay={delay}",
+        "-LWQuitDelay=1.5"
+      ]
+    }
+  },
+  "export": {
+    "apply_scale_options": "FBX_SCALE_NONE"
+  }
+}

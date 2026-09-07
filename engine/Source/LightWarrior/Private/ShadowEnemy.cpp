@@ -907,7 +907,7 @@ void AShadowEnemy::ApplySkeletalArchetype()
         return;
     }
 
-    const FString Folder = FString::Printf(TEXT("/Game/LightWarrior/Characters/%s"), CharacterName);
+    const FString Folder = FString::Printf(TEXT("/Game/LightWarrior/CharactersDimensionRepair/%s"), CharacterName);
     USkeletalMesh* SkelMesh = LoadObject<USkeletalMesh>(nullptr, *FString::Printf(TEXT("%s/SK_LW_%s.SK_LW_%s"), *Folder, CharacterName, CharacterName));
     if (!SkelMesh || !GetMesh())
     {

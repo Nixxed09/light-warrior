@@ -6,4 +6,5 @@
 *.png -text
 *.mp4 -text
 *.wav -text
-*.log -text
+# Captured logs are byte-hashed evidence, not source to normalize or lint.
+*.log -text -diff

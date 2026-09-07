@@ -6,9 +6,12 @@
         "source": "tools/ue-quality-stone.py",
         "origin": "project-authored procedural matte stone shader, no external bitmap",
         "scene_repair": "tools/ue-fix-scene-units.py",
-        "scene_backup": "/Game/LightWarrior/Maps/L_LightWarrior_Arena_BeforeQualityUnits",
+        "scene_backup": "/Game/LightWarrior/Maps/L_LightWarrior_Arena_BeforeUnitRepairCheckpoint",
+        "scene_backup_scope": "Persisted repaired-level checkpoint, NOT original pre-repair level. Earlier BeforeQualityUnits duplicate was not saved to disk.",
         "visual_approval": "pending_review",
-        "active_hero": "SK_LW_Hero procedural skeletal blockout; imported detailed hero is not yet qualified for animated production use"
+        "active_hero": "/Game/LightWarrior/CharactersDimensionRepair/Hero/SK_LW_Hero; box dimensions repaired, still procedural blockout, detailed hero not qualified",
+        "animation_config": "tools/anim-dimension-repair.config.json",
+        "animation_review": "docs/CHARACTER_DIMENSION_REPAIR.md"
     },
     "theme_alignment": {
         "primary_theme_pack": "D:\\TE-Code\\ProductOS\\GamesOS\\theme-packs\\ai-schism-luminous-guardian",
@@ -238,9 +241,9 @@
         {
             "id": "animation.hero",
             "kind": "skeletal_animation",
-            "status": "approved",
-            "ue5_path": "/Game/LightWarrior/Characters/Hero",
-            "source": "assets/generated/animations/hero",
+            "status": "imported_pending_visual_review",
+            "ue5_path": "/Game/LightWarrior/CharactersDimensionRepair/Hero",
+            "source": "assets/generated/animations-dimension-repair/hero",
             "skeletal_mesh": "SK_LW_Hero",
             "skeleton": "SK_LW_Hero_Skeleton",
             "anim_sequences": [
@@ -250,7 +253,7 @@
                 "A_LW_Hero_Death",
                 "A_LW_Hero_Dash"
             ],
-            "height_cm_imported": 168.0,
+            "height_cm_imported": 173.0,
             "method": "GamesOS asset-pipeline toolkit (Blender headless rig+anim -> UE5 headless import)",
             "pipeline_doc": "docs/ANIMATION_PIPELINE.md (pointer) -> D:/TE-Code/ProductOS/GamesOS/toolkit/asset-pipeline/ANIMATION_PIPELINE.md",
             "spec": "tools/blender/characters/hero.json",
@@ -271,9 +274,9 @@
         {
             "id": "animation.shadow_imp",
             "kind": "skeletal_animation",
-            "status": "approved",
-            "ue5_path": "/Game/LightWarrior/Characters/ShadowImp",
-            "source": "assets/generated/animations/shadow_imp",
+            "status": "imported_pending_visual_review",
+            "ue5_path": "/Game/LightWarrior/CharactersDimensionRepair/ShadowImp",
+            "source": "assets/generated/animations-dimension-repair/shadow_imp",
             "skeletal_mesh": "SK_LW_ShadowImp",
             "skeleton": "SK_LW_ShadowImp_Skeleton",
             "anim_sequences": [
@@ -303,9 +306,9 @@
         {
             "id": "animation.berserker",
             "kind": "skeletal_animation",
-            "status": "approved",
-            "ue5_path": "/Game/LightWarrior/Characters/Berserker",
-            "source": "assets/generated/animations/berserker",
+            "status": "imported_pending_visual_review",
+            "ue5_path": "/Game/LightWarrior/CharactersDimensionRepair/Berserker",
+            "source": "assets/generated/animations-dimension-repair/berserker",
             "skeletal_mesh": "SK_LW_Berserker",
             "skeleton": "SK_LW_Berserker_Skeleton",
             "anim_sequences": [
@@ -314,7 +317,7 @@
                 "A_LW_Berserker_Attack",
                 "A_LW_Berserker_Death"
             ],
-            "height_cm_imported": 169.9,
+            "height_cm_imported": 172.4,
             "method": "GamesOS asset-pipeline toolkit (Blender headless rig+anim -> UE5 headless import)",
             "pipeline_doc": "docs/ANIMATION_PIPELINE.md (pointer) -> D:/TE-Code/ProductOS/GamesOS/toolkit/asset-pipeline/ANIMATION_PIPELINE.md",
             "spec": "tools/blender/characters/berserker.json",

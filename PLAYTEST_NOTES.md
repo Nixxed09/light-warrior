@@ -1,5 +1,17 @@
 # Playtest Notes
 
+## 2026-09-07 character dimension checkpoint
+
+- Shared rig bug reproduced: a requested 38cm torso imported from a 19cm box.
+  Corrected full-size geometry and regenerated hero, imp and berserker separately.
+- `character-dimensions-fixed-20260907-145847.png`: actual entry frame shows
+  connected torso/limbs. Animation samples confirm keyed idle/run/strike/dash
+  motion, but do not establish attractive motion, weight or foot contact.
+- `character-dimensions-normal-20260907-145932`: ordinary-input victory,
+  three wells, distance 13871.7cm, health 200. No damage remains a tuning concern.
+- Detailed hero comparison, attack/dash gameplay-frame review, failure/retry,
+  human preference and performance are still open. See `docs/CHARACTER_DIMENSION_REPAIR.md`.
+
 ## 2026-09-07 normal-input and readability checkpoint
 
 - Final `normal-input-vfx-regression-20260907-143939`: three wells and victory
