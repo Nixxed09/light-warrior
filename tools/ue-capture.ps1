@@ -5,7 +5,7 @@ param(
   [int]$ResX = 1280,
   [int]$ResY = 720,
   [string]$Scenario = "first-playable",
-  [ValidateSet('route', 'passive', 'dodge')][string]$CombatProbe = 'route',
+  [ValidateSet('route', 'passive', 'dodge', 'straight')][string]$CombatProbe = 'route',
   [switch]$RecordInput,
   [switch]$Visible,
   [switch]$SkipBuild

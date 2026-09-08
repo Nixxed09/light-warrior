@@ -97,6 +97,9 @@ ALightWarriorCharacter::ALightWarriorCharacter()
 
     CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
     CameraBoom->SetupAttachment(RootComponent);
+    // Movement is camera-relative, so the camera must not inherit the body's
+    // orient-to-movement or strike-assist turns (that feedback caused spirals).
+    CameraBoom->SetUsingAbsoluteRotation(true);
     CameraBoom->TargetArmLength = 620.0f;
     CameraBoom->SocketOffset = FVector(0.0f, 0.0f, 35.0f);
     CameraBoom->TargetOffset = FVector(0.0f, 0.0f, 20.0f);
@@ -420,6 +423,11 @@ ALightWarriorCharacter::ALightWarriorCharacter()
 void ALightWarriorCharacter::BeginPlay()
 {
     Super::BeginPlay();
+
+    // Match the authored spawn heading once; subsequent orbit belongs only to
+    // mouse look. Absolute rotation leaves position following/lag unchanged.
+    CameraBoom->SetWorldRotation(FRotator(CameraBoom->GetRelativeRotation().Pitch,
+        GetActorRotation().Yaw + CameraBoom->GetRelativeRotation().Yaw, 0.0f));
     Health = MaxHealth;
     TotalDamageTaken = 0.0f;
     DamageEventCount = 0;

@@ -20,6 +20,8 @@ private:
     bool bAttackHeld = false;
     bool bDashHeld = false;
     float LastDash = -10.0f;
+    float InitialCameraYaw = 0.0f;
+    float MaxCameraYawDrift = 0.0f;
     bool MoveHeld[4] = {false, false, false, false};
     float LastAttack = -10.0f;
     float LastSample = -10.0f;

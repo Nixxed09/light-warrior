@@ -1,5 +1,31 @@
 # Combat recovery: make the first fight worth replaying
 
+## Follow-up: straight movement, not spiraling
+
+Owner playtest found that holding a direction could rotate the character/camera
+into circles. The camera boom inherited actor yaw while movement used the boom's
+world yaw, creating positive feedback when the body turned (including strike
+assist). The goal-steering route bot could compensate, so a win did not expose it.
+
+The boom now uses absolute rotation. It follows the character's position, takes
+the authored spawn heading once, and then only mouse orbit changes its heading.
+Mouse sensitivity, pitch limits, mappings, camera distance and position lag are
+unchanged. W/S stay camera-forward/back; A/D stay camera-left/right even as the
+body turns to travel. Combat facing no longer steers the camera.
+
+Regression: `LightWarrior.Combat.CameraRelativeMovementDoesNotSpiral` spawns the
+production character and checks held-forward direction across body headings and
+after an orbit change. `-CombatProbe straight` sends diagonal then W-only device
+events without camera correction/navigation steering, measuring camera drift and
+actual travel. This is a focused movement check, not a full-run or human approval.
+
+Live check `straight-movement-recheck-20260907-201345` passed with 921.9cm travel,
+228 input samples and 0.000-degree camera drift. The preceding attempt recorded
+mouse-look events and failed at 0.781 degrees; retained as a rejected test attempt.
+Final capture after the native test-world setup correction:
+`straight-movement-final-20260907-201550`, 911.1cm, 230 samples, 0.000-degree drift.
+All four native combat/movement tests pass in `straight-movement-native-tests-fixed.log`.
+
 Owner direction (2026-09-07): prioritize gameplay now. This supersedes the prior
 read-only hero-qualification packet; final art qualification remains open.
 

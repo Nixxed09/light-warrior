@@ -1,6 +1,6 @@
 # Light Warrior UE Loop Review
 
-Generated: 2026-09-07 19:57:34
+Generated: 2026-09-07 20:16:11
 Scenario: normal-input
 Evidence class: normal_input
 Quality: boots=pass; normal play / visual / feel / performance / player validation = unknown.
@@ -9,13 +9,13 @@ Fixture limits:
 
 ## Evidence
 
-- Screenshot: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\knight-contact-20260907-195647.png
+- Screenshot: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\straight-movement-final-20260907-201550.png
 - Screenshot exists: True
 - Exit code: 1
-- Log: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\knight-contact-20260907-195647.log
-- Summary: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\knight-contact-20260907-195647.json
-- Evidence JSON: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\knight-contact-20260907-195647-evidence.json
-- Input transcript: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\knight-contact-20260907-195647-input-transcript.json
+- Log: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\straight-movement-final-20260907-201550.log
+- Summary: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\straight-movement-final-20260907-201550.json
+- Evidence JSON: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\straight-movement-final-20260907-201550-evidence.json
+- Input transcript: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\straight-movement-final-20260907-201550-input-transcript.json
 
 ## Measurements
 
@@ -31,9 +31,9 @@ Fixture limits:
 - Combat gates started: 0
 - Combat gates completed: 0
 - Combat gate requirement met: True
-- Shard pickups: 10
+- Shard pickups: 2
 - Temple offering spent: False
-- Final-wave Sovereign spawns: 1
+- Final-wave Sovereign spawns: 0
 - Start tutorial dressing spawned: False
 - Victory field payoff spawned: False
 - Resource requirement met: True
@@ -52,10 +52,10 @@ Fixture limits:
 - Input offering actions: 0
 - Input survival actions: 0
 - Input requirement met: True
-- Input transcript actions: 79
+- Input transcript actions: 5
 - Input transcript written: True
 - Input transcript requirement met: True
-- Locator targets: WELL, TEMPLE, FORECOURT
+- Locator targets: WELL
 - Locator requirement met: True
 - Failure proof triggered: False
 - Failure proof completed: False

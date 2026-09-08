@@ -1,7 +1,7 @@
 param(
   [string]$Name = "iteration",
   [string]$Scenario = "first-playable",
-  [ValidateSet('route', 'passive', 'dodge')][string]$CombatProbe = 'route',
+  [ValidateSet('route', 'passive', 'dodge', 'straight')][string]$CombatProbe = 'route',
   [int]$ShotDelaySeconds = 6,
   [int]$QuitDelaySeconds = 2,
   [switch]$SkipBuild

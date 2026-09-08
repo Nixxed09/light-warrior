@@ -3,6 +3,16 @@
   "game_id": "light-warrior",
   "tasks": [
     {
+      "id": "gameplay.straight_movement",
+      "title": "Remove camera/body feedback so held movement goes straight",
+      "phase": "gameplay",
+      "status": "needs_review",
+      "note": "Owner reported spinning during actual play. Camera rotation now independent of body turning; native production-character and open-loop input regressions added. Mouse sensitivity unchanged. Owner recheck pending.",
+      "expected_artifacts": ["docs/COMBAT_RECOVERY.md", "logs/straight-movement-native-tests.log", "captures/ue-loop"],
+      "acceptance": ["body facing does not rotate camera", "held movement direction remains stable", "mouse orbit still controls heading", "owner can navigate comfortably"],
+      "qa": ["native_automation", "normal_input", "playtest"]
+    },
+    {
       "id": "gameplay.combat_recovery",
       "title": "Repair enemy pressure and establish strike/dodge/counter rhythm",
       "phase": "gameplay",

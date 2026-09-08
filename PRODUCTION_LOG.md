@@ -1,5 +1,18 @@
 # Production Log
 
+## 2026-09-07 owner playtest: straight movement repair
+
+- Fixed camera/body yaw feedback that could turn camera-relative movement into
+  spiraling. Camera follows position but no longer inherits body/attack-facing yaw.
+  Authored initial heading and existing mouse look sensitivity are retained.
+- Added native production-character camera regression and open-loop device-input
+  movement probe with no nav/camera corrections. Prior bot wins were insufficient
+  evidence of basic movement comfort. See `docs/COMBAT_RECOVERY.md`.
+- Final fresh-build open-loop capture `straight-movement-final-20260907-201550`
+  passed: 911.1cm travel, 230 samples, 0.000-degree camera drift. All four native
+  tests pass (`logs/straight-movement-native-tests-fixed.log`). Initial native test
+  setup double-initialized its transient world; corrected to use CreateWorld once.
+
 ## 2026-09-07 evening: combat, grounded movement and look rethink
 
 - Owner authorized gameplay improvements, then explicitly asked to rethink movement

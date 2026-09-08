@@ -1,7 +1,42 @@
 #include "LightWarriorCombatRules.h"
 #include "Misc/AutomationTest.h"
+#include "LightWarriorCharacter.h"
+#include "Engine/World.h"
+#include "GameFramework/SpringArmComponent.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLWCameraMovementTest, "LightWarrior.Combat.CameraRelativeMovementDoesNotSpiral",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FLWCameraMovementTest::RunTest(const FString& Parameters)
+{
+    UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+    if (!TestNotNull(TEXT("Transient test world"), World)) return false;
+    // CreateWorld already initializes the world; initializing twice duplicates
+    // WorldSettings and fatally fails in UE 5.8.
+    ALightWarriorCharacter* Hero = World->SpawnActor<ALightWarriorCharacter>();
+    if (!TestNotNull(TEXT("Actual production character"), Hero)) { World->DestroyWorld(false); return false; }
+    USpringArmComponent* Boom = Hero->FindComponentByClass<USpringArmComponent>();
+    if (!TestNotNull(TEXT("Production camera boom"), Boom)) { World->DestroyWorld(false); return false; }
+    TestTrue(TEXT("Camera rotation is independent of body rotation"), Boom->IsUsingAbsoluteRotation());
+    Boom->SetRelativeRotation(FRotator(-30.0f, 35.0f, 0.0f));
+    const FVector Forward = FRotator(0.0f, 35.0f, 0.0f).Vector();
+    for (float BodyYaw : {0.0f, 90.0f, 180.0f, -90.0f, 35.0f})
+    {
+        Hero->SetActorRotation(FRotator(0.0f, BodyYaw, 0.0f));
+        const FRotator CameraYaw(0.0f, Boom->GetComponentRotation().Yaw, 0.0f);
+        TestTrue(TEXT("Turning/strafe/attack facing cannot steer held forward"), CameraYaw.Vector().Equals(Forward, 0.001f));
+        Hero->AddMovementInput(CameraYaw.Vector(), 1.0f, true);
+        TestTrue(TEXT("Forward input remains a straight world-space direction"), Hero->ConsumeMovementInputVector().Equals(Forward, 0.001f));
+    }
+    Boom->SetRelativeRotation(FRotator(-30.0f, 80.0f, 0.0f));
+    Hero->SetActorRotation(FRotator(0.0f, -120.0f, 0.0f));
+    TestTrue(TEXT("Mouse-style orbit changes heading and body still cannot rotate it"),
+        FMath::Abs(FMath::FindDeltaAngleDegrees(Boom->GetComponentRotation().Yaw, 80.0f)) < 0.001f);
+    World->DestroyWorld(false);
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLWCombatRangeTest, "LightWarrior.Combat.PursuitAndMissRecovery",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 

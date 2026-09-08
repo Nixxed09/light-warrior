@@ -1,5 +1,19 @@
 # Playtest Notes
 
+## Owner follow-up: cannot move straight
+
+Owner reported spinning while trying to move forward in the launched build.
+Root cause: camera yaw inherited character turning, feeding back into camera-relative
+movement. Camera rotation is now independent; mouse look tuning is unchanged.
+Added an open-loop diagonal-then-forward probe because the objective route bot can
+compensate for steering defects that are immediately frustrating to a human.
+Owner recheck of the rebuilt game remains needed.
+
+`straight-movement-recheck-20260907-201345`: passed, 921.9cm travel over 228
+device-input samples, zero camera yaw drift. Initial `straight-movement-fix`
+capture correctly failed its 0.1-degree limit: the log contained mouse-look events
+and 0.781-degree camera movement; it is not a no-mouse regression pass.
+
 ## 2026-09-07 evening: movement, combat and knight-look candidate
 
 Owner likes mouse look and requested a movement/look rethink. Mouse sensitivity,

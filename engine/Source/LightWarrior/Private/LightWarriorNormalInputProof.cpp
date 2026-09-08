@@ -71,6 +71,8 @@ void ULightWarriorNormalInputProof::Tick(float DeltaSeconds)
         bStarted = true;
         LastLocation = Location;
         LastMotion = Now;
+        if (const auto* Boom = Hero->FindComponentByClass<USpringArmComponent>())
+            InitialCameraYaw = Boom->GetComponentRotation().Yaw;
         UE_LOG(LogTemp, Display, TEXT("LW_NORMAL_INPUT_START entry=gameplay persistence=disabled driver=device-events-only"));
         UE_LOG(LogTemp, Display, TEXT("LW_COMBAT_PROBE profile=%s"), *CombatProbe);
     }
@@ -84,6 +86,30 @@ void ULightWarriorNormalInputProof::Tick(float DeltaSeconds)
         Move(0.0f, 0.0f);
         UE_LOG(LogTemp, Display, TEXT("LW_NORMAL_INPUT_END state=%d distance=%.1f samples=%d health=%.1f"),
             static_cast<int32>(Mode->GetRunState()), DistanceTravelled, InputSamples, Hero->GetHealth());
+        return;
+    }
+
+    if (CombatProbe == TEXT("straight"))
+    {
+        // Open-loop input: briefly move diagonally to turn the body, then hold W.
+        // No camera corrections or nav steering can hide a camera/body feedback bug.
+        if (const auto* Boom = Hero->FindComponentByClass<USpringArmComponent>())
+            MaxCameraYawDrift = FMath::Max(MaxCameraYawDrift,
+                FMath::Abs(FMath::FindDeltaAngleDegrees(InitialCameraYaw, Boom->GetComponentRotation().Yaw)));
+        if (Now < 2.6f) { Move(1.0f, Now < 1.5f ? 1.0f : 0.0f); ++InputSamples; }
+        else
+        {
+            Move(0.0f, 0.0f);
+            bFinished = true;
+            if (MaxCameraYawDrift > 0.1f || DistanceTravelled < 150.0f)
+            {
+                UE_LOG(LogTemp, Error, TEXT("LW_STRAIGHT_MOVEMENT_FAIL camera_drift=%.3f distance=%.1f"), MaxCameraYawDrift, DistanceTravelled);
+            }
+            else
+            {
+                UE_LOG(LogTemp, Display, TEXT("LW_STRAIGHT_MOVEMENT_PASS camera_drift=%.3f distance=%.1f samples=%d"), MaxCameraYawDrift, DistanceTravelled, InputSamples);
+            }
+        }
         return;
     }
 

@@ -2,6 +2,11 @@
 
 ## Current Focus
 
+Latest owner feedback: moving forward could spin/curve instead of going straight.
+Camera/body rotation feedback is repaired with absolute camera-boom rotation;
+mouse sensitivity and orbit input are preserved. See the straight-movement section
+in `docs/COMBAT_RECOVERY.md` and the new open-loop input/native regressions.
+
 Owner's latest direction: make gameplay rock, rethink movement and the overall look,
 and preserve mouse-look controls. Active packet is now
 `gameplay.combat_recovery`; see `docs/COMBAT_RECOVERY.md`. Repair actual enemy
