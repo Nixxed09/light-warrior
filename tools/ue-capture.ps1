@@ -5,9 +5,10 @@ param(
   [int]$ResX = 1280,
   [int]$ResY = 720,
   [string]$Scenario = "first-playable",
-  [ValidateSet('route', 'passive', 'dodge', 'straight')][string]$CombatProbe = 'route',
+  [ValidateSet('route', 'passive', 'dodge', 'straight', 'hold')][string]$CombatProbe = 'route',
   [switch]$RecordInput,
   [switch]$Visible,
+  [ValidateRange(0, 100000)][int]$ProfileFrames = 0,
   [switch]$SkipBuild
 )
 
@@ -48,6 +49,14 @@ $arguments = @(
 
 if ($RecordInput) {
   $arguments += "-LWRecordInput"
+}
+if ($ProfileFrames -gt 0) {
+  $arguments += "-csvCaptureFrames=$ProfileFrames"
+  $arguments += "-csvCompression=0"
+  # UE 5.8 NavInvokers emits numbered FNames which trigger a CSV ensure. Collect
+  # only frame/thread/GPU timing; do not disable the error gate or alter gameplay.
+  $arguments += "-csvAllCategoriesDisabled"
+  $arguments += "-csvCategories=Global,Basic"
 }
 
 $windowStyle = if ($Visible) { "Normal" } else { "Hidden" }

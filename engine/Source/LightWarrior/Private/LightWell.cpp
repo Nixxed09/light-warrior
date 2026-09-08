@@ -294,7 +294,6 @@ void ALightWell::SetPurificationProgress(float NewProgress)
     const float LightAlpha = GetPurification01();
     WellLight->SetIntensity(0.16f * (FMath::Lerp(650.0f, 3600.0f, LightAlpha)));
     WellLight->SetAttenuationRadius(FMath::Lerp(720.0f, 1250.0f, LightAlpha));
-    RefreshWellVisuals();
 }
 
 void ALightWell::CompletePurification()
@@ -371,7 +370,10 @@ void ALightWell::RefreshWellVisuals()
             : FMath::Lerp(bPlayerInside ? 1.45f : 1.05f, 1.9f, FMath::Max(Progress01, Pulse * 0.55f));
         BeaconCoreMesh->SetRelativeScale3D(FVector(CoreScale, CoreScale, CoreScale));
         BeaconCoreMesh->SetRelativeLocation(FVector(0.0f, 0.0f, bPurified ? 245.0f : 205.0f + Pulse * (bPlayerInside ? 42.0f : 22.0f)));
-        BeaconCoreMesh->AddLocalRotation(FRotator(0.0f, bPlayerInside ? 3.0f : 1.0f, 0.0f));
+        // Rate is degrees per second, not per rendered frame. Refresh may also
+        // be called by state transitions, so absolute time is idempotent.
+        const float BeaconYaw = GetWorld() ? GetWorld()->GetTimeSeconds() * 60.0f : 0.0f;
+        BeaconCoreMesh->SetRelativeRotation(FRotator(0.0f, FMath::Fmod(BeaconYaw, 360.0f), 0.0f));
     }
 
     if (WellLight && !bPurified)

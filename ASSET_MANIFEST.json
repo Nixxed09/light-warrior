@@ -1,6 +1,12 @@
 {
     "schema_version": "1.0",
     "game_id": "light-warrior",
+    "hud_playability_candidate": {
+        "status": "implemented_builder_inspected_720p_1080p_human_review_pending",
+        "source": "engine/Source/LightWarrior/Private/LightWarriorHUD.cpp",
+        "origin": "native Canvas geometry and existing engine font; no external bitmap",
+        "direction": "legible corner cards, camera-relative objective compass, occupied-well progress, contextual counter and dash feedback"
+    },
     "movement_look_candidate": {
         "status": "candidate_pending_in_game_review",
         "style": "luminous knight, ivory armour, brass trim, dark teal cloth, weathered slate ruins",

@@ -56,7 +56,7 @@ void ULightWarriorNormalInputProof::Tick(float DeltaSeconds)
     auto Attack = [PC, Device](bool Pressed) {
         PC->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::LeftMouseButton, Pressed ? IE_Pressed : IE_Released, Pressed ? 1.0f : 0.0f, -1, Device));
     };
-    if (bAttackHeld) { Attack(false); bAttackHeld = false; }
+    if (bAttackHeld && (CombatProbe != TEXT("hold") || World->GetTimeSeconds() >= 3.0f)) { Attack(false); bAttackHeld = false; }
     if (bDashHeld)
     {
         PC->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::LeftShift, IE_Released, 0.0f, -1, Device));
@@ -86,6 +86,23 @@ void ULightWarriorNormalInputProof::Tick(float DeltaSeconds)
         Move(0.0f, 0.0f);
         UE_LOG(LogTemp, Display, TEXT("LW_NORMAL_INPUT_END state=%d distance=%.1f samples=%d health=%.1f"),
             static_cast<int32>(Mode->GetRunState()), DistanceTravelled, InputSamples, Hero->GetHealth());
+        return;
+    }
+
+    if (CombatProbe == TEXT("hold"))
+    {
+        Move(0.0f, 0.0f);
+        if (Now < 3.0f && !bAttackHeld)
+        {
+            Attack(true);
+            bAttackHeld = true;
+            UE_LOG(LogTemp, Display, TEXT("LW_HOLD_INPUT_BEGIN t=%.2f"), Now);
+        }
+        if (Now >= 4.0f)
+        {
+            bFinished = true;
+            UE_LOG(LogTemp, Display, TEXT("LW_HOLD_INPUT_END held=2s released=1s; inspect strike timestamps"));
+        }
         return;
     }
 

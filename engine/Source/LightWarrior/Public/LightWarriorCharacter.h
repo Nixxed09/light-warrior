@@ -66,6 +66,8 @@ public:
 
     float GetDashReady01() const { return 1.0f - FMath::Clamp(DashCooldownRemaining / DashCooldown, 0.0f, 1.0f); }
     bool HasDodgeCounter() const { return DodgeCounterRemaining > 0.0f; }
+    float GetDodgeCounter01() const { return FMath::Clamp(DodgeCounterRemaining / 2.0f, 0.0f, 1.0f); }
+    bool IsOutsideLight() const { return !bWasInsideCircle; }
 
     UFUNCTION(BlueprintPure, Category = "Light Warrior|Progression")
     ULightWarriorProgressionComponent* GetProgressionComponent() const { return ProgressionComponent; }
@@ -239,6 +241,8 @@ private:
     void StartDash();
     void FinishDash();
     void LightStrike();
+    void BeginStrikeInput();
+    void EndStrikeInput();
     void ResolveLightStrike();
     void TogglePauseMenu();
     float GetUserLookSensitivity() const;
@@ -267,6 +271,8 @@ private:
     bool bStrikeCounter = false;
     bool bStrikeHammer = false;
     LightWarriorCombat::FStrikeRhythm StrikeRhythm;
+    bool bStrikeHeld = false;
+    mutable TWeakObjectPtr<ASacredCircle> CachedSacredCircle;
     float DamageFeedbackRemaining = 0.0f;
     float DamageFeedbackDuration = 0.34f;
     float StrikePulseTimer = 0.0f;

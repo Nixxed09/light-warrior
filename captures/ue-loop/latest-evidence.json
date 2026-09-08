@@ -1,32 +1,32 @@
 {
     "assessment":  {
                        "schema_version":  "2.0",
-                       "created_at":  "2026-09-08T02:16:11.0880712Z",
+                       "created_at":  "2026-09-08T02:58:40.2618199Z",
                        "evidence_class":  "normal_input",
                        "source_before":  {
-                                             "revision":  "13dd23c19d8d153badc7d248f2128f20f3a32d80",
-                                             "runtime_inputs_sha256":  "de43abd23f3c3d53ad18fa677b5c53e0a19000cfc2db43cf0fa3ab878ab2ced1",
-                                             "input_files":  560,
+                                             "revision":  "92bb5fd0d08d1bacad41541d8a548a9cd79bdd9f",
+                                             "runtime_inputs_sha256":  "b4aa3172c254737242fdb67dffe4e617840342c6898d29ff0c60f751cec52fa4",
+                                             "input_files":  561,
                                              "scope":  "engine/Source, engine/Config, engine/Content, engine project, tools (includes untracked runtime inputs)"
                                          },
                        "source_after":  {
-                                            "revision":  "13dd23c19d8d153badc7d248f2128f20f3a32d80",
-                                            "runtime_inputs_sha256":  "de43abd23f3c3d53ad18fa677b5c53e0a19000cfc2db43cf0fa3ab878ab2ced1",
-                                            "input_files":  560,
+                                            "revision":  "92bb5fd0d08d1bacad41541d8a548a9cd79bdd9f",
+                                            "runtime_inputs_sha256":  "b4aa3172c254737242fdb67dffe4e617840342c6898d29ff0c60f751cec52fa4",
+                                            "input_files":  561,
                                             "scope":  "engine/Source, engine/Config, engine/Content, engine project, tools (includes untracked runtime inputs)"
                                         },
                        "source_unchanged_during_run":  true,
                        "built_this_run":  true,
                        "artifacts":  [
                                          {
-                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\straight-movement-final-20260907-201550.png",
-                                             "bytes":  1053769,
-                                             "sha256":  "f85285bfdc102c56a9e8bd496eb4790ee48e2ee19e686f04a67cbbcc70c806b5"
+                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\hud-clean-combat-final-20260907-205806.png",
+                                             "bytes":  1088628,
+                                             "sha256":  "14be99a2b4183873253b730f2c4f0b77a3a5b8abb3eb1ec5dfc39e233a95928b"
                                          },
                                          {
-                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\straight-movement-final-20260907-201550.log",
-                                             "bytes":  215652,
-                                             "sha256":  "9f5f0e871e43f953146592a3bbd56d51690956442e4a9dabe6fe268c1e8b85e3"
+                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\hud-clean-combat-final-20260907-205806.log",
+                                             "bytes":  223343,
+                                             "sha256":  "9421fe961e1279dae168e0e96a3ee49b1110ccad664837c55ad81c2ef669165a"
                                          }
                                      ],
                        "engine_binary":  {
@@ -36,8 +36,8 @@
                                          },
                        "game_module":  {
                                            "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\engine\\Binaries\\Win64\\UnrealEditor-LightWarrior.dll",
-                                           "bytes":  978944,
-                                           "sha256":  "936d996b4958f1ae157fc825cd413f0abf02925e494bfee57fa51dae8ba55021"
+                                           "bytes":  973312,
+                                           "sha256":  "0bdf95608092eabba1401947f9439a260077450a3a4f5b3b5a3a9530eb4c8671"
                                        },
                        "overrides":  [
 
@@ -73,11 +73,11 @@
     "capture":  {
                     "clean_exit":  true,
                     "exit_code":  1,
-                    "input_transcript":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\straight-movement-final-20260907-201550-input-transcript.json",
-                    "screenshot":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\straight-movement-final-20260907-201550.png",
+                    "input_transcript":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\hud-clean-combat-final-20260907-205806-input-transcript.json",
+                    "screenshot":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\hud-clean-combat-final-20260907-205806.png",
                     "screenshot_exists":  true,
-                    "summary":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\straight-movement-final-20260907-201550.json",
-                    "log":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\straight-movement-final-20260907-201550.log"
+                    "summary":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\hud-clean-combat-final-20260907-205806.json",
+                    "log":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\hud-clean-combat-final-20260907-205806.log"
                 },
     "metrics":  {
                     "victory_field_payoff_spawned":  false,
@@ -107,7 +107,7 @@
                     "final_health":  null,
                     "final_aether":  null,
                     "resource_requirement_met":  true,
-                    "input_transcript_actions":  5,
+                    "input_transcript_actions":  15,
                     "raw_errors":  3,
                     "actionable_errors":  0,
                     "combat_gates_started":  0,
@@ -131,7 +131,7 @@
                     "objective_completed":  null,
                     "total_damage_taken":  null,
                     "locator_targets":  [
-                                            "WELL"
+                                            "LIGHT"
                                         ]
                 },
     "observations":  [

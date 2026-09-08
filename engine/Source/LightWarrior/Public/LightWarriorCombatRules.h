@@ -5,6 +5,14 @@
 // Shared by live combat and native regression tests. Distances are centimetres.
 namespace LightWarriorCombat
 {
+    inline FVector2D CameraRelativeBearing(float CameraYaw, const FVector& Offset)
+    {
+        const FRotator Yaw(0.0f, CameraYaw, 0.0f);
+        const FVector Direction = Offset.GetSafeNormal2D();
+        return FVector2D(FVector::DotProduct(FRotationMatrix(Yaw).GetUnitAxis(EAxis::Y), Direction),
+            FVector::DotProduct(Yaw.Vector(), Direction));
+    }
+
     inline bool DodgeEvadesEnemyHit(float Remaining, float Duration)
     {
         return Remaining > FMath::Max(0.0f, Duration - 0.16f);
@@ -41,6 +49,10 @@ namespace LightWarriorCombat
         float Windup = 0.0f;
         float Buffer = 0.0f;
         bool bPendingHit = false;
+        bool CanStart(bool bHeld, bool bDashing) const
+        {
+            return Recovery <= 0.0f && !bDashing && (bHeld || Buffer > 0.0f);
+        }
 
         void Begin(float WindupSeconds, float RecoverySeconds)
         {

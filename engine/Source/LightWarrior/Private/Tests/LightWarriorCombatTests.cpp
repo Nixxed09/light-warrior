@@ -5,6 +5,32 @@
 #include "GameFramework/SpringArmComponent.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLWHudInputTest, "LightWarrior.Combat.HudBearingAndHeldStrike",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FLWHudInputTest::RunTest(const FString& Parameters)
+{
+    using namespace LightWarriorCombat;
+    TestTrue(TEXT("Camera north: north target is ahead"), CameraRelativeBearing(90, FVector(0, 100, 0)).Equals(FVector2D(0, 1), 0.001f));
+    TestTrue(TEXT("Camera north: east target is left"), CameraRelativeBearing(90, FVector(100, 0, 0)).Equals(FVector2D(-1, 0), 0.001f));
+    TestTrue(TEXT("Camera east: west target is behind"), CameraRelativeBearing(0, FVector(-100, 0, 0)).Equals(FVector2D(0, -1), 0.001f));
+    FStrikeRhythm Rhythm;
+    TestFalse(TEXT("Released with no buffer cannot repeat"), Rhythm.CanStart(false, false));
+    TestTrue(TEXT("Held starts when ready"), Rhythm.CanStart(true, false));
+    Rhythm.Begin(0.1f, 0.32f);
+    Rhythm.Advance(0.20f);
+    TestFalse(TEXT("Hold cannot bypass recovery"), Rhythm.CanStart(true, false));
+    Rhythm.Advance(0.13f);
+    TestTrue(TEXT("Hold repeats at recovery end"), Rhythm.CanStart(true, false));
+    TestFalse(TEXT("Dash blocks held repeat"), Rhythm.CanStart(true, true));
+    TestFalse(TEXT("Release stops repetition"), Rhythm.CanStart(false, false));
+    Rhythm.Buffer = 0.1f;
+    TestTrue(TEXT("Tap buffer still works"), Rhythm.CanStart(false, false));
+    Rhythm.CancelForDodge();
+    TestFalse(TEXT("Dash clears buffered strike"), Rhythm.CanStart(false, false));
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLWCameraMovementTest, "LightWarrior.Combat.CameraRelativeMovementDoesNotSpiral",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 

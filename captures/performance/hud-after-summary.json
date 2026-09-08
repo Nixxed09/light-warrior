@@ -1,0 +1,55 @@
+{
+  "source_csv": "captures/performance/hud-after.csv",
+  "bytes": 377686,
+  "sha256": "975a8ce6d7555523e9cd0a4241b5134d2f110ba23e23a12017a744301820865f",
+  "captured_frames": 1800,
+  "excluded_warmup_frames": 300,
+  "metrics": {
+    "FrameTime": {
+      "samples": 1500,
+      "mean_ms": 8.286572800000004,
+      "p50_ms": 8.193,
+      "p95_ms": 9.5629,
+      "p99_ms": 10.5019,
+      "frames_over_16_67_ms": 2
+    },
+    "GameThreadTime": {
+      "samples": 1500,
+      "mean_ms": 3.997120466666669,
+      "p50_ms": 3.7506,
+      "p95_ms": 5.0732,
+      "p99_ms": 6.0485,
+      "frames_over_16_67_ms": 4
+    },
+    "RenderThreadTime": {
+      "samples": 1500,
+      "mean_ms": 8.147496133333334,
+      "p50_ms": 8.1731,
+      "p95_ms": 9.51,
+      "p99_ms": 10.2568,
+      "frames_over_16_67_ms": 0
+    },
+    "GPUTime": {
+      "samples": 1500,
+      "mean_ms": 7.114132733333326,
+      "p50_ms": 7.1557,
+      "p95_ms": 8.4606,
+      "p99_ms": 9.1542,
+      "frames_over_16_67_ms": 0
+    }
+  },
+  "limitations": [
+    "Editor executable, local machine; no packaged or low-end acceptance.",
+    "Record resolution, hardware, other GPU workloads and matching scenario before comparisons.",
+    "Boot CSV excludes a fixed warmup frame count, not a controlled combat-phase benchmark.",
+    "Phoenix Warden also running. Game-thread timing is lower in this sample, but mean frame time is unchanged; do not claim an overall FPS gain or causal benchmark."
+  ],
+  "hardware": {
+    "cpu": "Intel Core i9-10850K",
+    "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+    "driver": "32.0.15.9186",
+    "resolution": "1280x720"
+  },
+  "run": "hud-polish-play-20260907-205107",
+  "built_this_run": true
+}

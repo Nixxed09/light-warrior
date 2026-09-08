@@ -8,9 +8,10 @@
   "verify_command": ".\\tools\\test-ue-evidence.ps1; .\\tools\\ue-build.ps1",
   "capture_command": ".\\tools\\ue-loop.ps1 -Name combat-route -Scenario normal-input -CombatProbe route -ShotDelaySeconds 60; .\\tools\\ue-loop.ps1 -Name combat-dodge -Scenario normal-input -CombatProbe dodge -ShotDelaySeconds 60",
   "next_task": {
-    "id": "gameplay.combat_recovery",
-    "outcome": "Review and tune the implemented combat/grounded-quickstep/knight-look candidate against owner feedback. Mouse look stays unchanged; human feel and final art are not approved by bot captures.",
+    "id": "gameplay.playability_hud",
+    "outcome": "Review the implemented contextual HUD and hold-strike candidate with owner input; preserve corrected straight movement/mouse look and use actual profiling evidence without claiming FPS gains from uncontrolled samples.",
     "read_files": [
+      "docs/PLAYABILITY_HUD_PASS.md",
       "docs/COMBAT_RECOVERY.md",
       "PLAYTEST_NOTES.md",
       "STYLE_GUIDE.md",
@@ -49,7 +50,11 @@
       "engine/Content/LightWarrior/CharactersKnight",
       "engine/Content/LightWarrior/Materials/KnightLook",
       "engine/Content/LightWarrior/Maps/L_LightWarrior_Arena.umap",
-      "docs/ANIMATION_PIPELINE.md"
+      "docs/ANIMATION_PIPELINE.md",
+      "engine/Source/LightWarrior/Public/LightWarriorHUD.h",
+      "tools/ue-build.ps1",
+      "tools/summarize-ue-csv.mjs",
+      "docs/PLAYABILITY_HUD_PASS.md"
     ],
     "acceptance": [
       "Enemies reach attack range; every expired windup resolves hit or miss and permits later pursuit.",
@@ -58,7 +63,10 @@
       "Record passive, route and dodge-aware normal-input outcomes, actual screenshots and native test results without damage/position/objective bypasses.",
       "Human feel, animation, art and complete failure/retry qualification remain open until separately reviewed.",
       "Mouse look/sensitivity unchanged; collision-aware committed quickstep travels about 2.8m on clear ground and returns to running speed.",
-      "Review actual gameplay hero materials and motion; never approve Blender previews or fallback-material frames as final game art."
+      "Review actual gameplay hero materials and motion; never approve Blender previews or fallback-material frames as final game art.",
+      "HUD readable at 720p and 1080p; camera-relative bearings and occupied-well progress are correct.",
+      "Hold-to-chain obeys existing timing and stops on release/pause; tap buffering remains supported.",
+      "Raw CSV timings include sample count, warmup exclusion and contention limitations; do not claim an overall FPS improvement unless supported."
     ],
     "do_not_change": [
       "Production engine/root",

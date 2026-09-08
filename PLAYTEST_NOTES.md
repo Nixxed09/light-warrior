@@ -1,5 +1,16 @@
 # Playtest Notes
 
+## Playability/HUD follow-up
+
+Owner requested play, optimization and overall gameplay/HUD improvement.
+Baseline input-driven run reached victory but exposed tiny HUD type and redundant
+result text. Inspection found body-relative objective arrows and global-max rather
+than occupied-well progress. Replaced with scalable native HUD corner cards,
+contextual feedback and camera-relative bearings; added hold-to-chain strikes.
+`hud-polish-play-20260907-205107` reached victory, 14521.5cm travel, 2950 input
+samples, health 189.8. These are bot observations, not a human feel verdict.
+See `docs/PLAYABILITY_HUD_PASS.md` for measurements and remaining limits.
+
 ## Owner follow-up: cannot move straight
 
 Owner reported spinning while trying to move forward in the launched build.

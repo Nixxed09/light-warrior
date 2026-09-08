@@ -1,0 +1,142 @@
+{
+    "assessment":  {
+                       "schema_version":  "2.0",
+                       "created_at":  "2026-09-08T02:50:20.9004055Z",
+                       "evidence_class":  "technical_capture",
+                       "source_before":  {
+                                             "revision":  "92bb5fd0d08d1bacad41541d8a548a9cd79bdd9f",
+                                             "runtime_inputs_sha256":  "b38b4411123c25acc994273bf774a61054e5c3bf2a86b9c1569088035ac7bf0d",
+                                             "input_files":  561,
+                                             "scope":  "engine/Source, engine/Config, engine/Content, engine project, tools (includes untracked runtime inputs)"
+                                         },
+                       "source_after":  {
+                                            "revision":  "92bb5fd0d08d1bacad41541d8a548a9cd79bdd9f",
+                                            "runtime_inputs_sha256":  "b38b4411123c25acc994273bf774a61054e5c3bf2a86b9c1569088035ac7bf0d",
+                                            "input_files":  561,
+                                            "scope":  "engine/Source, engine/Config, engine/Content, engine project, tools (includes untracked runtime inputs)"
+                                        },
+                       "source_unchanged_during_run":  true,
+                       "built_this_run":  true,
+                       "artifacts":  [
+                                         {
+                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\hud-polish-entry-20260907-204940.png",
+                                             "bytes":  1005104,
+                                             "sha256":  "3a9115245a00d57a0222c59e03599bc8c4b8436323aa76726fcfe177af1467d1"
+                                         },
+                                         {
+                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\hud-polish-entry-20260907-204940.log",
+                                             "bytes":  213999,
+                                             "sha256":  "605eb03e26d72c24b277ecbff668b001edfa506bb331c353037ddf680f8a8391"
+                                         }
+                                     ],
+                       "engine_binary":  {
+                                             "path":  "D:\\Games\\UE_5.8\\Engine\\Binaries\\Win64\\LWCap.exe",
+                                             "bytes":  512952,
+                                             "sha256":  "bd2f48d592d69fc04b55b2813cb09d0d4d728bc462e7df3ba142e3f2662d1d97"
+                                         },
+                       "game_module":  {
+                                           "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\engine\\Binaries\\Win64\\UnrealEditor-LightWarrior.dll",
+                                           "bytes":  973312,
+                                           "sha256":  "0b00fb24103f2f82cb0ea0f1a3ad7bbad4a212c9ac936442491982274cea80e8"
+                                       },
+                       "overrides":  [
+
+                                     ],
+                       "quality":  {
+                                       "boots":  "pass",
+                                       "normal_play":  "unknown",
+                                       "visual":  "unknown",
+                                       "feel":  "unknown",
+                                       "performance":  "unknown",
+                                       "player_validation":  "unknown"
+                                   },
+                       "review":  {
+                                      "status":  "unknown",
+                                      "reviewer":  null,
+                                      "observations":  [
+
+                                                       ],
+                                      "evidence":  [
+
+                                                   ]
+                                  },
+                       "limitations":  [
+                                           "Technical capture only; no visual or human review is implied.",
+                                           "Source and binary hashes identify this run but an old skipped build is not proof that current C++ was compiled.",
+                                           "Legacy records without this classification remain unreviewed."
+                                       ]
+                   },
+    "game_id":  "light-warrior",
+    "scenario":  "first-playable",
+    "build":  "ue5-development-editor",
+    "result":  "captured",
+    "capture":  {
+                    "clean_exit":  true,
+                    "exit_code":  1,
+                    "input_transcript":  null,
+                    "screenshot":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\hud-polish-entry-20260907-204940.png",
+                    "screenshot_exists":  true,
+                    "summary":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\hud-polish-entry-20260907-204940.json",
+                    "log":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\hud-polish-entry-20260907-204940.log"
+                },
+    "metrics":  {
+                    "victory_field_payoff_spawned":  false,
+                    "final_light":  null,
+                    "input_hold_seconds":  null,
+                    "first_loop_visible":  null,
+                    "failure_proof_triggered":  false,
+                    "start_tutorial_dressing_spawned":  false,
+                    "failure_requirement_met":  true,
+                    "actionable_warnings":  3,
+                    "hit_feedback_visible":  null,
+                    "temple_offering_spent":  false,
+                    "combat_gates_completed":  0,
+                    "survival_requirement_met":  true,
+                    "input_transcript_requirement_met":  true,
+                    "route_pacing_window_met":  false,
+                    "failure_damage_events":  0,
+                    "final_shards":  null,
+                    "route_clear_seconds":  null,
+                    "hud_blocks_action":  null,
+                    "final_wave_sovereign_spawns":  0,
+                    "world_edge_visible":  null,
+                    "combat_gate_requirement_met":  true,
+                    "final_max_health":  null,
+                    "attack_tell_visible":  null,
+                    "shard_pickups":  0,
+                    "final_health":  null,
+                    "final_aether":  null,
+                    "resource_requirement_met":  true,
+                    "input_transcript_actions":  0,
+                    "raw_errors":  3,
+                    "actionable_errors":  0,
+                    "combat_gates_started":  0,
+                    "failure_proof_completed":  false,
+                    "temple_route_visible":  null,
+                    "failure_health":  null,
+                    "damage_events":  0,
+                    "raw_warnings":  25,
+                    "input_combat_actions":  0,
+                    "input_requirement_met":  true,
+                    "locator_requirement_met":  true,
+                    "input_move_samples":  0,
+                    "final_courage":  null,
+                    "survival_pressure_applied":  false,
+                    "input_survival_actions":  0,
+                    "input_transcript_written":  false,
+                    "input_offering_actions":  0,
+                    "target_clear_seconds":  180,
+                    "pressure_preview_visible":  null,
+                    "failure_damage_taken":  null,
+                    "objective_completed":  null,
+                    "total_damage_taken":  null,
+                    "locator_targets":  [
+                                            "LIGHT"
+                                        ]
+                },
+    "observations":  [
+                         "No visual inspection was performed by this script. Visual observations are unknown until a review references these artifacts.",
+                         "Log metrics describe the selected scenario. Staged route duration and injected survival events do not measure normal-play pacing or difficulty."
+                     ],
+    "highest_impact_next_fix":  "Make combat readable under pressure: enemies need attack tells, hit feedback, and a clearer damage/death reaction when Light Strike lands."
+}

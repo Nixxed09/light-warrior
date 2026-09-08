@@ -414,6 +414,9 @@ ALightWarriorCharacter::ALightWarriorCharacter()
     StrikeLabel->SetHorizontalAlignment(EHTA_Center);
     StrikeLabel->SetTextRenderColor(FColor(255, 246, 170));
     StrikeLabel->SetWorldSize(44.0f);
+    // Legacy world-space debug words could span the camera upside-down during
+    // an attack. Contact VFX and the contextual HUD carry combat feedback now.
+    StrikeLabel->SetVisibility(false);
     StrikeLabel->SetText(FText::FromString(TEXT("LIGHT STRIKE")));
     StrikeLabel->SetHiddenInGame(true);
 
@@ -517,6 +520,7 @@ void ALightWarriorCharacter::Tick(float DeltaSeconds)
     {
         if (Mode->GetRunState() != ELightWarriorRunState::Running)
         {
+            bStrikeHeld = false;
             if (IsDefeated()) StartHeroDeathAnim();
             UpdateStrikePulse(DeltaSeconds);
             return;
@@ -537,7 +541,7 @@ void ALightWarriorCharacter::Tick(float DeltaSeconds)
     }
 
     if (StrikeRhythm.Advance(DeltaSeconds)) ResolveLightStrike();
-    if (StrikeRhythm.Recovery <= 0.0f && StrikeRhythm.Buffer > 0.0f && DashTimeRemaining <= 0.0f) LightStrike();
+    if (StrikeRhythm.CanStart(bStrikeHeld, DashTimeRemaining > 0.0f)) LightStrike();
 
     if (bQuickstepActive && DashTimeRemaining > 0.0f)
     {
@@ -560,8 +564,11 @@ void ALightWarriorCharacter::Tick(float DeltaSeconds)
     const float HeroPulse = 0.5f + 0.5f * FMath::Sin(GetWorld()->GetTimeSeconds() * (HasThunderHammer() ? 10.0f : 4.5f));
     HeroLight->SetIntensity(0.22f * (HasThunderHammer() ? FMath::Lerp(7200.0f, 12000.0f, HeroPulse) : FMath::Lerp(1050.0f, 2400.0f, HeroPulse)));
     HeroLight->SetLightColor(HasThunderHammer() ? FLinearColor(1.0f, 0.78f, 0.24f) : FLinearColor(0.55f, 0.92f, 1.0f));
-    HeroLabel->SetText(HasThunderHammer() ? FText::FromString(TEXT("THUNDER HERO")) : FText::FromString(TEXT("HERO")));
-    HeroLabel->SetTextRenderColor(HasThunderHammer() ? FColor(255, 222, 96) : FColor(235, 255, 255));
+    if (HeroLabel->IsVisible() && !HeroLabel->bHiddenInGame)
+    {
+        HeroLabel->SetText(HasThunderHammer() ? FText::FromString(TEXT("THUNDER HERO")) : FText::FromString(TEXT("HERO")));
+        HeroLabel->SetTextRenderColor(HasThunderHammer() ? FColor(255, 222, 96) : FColor(235, 255, 255));
+    }
     UpdateHeroReadability(DeltaSeconds);
     UpdateStrikePulse(DeltaSeconds);
     ApplyCirclePressure(DeltaSeconds);
@@ -611,7 +618,9 @@ void ALightWarriorCharacter::SetupPlayerInputComponent(UInputComponent* PlayerIn
     }
     if (StrikeAction)
     {
-        EnhancedInput->BindAction(StrikeAction, ETriggerEvent::Started, this, &ALightWarriorCharacter::LightStrike);
+        EnhancedInput->BindAction(StrikeAction, ETriggerEvent::Started, this, &ALightWarriorCharacter::BeginStrikeInput);
+        EnhancedInput->BindAction(StrikeAction, ETriggerEvent::Completed, this, &ALightWarriorCharacter::EndStrikeInput);
+        EnhancedInput->BindAction(StrikeAction, ETriggerEvent::Canceled, this, &ALightWarriorCharacter::EndStrikeInput);
     }
     if (PauseAction)
     {
@@ -635,6 +644,8 @@ void ALightWarriorCharacter::Look(const FInputActionValue& Value)
 
 void ALightWarriorCharacter::TogglePauseMenu()
 {
+    bStrikeHeld = false;
+    StrikeRhythm.Buffer = 0.0f;
     if (UWorld* World = GetWorld())
     {
         if (ULightWarriorShellSubsystem* Shell = World->GetSubsystem<ULightWarriorShellSubsystem>())
@@ -860,6 +871,17 @@ void ALightWarriorCharacter::FinishDash()
     GetCharacterMovement()->bOrientRotationToMovement = true;
     const FVector Velocity = GetCharacterMovement()->Velocity;
     GetCharacterMovement()->Velocity = Velocity.GetClampedToMaxSize2D(600.0f);
+}
+
+void ALightWarriorCharacter::BeginStrikeInput()
+{
+    bStrikeHeld = true;
+    LightStrike();
+}
+
+void ALightWarriorCharacter::EndStrikeInput()
+{
+    bStrikeHeld = false;
 }
 
 void ALightWarriorCharacter::LightStrike()
@@ -1097,14 +1119,14 @@ void ALightWarriorCharacter::UpdateHeroReadability(float DeltaSeconds)
         HeroAuraMesh->SetRelativeRotation(FRotator(0.0f, GetWorld()->GetTimeSeconds() * (HasThunderHammer() ? 72.0f : 34.0f), 0.0f));
     }
 
-    if (HeroBackHaloMesh && HeroBackHaloMesh->GetStaticMesh())
+    if (!bUsingSkeletalHero && HeroBackHaloMesh && HeroBackHaloMesh->GetStaticMesh())
     {
         const float HaloScale = 78.0f * (1.0f + ThunderAlpha * 0.10f + DashAlpha * 0.06f + Pulse * 0.035f);
         HeroBackHaloMesh->SetRelativeScale3D(FVector(HaloScale, HaloScale, HaloScale));
         HeroBackHaloMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -62.0f + ThunderAlpha * 8.0f + Pulse * 3.0f));
     }
 
-    if (HeroCapeMesh && HeroCapeMesh->GetStaticMesh())
+    if (!bUsingSkeletalHero && HeroCapeMesh && HeroCapeMesh->GetStaticMesh())
     {
         const float CapeLift = SpeedAlpha * 6.0f + DashAlpha * 13.0f + ThunderAlpha * 5.0f;
         const float CapeScale = 74.0f * (1.0f + SpeedAlpha * 0.025f + DashAlpha * 0.04f);
@@ -1406,8 +1428,10 @@ void ALightWarriorCharacter::ApplyCirclePressure(float DeltaSeconds)
 
 ASacredCircle* ALightWarriorCharacter::FindSacredCircle() const
 {
+    if (CachedSacredCircle.IsValid()) return CachedSacredCircle.Get();
     for (TActorIterator<ASacredCircle> It(GetWorld()); It; ++It)
     {
+        CachedSacredCircle = *It;
         return *It;
     }
 

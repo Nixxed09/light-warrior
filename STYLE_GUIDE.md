@@ -92,6 +92,14 @@ rate follows actual travel speed. Keep mouse-look sensitivity/mappings untouched
 
 ## UI And HUD Skin
 
+September playability pass: use legible 12-18px-equivalent text at 720p, consistent
+dark/slate cards and ivory/gold/teal accents. Health and safe/shadow state top-left;
+one short objective card top-right; camera-relative direction separate from body
+facing. Quickstep readiness and hold-strike controls bottom-left; restoring the
+occupied well and earned-counter window appear only when relevant. Leave the
+middle clear and let the real title/pause/results UI own non-playing states.
+Use native Canvas geometry/text, not new raster assets. Verify at 720p and 1080p.
+
 - HUD tone: minimal heroic combat HUD.
 - Icon style: gold glyphs on dark clean shapes.
 - Button/panel treatment: readable, controller-friendly, low clutter.

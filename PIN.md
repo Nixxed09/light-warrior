@@ -2,6 +2,11 @@
 
 ## Current Focus
 
+Latest packet: `gameplay.playability_hud`, see `docs/PLAYABILITY_HUD_PASS.md`.
+Owner requested play/optimization/HUD polish. Preserve straight movement and mouse
+look; improve camera-relative navigation, readable contextual HUD, hold-to-chain
+strikes and measured redundant-work cleanup. Human comfort remains a review gate.
+
 Latest owner feedback: moving forward could spin/curve instead of going straight.
 Camera/body rotation feedback is repaired with absolute camera-boom rotation;
 mouse sensitivity and orbit input are preserved. See the straight-movement section

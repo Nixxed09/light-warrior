@@ -1,0 +1,54 @@
+{
+  "source_csv": "captures/performance/hud-baseline.csv",
+  "bytes": 380236,
+  "sha256": "67b62088bde1f2613ec0f14e52967d40497eaa7e33626568169fee1e10875d49",
+  "captured_frames": 1800,
+  "excluded_warmup_frames": 300,
+  "metrics": {
+    "FrameTime": {
+      "samples": 1500,
+      "mean_ms": 8.257887400000001,
+      "p50_ms": 8.0902,
+      "p95_ms": 9.6918,
+      "p99_ms": 10.833,
+      "frames_over_16_67_ms": 4
+    },
+    "GameThreadTime": {
+      "samples": 1500,
+      "mean_ms": 4.572837133333331,
+      "p50_ms": 4.2786,
+      "p95_ms": 5.7757,
+      "p99_ms": 7.1377,
+      "frames_over_16_67_ms": 6
+    },
+    "RenderThreadTime": {
+      "samples": 1500,
+      "mean_ms": 8.082188666666655,
+      "p50_ms": 8.0704,
+      "p95_ms": 9.6235,
+      "p99_ms": 10.6431,
+      "frames_over_16_67_ms": 0
+    },
+    "GPUTime": {
+      "samples": 1500,
+      "mean_ms": 6.965748600000008,
+      "p50_ms": 6.9569,
+      "p95_ms": 8.3741,
+      "p99_ms": 8.8136,
+      "frames_over_16_67_ms": 0
+    }
+  },
+  "limitations": [
+    "Editor executable, local machine; no packaged or low-end acceptance.",
+    "Record resolution, hardware, other GPU workloads and matching scenario before comparisons.",
+    "Boot CSV excludes a fixed warmup frame count, not a controlled combat-phase benchmark.",
+    "Baseline used the previously built movement-fix module; source identity is in the linked capture assessment. Phoenix Warden was also running; GPU contention is uncontrolled."
+  ],
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+    "driver": "32.0.15.9186",
+    "resolution": "1280x720"
+  },
+  "run": "hud-timing-baseline-20260907-204547",
+  "built_this_run": false
+}

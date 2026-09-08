@@ -3,6 +3,16 @@
   "game_id": "light-warrior",
   "tasks": [
     {
+      "id": "gameplay.playability_hud",
+      "title": "Play the arena, improve HUD and hold-strike usability, measure frame timing",
+      "phase": "gameplay",
+      "status": "needs_review",
+      "note": "Legible contextual HUD, camera-relative objective bearing, occupied-well progress, held strikes and redundant-work cleanup implemented. Frame-time reports retain contention/coverage limits; human acceptance pending. See docs/PLAYABILITY_HUD_PASS.md.",
+      "expected_artifacts": ["docs/PLAYABILITY_HUD_PASS.md", "captures/ue-loop", "captures/performance"],
+      "acceptance": ["readable non-overlapping HUD at 720p and 1080p", "held strikes respect recovery and stop on release/pause", "camera-relative bearing independent of body facing", "real input/profiling evidence without invented performance or human approval"],
+      "qa": ["native_automation", "normal_input", "performance_sample", "playtest"]
+    },
+    {
       "id": "gameplay.straight_movement",
       "title": "Remove camera/body feedback so held movement goes straight",
       "phase": "gameplay",

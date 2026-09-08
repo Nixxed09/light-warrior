@@ -1,0 +1,50 @@
+[
+    {
+        "action":  "recording_started",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=0.00, Z=140.00)",
+                        "time":  0
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION recording_started time=0.00 location=V(X=-420.00, Y=0.00, Z=140.00)"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=0.00, Z=30.25)",
+                        "time":  1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION light_strike time=1.00 location=V(X=-420.00, Y=0.00, Z=30.25)"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=0.00, Z=30.25)",
+                        "time":  1.5
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION light_strike time=1.50 location=V(X=-420.00, Y=0.00, Z=30.25)"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=0.00, Z=30.25)",
+                        "time":  1.87
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION light_strike time=1.87 location=V(X=-420.00, Y=0.00, Z=30.25)"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=0.00, Z=30.25)",
+                        "time":  2.43
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION light_strike time=2.43 location=V(X=-420.00, Y=0.00, Z=30.25)"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=0.00, Z=30.25)",
+                        "time":  2.75
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION light_strike time=2.75 location=V(X=-420.00, Y=0.00, Z=30.25)"
+    }
+]

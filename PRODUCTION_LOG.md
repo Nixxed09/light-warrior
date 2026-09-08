@@ -1,5 +1,22 @@
 # Production Log
 
+## Playability/HUD follow-up
+
+- Rebuilt HUD around legible, scalable survival/objective/ability cards; compass
+  uses camera orientation, restoration uses the occupied well, and UMG owns menus,
+  pause/results. Removed redundant centre reticle and double text submission.
+- Hold-to-chain uses existing recovery/buffer rules; release/pause stop repetition.
+- Cached weak objective/circle references, skipped hidden legacy mesh updates,
+  removed duplicate well refresh and made beacon spin frame-rate independent.
+- Engine CSV reports retain raw bytes and excluded warmup. Game-thread mean
+  4.57ms to 4.00ms in these samples; total-frame mean essentially unchanged
+  (8.26ms to 8.29ms). Another game shares the GPU: no overall FPS gain claimed.
+- Build tool now guards this project's running processes and disables hot-reload
+  inference for offline builds, allowing unrelated game sessions to remain intact.
+- Five native tests passed; held-input repetition/release verified; open-loop
+  straight movement has zero camera drift. Actual 720p active-well and 1080p HUD
+  captures inspected. Hid obsolete upside-down world-space strike text after QC.
+
 ## 2026-09-07 owner playtest: straight movement repair
 
 - Fixed camera/body yaw feedback that could turn camera-relative movement into

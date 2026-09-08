@@ -1,6 +1,6 @@
 # Light Warrior UE Loop Review
 
-Generated: 2026-09-07 20:16:11
+Generated: 2026-09-07 20:58:40
 Scenario: normal-input
 Evidence class: normal_input
 Quality: boots=pass; normal play / visual / feel / performance / player validation = unknown.
@@ -9,13 +9,13 @@ Fixture limits:
 
 ## Evidence
 
-- Screenshot: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\straight-movement-final-20260907-201550.png
+- Screenshot: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\hud-clean-combat-final-20260907-205806.png
 - Screenshot exists: True
 - Exit code: 1
-- Log: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\straight-movement-final-20260907-201550.log
-- Summary: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\straight-movement-final-20260907-201550.json
-- Evidence JSON: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\straight-movement-final-20260907-201550-evidence.json
-- Input transcript: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\straight-movement-final-20260907-201550-input-transcript.json
+- Log: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\hud-clean-combat-final-20260907-205806.log
+- Summary: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\hud-clean-combat-final-20260907-205806.json
+- Evidence JSON: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\hud-clean-combat-final-20260907-205806-evidence.json
+- Input transcript: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\hud-clean-combat-final-20260907-205806-input-transcript.json
 
 ## Measurements
 
@@ -52,10 +52,10 @@ Fixture limits:
 - Input offering actions: 0
 - Input survival actions: 0
 - Input requirement met: True
-- Input transcript actions: 5
+- Input transcript actions: 15
 - Input transcript written: True
 - Input transcript requirement met: True
-- Locator targets: WELL
+- Locator targets: LIGHT
 - Locator requirement met: True
 - Failure proof triggered: False
 - Failure proof completed: False
