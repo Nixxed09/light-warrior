@@ -15,6 +15,7 @@ class UNavigationInvokerComponent;
 class UPointLightComponent;
 class USpringArmComponent;
 class UStaticMeshComponent;
+class UStaticMesh;
 class UTextRenderComponent;
 struct FInputActionValue;
 
@@ -116,6 +117,15 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     TObjectPtr<UStaticMeshComponent> HeroHammerCoreMesh;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+    TObjectPtr<UStaticMeshComponent> ForgedWeaponMesh;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> ForgedSwordAsset;
+
+    UPROPERTY()
+    TObjectPtr<UStaticMesh> ForgedHammerAsset;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     TObjectPtr<UStaticMeshComponent> HeroAuraMesh;

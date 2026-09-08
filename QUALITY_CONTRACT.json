@@ -8,9 +8,10 @@
   "verify_command": ".\\tools\\test-ue-evidence.ps1; .\\tools\\ue-build.ps1",
   "capture_command": ".\\tools\\ue-loop.ps1 -Name combat-route -Scenario normal-input -CombatProbe route -ShotDelaySeconds 60; .\\tools\\ue-loop.ps1 -Name combat-dodge -Scenario normal-input -CombatProbe dodge -ShotDelaySeconds 60",
   "next_task": {
-    "id": "gameplay.sanctuary_mission",
-    "outcome": "Implement and verify the owner-requested sanctuary encounter/boss/material pass in docs/SANCTUARY_MISSION.md, preserving movement and honest human review gates.",
+    "id": "asset.forged_blender",
+    "outcome": "Build original Blender weapons/reliquary, bake PBR atlases and verify real hand attachments, imported scale and actual sanctuary gameplay; see docs/FORGED_BLENDER_PASS.md. Preserve existing controls and mission rules.",
     "read_files": [
+      "docs/FORGED_BLENDER_PASS.md",
       "docs/SANCTUARY_MISSION.md",
       "docs/PLAYABILITY_HUD_PASS.md",
       "docs/COMBAT_RECOVERY.md",
@@ -22,6 +23,11 @@
       "tools/ue-knight-look.py"
     ],
     "edit_files": [
+      "docs/FORGED_BLENDER_PASS.md",
+      "tools/blender/build_forged_assets.py",
+      "tools/ue-import-forged.py",
+      "assets/generated/forged-v1",
+      "engine/Content/LightWarrior/ForgedV1",
       "docs/SANCTUARY_MISSION.md",
       "tools/ue-sanctuary-look.py",
       "engine/Source/LightWarrior/Private/LightWarriorGameMode.cpp",
@@ -65,6 +71,8 @@
       "docs/PLAYABILITY_HUD_PASS.md"
     ],
     "acceptance": [
+      "Four original editable Blender assets, FBX exports, base colour/roughness/metallic/normal maps and source previews; source renders are not gameplay acceptance.",
+      "UE import checks actual centimetre bounds, normal convention and PBR graph connections; weapons follow the animated right hand and swap with earned power.",
       "Enemies reach attack range; every expired windup resolves hit or miss and permits later pursuit.",
       "Player strikes respect contact/recovery timing and one short buffer; dash cancels uncommitted strikes.",
       "Actual enemy hits during dash produce a bounded counter window; ordinary hits respect crowd-damage grace.",

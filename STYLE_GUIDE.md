@@ -85,6 +85,16 @@ rate follows actual travel speed. Keep mouse-look sensitivity/mappings untouched
 
 ## World Direction
 
+September 8 forged-art candidate: replace missing hand weapons and oversized well
+ornaments with purpose-built Blender meshes. Tapered diamond-section steel sword,
+wrapped leather grips, restrained aged-brass fittings; a compact forged war hammer
+and a segmented limestone reliquary with a recessed bowl and metal crystal cradle.
+Use bevelled/chipped edges, distinct metal/leather/stone roughness and baked normal
+detail, not emissive colour as a substitute for surface construction. Model in
+metres, export checked centimetre bounds and grip-origin weapons. Preserve all
+previous assets, gameplay collision, input mappings and mission rules. Blender
+renders are source-art evidence only; inspect actual in-game attachments and scale.
+
 September sanctuary mission candidate: fine-grained worn slate paving, narrow
 recessed joints and restrained limestone architecture. Use an original generated
 base-colour stone tile at a consistent world scale, not a giant stretched image.

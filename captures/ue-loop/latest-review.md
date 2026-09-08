@@ -1,6 +1,6 @@
 # Light Warrior UE Loop Review
 
-Generated: 2026-09-07 21:45:45
+Generated: 2026-09-08 10:22:25
 Scenario: normal-input
 Evidence class: normal_input
 Quality: boots=pass; normal play / visual / feel / performance / player validation = unknown.
@@ -9,13 +9,13 @@ Fixture limits:
 
 ## Evidence
 
-- Screenshot: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\sanctuary-boss-rig-final-20260907-214356.png
+- Screenshot: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\forged-final-mission-20260908-102039.png
 - Screenshot exists: True
 - Exit code: 0
-- Log: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\sanctuary-boss-rig-final-20260907-214356.log
-- Summary: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\sanctuary-boss-rig-final-20260907-214356.json
-- Evidence JSON: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\sanctuary-boss-rig-final-20260907-214356-evidence.json
-- Input transcript: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\sanctuary-boss-rig-final-20260907-214356-input-transcript.json
+- Log: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\forged-final-mission-20260908-102039.log
+- Summary: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\forged-final-mission-20260908-102039.json
+- Evidence JSON: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\forged-final-mission-20260908-102039-evidence.json
+- Input transcript: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\forged-final-mission-20260908-102039-input-transcript.json
 
 ## Measurements
 
@@ -52,7 +52,7 @@ Fixture limits:
 - Input offering actions: 0
 - Input survival actions: 0
 - Input requirement met: True
-- Input transcript actions: 149
+- Input transcript actions: 139
 - Input transcript written: True
 - Input transcript requirement met: True
 - Locator targets: DAWN, SPIRE, ASH, TEMPLE

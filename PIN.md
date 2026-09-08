@@ -2,6 +2,13 @@
 
 ## Current Focus
 
+September 8 owner packet: `asset.forged_blender`, see `docs/FORGED_BLENDER_PASS.md`.
+Build actual Blender weapons and a stone reliquary, bake PBR textures, integrate
+hand attachment/well visuals and inspect gameplay. Preserve mission and controls.
+Implemented and builder-inspected: four models/16 maps, corrected inherited hand
+scale, seven native tests and input-driven boss victory. Human art review pending;
+character anatomy/animation, impact feedback and overall lighting remain open.
+
 Latest owner-authorized packet: `gameplay.sanctuary_mission`, see
 `docs/SANCTUARY_MISSION.md`. Improve the existing level's encounters, purpose,
 boss fight and stone materials. This request supersedes the historical no-boss

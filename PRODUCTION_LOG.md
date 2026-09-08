@@ -1,5 +1,22 @@
 # Production Log
 
+## September 8 — Blender forged-art candidate (needs human review)
+
+Owner requested substantive Blender work for greater realism. Authored four new
+metre-scale meshes, UV atlases and baked base-colour/roughness/normal/metallic maps.
+Source render review caught post-bevel stone splinters and uncapped cradle ends;
+both repaired. Import bounds gate rejected the first centimetre-sized sword and
+exposed legacy FBX reimport retaining old unit settings. New importer explicitly
+updates owned import settings and checks each mesh's actual bounds. Prior source
+and runtime assets retained; map not regenerated. Runtime hand weapon/well visual
+integration completed. Source and in-game inspection repaired inherited 100x hand
+scale, palm offset, premature socket evaluation and matching bake/export topology.
+Final natural input-driven victory: 57.5s, 170 health, 129.79m, 4,892 samples; seven
+native regressions and evidence tests pass. New sword and earned hammer visible;
+well close-up inspected as a disclosed scripted fixture. See
+`docs/FORGED_BLENDER_PASS.md` for captures, hashes and remaining blade micro-tangent
+warning. Not final art, human fun approval, performance acceptance or a new package.
+
 ## Sanctuary mission candidate
 
 Owner authorized stronger levels, challenge, enemies/bosses, purpose and textures.

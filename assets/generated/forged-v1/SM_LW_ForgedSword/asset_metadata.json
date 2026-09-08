@@ -1,0 +1,14 @@
+{
+  "name": "SM_LW_ForgedSword",
+  "dimensions_m": [
+    0.4000000059604645,
+    0.06934859603643417,
+    1.244999885559082
+  ],
+  "triangles": 9044,
+  "vertices": 4542,
+  "texture_resolution": 1024,
+  "origin": "grip centre",
+  "normal_convention": "OpenGL +Y; UE import must flip green",
+  "source": "original Blender geometry and procedural baked materials"
+}

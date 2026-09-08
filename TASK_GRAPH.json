@@ -3,6 +3,16 @@
   "game_id": "light-warrior",
   "tasks": [
     {
+      "id": "asset.forged_blender",
+      "title": "Blender forged weapons and stone reliquary with baked PBR materials",
+      "phase": "art",
+      "status": "needs_review",
+      "note": "Four original Blender meshes and 16 baked PBR maps imported. World-scale hand attachment repaired and regression tested. Sword/earned hammer and well inspected in-game; normal-input boss victory recorded. Human art approval and bespoke character work remain open. See docs/FORGED_BLENDER_PASS.md.",
+      "expected_artifacts": ["assets/generated/forged-v1", "engine/Content/LightWarrior/ForgedV1", "captures/ue-loop"],
+      "acceptance": ["editable Blender source and exports", "PBR maps actually imported", "animated hand weapon attachment", "correct well scale with unchanged mission/collision", "actual gameplay inspection and human review gate"],
+      "qa": ["native_automation", "normal_input", "visual_review"]
+    },
+    {
       "id": "gameplay.sanctuary_mission",
       "title": "Escalating well encounters, required two-phase boss and sanctuary materials",
       "phase": "gameplay",

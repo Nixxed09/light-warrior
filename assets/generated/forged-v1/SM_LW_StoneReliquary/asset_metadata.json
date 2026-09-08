@@ -1,0 +1,14 @@
+{
+  "name": "SM_LW_StoneReliquary",
+  "dimensions_m": [
+    2.255767345428467,
+    2.255767345428467,
+    1.1718062162399292
+  ],
+  "triangles": 29056,
+  "vertices": 14692,
+  "texture_resolution": 2048,
+  "origin": "local construction origin",
+  "normal_convention": "OpenGL +Y; UE import must flip green",
+  "source": "original Blender geometry and procedural baked materials"
+}

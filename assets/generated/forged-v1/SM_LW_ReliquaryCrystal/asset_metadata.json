@@ -1,0 +1,14 @@
+{
+  "name": "SM_LW_ReliquaryCrystal",
+  "dimensions_m": [
+    0.22924098372459412,
+    0.19911059737205505,
+    0.44999998807907104
+  ],
+  "triangles": 524,
+  "vertices": 264,
+  "texture_resolution": 512,
+  "origin": "local construction origin",
+  "normal_convention": "OpenGL +Y; UE import must flip green",
+  "source": "original Blender geometry and procedural baked materials"
+}

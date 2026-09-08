@@ -20,6 +20,17 @@ namespace
 {
 void ApplyLightWellMeshColor(UStaticMeshComponent* MeshComponent, const FLinearColor& Color, bool bEmissive)
 {
+    if (MeshComponent && MeshComponent->GetStaticMesh() && MeshComponent->GetStaticMesh()->GetName() == TEXT("SM_LW_StoneReliquary"))
+    {
+        return; // Preserve the baked stone/brass atlas through all well states.
+    }
+    if (MeshComponent && MeshComponent->GetStaticMesh() && MeshComponent->GetStaticMesh()->GetName() == TEXT("SM_LW_ReliquaryCrystal"))
+    {
+        UMaterialInstanceDynamic* Dynamic = Cast<UMaterialInstanceDynamic>(MeshComponent->GetMaterial(0));
+        if (!Dynamic) Dynamic = MeshComponent->CreateAndSetMaterialInstanceDynamic(0);
+        if (Dynamic) Dynamic->SetVectorParameterValue(TEXT("StateColor"), Color * 0.55f);
+        return;
+    }
     // The pedestal is stone; state colour belongs to the ring/beacon, not an
     // entire fluorescent boulder. Keep its new authored rough stone material.
     if (MeshComponent && MeshComponent->GetName() == TEXT("WellMesh"))
@@ -159,6 +170,24 @@ void ALightWell::BeginPlay()
 {
     Super::BeginPlay();
 
+    // BeginPlay overrides serialized component visuals without relocating or
+    // rewriting authored actors. Interaction sphere and collision remain intact.
+    UStaticMesh* Reliquary = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/ForgedV1/SM_LW_StoneReliquary.SM_LW_StoneReliquary"));
+    UStaticMesh* Crystal = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/ForgedV1/SM_LW_ReliquaryCrystal.SM_LW_ReliquaryCrystal"));
+    if (Reliquary && Crystal)
+    {
+        bUsingForgedReliquary = true;
+        WellMesh->SetStaticMesh(Reliquary);
+        WellMesh->EmptyOverrideMaterials();
+        WellMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -50.0f));
+        WellMesh->SetRelativeScale3D(FVector::OneVector);
+        BeaconCoreMesh->SetStaticMesh(Crystal);
+        BeaconCoreMesh->EmptyOverrideMaterials();
+        BeaconCoreMesh->SetRelativeScale3D(FVector::OneVector);
+        BeaconCoreMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 66.0f));
+        UE_LOG(LogTemp, Display, TEXT("LW_FORGED_RELIQUARY well=%s radius=%.0f collision_unchanged=true"), *GetName(), PurificationRadius);
+    }
+
     // Dynamic material tinting must run at play time; doing it in the constructor
     // taints the CDO and makes placed instances unserializable into a .umap.
     ApplyLightWellMeshColor(WellMesh, FLinearColor(0.34f, 0.95f, 1.0f), true);
@@ -282,7 +311,7 @@ void ALightWell::SetPlayerInside(bool bNewPlayerInside)
     // A Niagara fountain marks the well as actively purifying.
     if (bPlayerInside && !bPurified && !PurifyingVfx)
     {
-        PurifyingVfx = FLightWarriorVfx::SpawnAttached(SceneRoot, TEXT("/Game/LightWarrior/VFX/NS_LW_WellBeacon.NS_LW_WellBeacon"), 1.4f);
+        PurifyingVfx = FLightWarriorVfx::SpawnAttached(SceneRoot, TEXT("/Game/LightWarrior/VFX/NS_LW_WellBeacon.NS_LW_WellBeacon"), bUsingForgedReliquary ? 0.35f : 1.4f);
     }
     else if (!bPlayerInside && PurifyingVfx)
     {
@@ -319,7 +348,11 @@ void ALightWell::CompletePurification()
 
     bPurified = true;
     PurificationProgress = PurificationSeconds;
-    if (WellMesh && WellMesh->GetStaticMesh() && WellMesh->GetStaticMesh()->GetName().StartsWith(TEXT("SM_LW_")))
+    if (bUsingForgedReliquary)
+    {
+        WellMesh->SetRelativeScale3D(FVector::OneVector);
+    }
+    else if (WellMesh && WellMesh->GetStaticMesh() && WellMesh->GetStaticMesh()->GetName().StartsWith(TEXT("SM_LW_")))
     {
         WellMesh->SetRelativeScale3D(FVector(0.42f));
     }
@@ -329,7 +362,7 @@ void ALightWell::CompletePurification()
     }
     ApplyLightWellMeshColor(WellMesh, FLinearColor(0.94f, 0.68f, 0.20f), false);
     ApplyLightWellMeshColor(BeaconCoreMesh, FLinearColor(1.0f, 0.88f, 0.24f), true);
-    BeaconCoreMesh->SetRelativeScale3D(FVector(2.0f, 2.0f, 2.0f));
+    BeaconCoreMesh->SetRelativeScale3D(FVector(bUsingForgedReliquary ? 1.0f : 2.0f));
 
     if (PurifyingVfx)
     {
@@ -377,7 +410,13 @@ void ALightWell::RefreshWellVisuals()
         PurificationProgressRingMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -50.0f + Pulse * 2.0f));
     }
 
-    if (BeaconCoreMesh)
+    if (BeaconCoreMesh && bUsingForgedReliquary)
+    {
+        BeaconCoreMesh->SetRelativeScale3D(FVector::OneVector);
+        BeaconCoreMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 66.0f + Pulse * 2.0f));
+        BeaconCoreMesh->SetRelativeRotation(FRotator(0.0f, GetWorld()->GetTimeSeconds() * 12.0f, 0.0f));
+    }
+    else if (BeaconCoreMesh)
     {
         const float CoreScale = bPurified
             ? 2.0f

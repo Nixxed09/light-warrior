@@ -83,6 +83,21 @@ ALightWarriorCharacter::ALightWarriorCharacter()
         HeroDashAnim = HeroDashAsset.Object;
     }
 
+    // Set up the attachment only after the skeleton exists: setting absolute
+    // scale evaluates the socket transform even before component registration.
+    ForgedWeaponMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ForgedWeaponMesh"));
+    ForgedWeaponMesh->SetupAttachment(GetMesh(), TEXT("hand_r"));
+    // The existing FBX skeleton carries a 100x unit scale on its bones. Static
+    // weapons are already in centimetres: inherit the hand's pose, not its scale.
+    ForgedWeaponMesh->SetAbsolute(false, false, true);
+    ForgedWeaponMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    ForgedWeaponMesh->SetCanEverAffectNavigation(false);
+    ForgedSwordAsset = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/ForgedV1/SM_LW_ForgedSword.SM_LW_ForgedSword"));
+    ForgedHammerAsset = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/ForgedV1/SM_LW_ForgedHammer.SM_LW_ForgedHammer"));
+    ForgedWeaponMesh->SetStaticMesh(ForgedSwordAsset);
+    ForgedWeaponMesh->SetRelativeLocation(FVector::ZeroVector);
+    ForgedWeaponMesh->SetRelativeRotation(FRotator::ZeroRotator);
+
     bUseControllerRotationPitch = false;
     bUseControllerRotationYaw = false;
     bUseControllerRotationRoll = false;
@@ -445,6 +460,9 @@ void ALightWarriorCharacter::BeginPlay()
     if (bUsingSkeletalHero)
     {
         HideLegacyHeroParts();
+        const FVector HandScale = GetMesh()->GetSocketTransform(TEXT("hand_r"), RTS_World).GetScale3D();
+        ForgedWeaponMesh->SetRelativeLocation(FVector(0.0f, 6.0f / FMath::Max(0.001f, FMath::Abs(HandScale.Y)), 0.0f));
+        ForgedWeaponMesh->SetWorldScale3D(FVector::OneVector);
         PlayHeroLoopAnim(HeroIdleAnim);
     }
 
@@ -1136,9 +1154,16 @@ void ALightWarriorCharacter::UpdateHeroReadability(float DeltaSeconds)
 
     if (bUsingSkeletalHero)
     {
-        // Skeletal hero: the hammer rides the hand_r bone (transforms set once
-        // in HideLegacyHeroParts) and appears only while Thunder Hammer is live.
-        const bool bHideHammer = !HasThunderHammer();
+        // One metre-scaled, grip-origin mesh follows the actual animated hand.
+        // Do not revive the old off-origin multipart hammer when power is active.
+        UStaticMesh* DesiredWeapon = HasThunderHammer() ? ForgedHammerAsset : ForgedSwordAsset;
+        if (ForgedWeaponMesh && ForgedWeaponMesh->GetStaticMesh() != DesiredWeapon)
+        {
+            ForgedWeaponMesh->SetStaticMesh(DesiredWeapon);
+            UE_LOG(LogTemp, Display, TEXT("LW_FORGED_WEAPON equipped=%s hand=%s"),
+                DesiredWeapon ? *DesiredWeapon->GetName() : TEXT("missing"), *ForgedWeaponMesh->GetAttachSocketName().ToString());
+        }
+        const bool bHideHammer = true;
         if (HeroHammerHandleMesh)
         {
             HeroHammerHandleMesh->SetHiddenInGame(bHideHammer);
@@ -1261,7 +1286,8 @@ void ALightWarriorCharacter::HideLegacyHeroParts()
 {
     const TArray<UStaticMeshComponent*> LegacyParts = {
         HeroMesh, HeroHeadMesh, HeroLeftEyeMesh, HeroRightEyeMesh,
-        HeroLeftArmMesh, HeroRightArmMesh, HeroCapeMesh, HeroBackHaloMesh
+        HeroLeftArmMesh, HeroRightArmMesh, HeroCapeMesh, HeroBackHaloMesh,
+        HeroHammerHandleMesh, HeroHammerHeadMesh, HeroHammerCoreMesh
     };
     for (UStaticMeshComponent* Part : LegacyParts)
     {

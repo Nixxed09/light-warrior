@@ -123,5 +123,6 @@ private:
     bool bHasStartedPurification = false;
     bool bPurified = false;
     bool bContested = false;
+    bool bUsingForgedReliquary = false;
     float NextContestCheck = 0.0f;
 };

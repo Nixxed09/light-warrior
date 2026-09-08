@@ -1,6 +1,16 @@
 {
     "schema_version": "1.0",
     "game_id": "light-warrior",
+    "forged_blender_candidate": {
+        "status": "imported_builder_inspected_human_art_review_pending",
+        "source": "assets/generated/forged-v1",
+        "builder": "tools/blender/build_forged_assets.py",
+        "origin": "original project-authored Blender mesh geometry and procedural materials baked to PBR maps; no external assets",
+        "assets": ["SM_LW_ForgedSword", "SM_LW_ForgedHammer", "SM_LW_StoneReliquary", "SM_LW_ReliquaryCrystal"],
+        "ue5_path": "/Game/LightWarrior/ForgedV1",
+        "review": "docs/FORGED_BLENDER_PASS.md",
+        "preservation": "new source/runtime folders; old geometry retained; no authored map placement changes"
+    },
     "sanctuary_boss_rig_candidate": {
         "status": "builder_inspected_animated_reuse_candidate_not_final_art",
         "evidence": "captures/ue-loop/sanctuary-boss-rig-final-20260907-214356-boss-tell.png",

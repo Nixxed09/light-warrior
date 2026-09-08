@@ -3,8 +3,45 @@
 #include "LightWarriorCharacter.h"
 #include "Engine/World.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/StaticMesh.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLWForgedWeaponTest, "LightWarrior.Combat.ForgedWeaponAttachment",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FLWForgedWeaponTest::RunTest(const FString& Parameters)
+{
+    UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+    if (!TestNotNull(TEXT("Transient world"), World)) return false;
+    ALightWarriorCharacter* Hero = World->SpawnActor<ALightWarriorCharacter>();
+    if (!TestNotNull(TEXT("Production hero"), Hero)) { World->DestroyWorld(false); return false; }
+    TArray<UStaticMeshComponent*> Components;
+    Hero->GetComponents(Components);
+    UStaticMeshComponent* Weapon = nullptr;
+    for (auto* Component : Components) if (Component->GetFName() == TEXT("ForgedWeaponMesh")) Weapon = Component;
+    if (TestNotNull(TEXT("Real hand weapon component"), Weapon))
+    {
+        TestTrue(TEXT("Attached to animated hero mesh"), Weapon->GetAttachParent() == Hero->GetMesh());
+        TestEqual(TEXT("Actual right-hand bone"), Weapon->GetAttachSocketName(), FName(TEXT("hand_r")));
+        TestTrue(TEXT("Bone exists in current rig"), Hero->GetMesh()->DoesSocketExist(TEXT("hand_r")));
+        AddInfo(FString::Printf(TEXT("Hand component transform: %s"), *Hero->GetMesh()->GetSocketTransform(TEXT("hand_r"), RTS_Component).ToString()));
+        TestTrue(TEXT("No arbitrary hundred-fold component scale"), Weapon->GetRelativeScale3D().Equals(FVector::OneVector));
+        TestTrue(TEXT("Do not inherit the rig's 100x bone scale"), Weapon->IsUsingAbsoluteScale());
+        TestTrue(TEXT("Actual world scale remains one after attachment"), Weapon->GetComponentScale().Equals(FVector::OneVector, .001f));
+        TestTrue(TEXT("Grip remains within 10cm of hand, not 6m away"), FVector::Dist(Weapon->GetComponentLocation(), Hero->GetMesh()->GetSocketLocation(TEXT("hand_r"))) < 10.0f);
+        TestEqual(TEXT("Art cannot block movement or attacks"), Weapon->GetCollisionEnabled(), ECollisionEnabled::NoCollision);
+        if (TestNotNull(TEXT("Sword asset loaded before power is earned"), Weapon->GetStaticMesh().Get()))
+        {
+            TestEqual(TEXT("Starts with the forged sword"), Weapon->GetStaticMesh()->GetFName(), FName(TEXT("SM_LW_ForgedSword")));
+            TestTrue(TEXT("Sword is 1.245m, not 1.245cm or 124.5m"), FMath::IsNearlyEqual(Weapon->GetStaticMesh()->GetBounds().BoxExtent.Z * 2, 124.5f, 1.0f));
+        }
+    }
+    World->DestroyWorld(false);
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLWHudInputTest, "LightWarrior.Combat.HudBearingAndHeldStrike",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 

@@ -1,0 +1,62 @@
+{
+  "assets": [
+    {
+      "name": "SM_LW_ForgedSword",
+      "dimensions_m": [
+        0.4000000059604645,
+        0.06934859603643417,
+        1.244999885559082
+      ],
+      "triangles": 9044,
+      "vertices": 4542,
+      "texture_resolution": 1024,
+      "origin": "grip centre",
+      "normal_convention": "OpenGL +Y; UE import must flip green",
+      "source": "original Blender geometry and procedural baked materials"
+    },
+    {
+      "name": "SM_LW_ForgedHammer",
+      "dimensions_m": [
+        0.48499998450279236,
+        0.22200000286102295,
+        0.987500011920929
+      ],
+      "triangles": 13092,
+      "vertices": 6582,
+      "texture_resolution": 1024,
+      "origin": "grip centre",
+      "normal_convention": "OpenGL +Y; UE import must flip green",
+      "source": "original Blender geometry and procedural baked materials"
+    },
+    {
+      "name": "SM_LW_StoneReliquary",
+      "dimensions_m": [
+        2.255767345428467,
+        2.255767345428467,
+        1.1718062162399292
+      ],
+      "triangles": 29056,
+      "vertices": 14692,
+      "texture_resolution": 2048,
+      "origin": "local construction origin",
+      "normal_convention": "OpenGL +Y; UE import must flip green",
+      "source": "original Blender geometry and procedural baked materials"
+    },
+    {
+      "name": "SM_LW_ReliquaryCrystal",
+      "dimensions_m": [
+        0.22924098372459412,
+        0.19911059737205505,
+        0.44999998807907104
+      ],
+      "triangles": 524,
+      "vertices": 264,
+      "texture_resolution": 512,
+      "origin": "local construction origin",
+      "normal_convention": "OpenGL +Y; UE import must flip green",
+      "source": "original Blender geometry and procedural baked materials"
+    }
+  ],
+  "blender": "4.5.5 LTS",
+  "rebuild": "tools/blender/build_forged_assets.py"
+}

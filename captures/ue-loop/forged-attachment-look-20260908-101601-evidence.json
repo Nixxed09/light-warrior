@@ -1,0 +1,142 @@
+{
+    "assessment":  {
+                       "schema_version":  "2.0",
+                       "created_at":  "2026-09-08T16:16:29.5428330Z",
+                       "evidence_class":  "technical_capture",
+                       "source_before":  {
+                                             "revision":  "5cc1ce80d51f9114975f79366f17457d48a0d2c7",
+                                             "runtime_inputs_sha256":  "1de49564f2272ab83354479b36f1ca6e803d4a548b570327d41d8029feef9ed0",
+                                             "input_files":  592,
+                                             "scope":  "engine/Source, engine/Config, engine/Content, engine project, tools (includes untracked runtime inputs)"
+                                         },
+                       "source_after":  {
+                                            "revision":  "5cc1ce80d51f9114975f79366f17457d48a0d2c7",
+                                            "runtime_inputs_sha256":  "1de49564f2272ab83354479b36f1ca6e803d4a548b570327d41d8029feef9ed0",
+                                            "input_files":  592,
+                                            "scope":  "engine/Source, engine/Config, engine/Content, engine project, tools (includes untracked runtime inputs)"
+                                        },
+                       "source_unchanged_during_run":  true,
+                       "built_this_run":  true,
+                       "artifacts":  [
+                                         {
+                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\forged-attachment-look-20260908-101601.png",
+                                             "bytes":  1681166,
+                                             "sha256":  "ee72fc09951ee68887302ba2498cbcfa0b1ccf6ad3a130155740694c20da289d"
+                                         },
+                                         {
+                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\forged-attachment-look-20260908-101601.log",
+                                             "bytes":  216185,
+                                             "sha256":  "78a8252f4cafc3ad222b0d3cd870514dddcd67350753c63e752b371146e2f1e7"
+                                         }
+                                     ],
+                       "engine_binary":  {
+                                             "path":  "D:\\Games\\UE_5.8\\Engine\\Binaries\\Win64\\UnrealEditor.exe",
+                                             "bytes":  512952,
+                                             "sha256":  "bd2f48d592d69fc04b55b2813cb09d0d4d728bc462e7df3ba142e3f2662d1d97"
+                                         },
+                       "game_module":  {
+                                           "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\engine\\Binaries\\Win64\\UnrealEditor-LightWarrior.dll",
+                                           "bytes":  1003008,
+                                           "sha256":  "67cdf6ae02c3d06a59b849e131daf01d7d388d23f3d4ac6f98b2620c77c984f1"
+                                       },
+                       "overrides":  [
+
+                                     ],
+                       "quality":  {
+                                       "boots":  "pass",
+                                       "normal_play":  "unknown",
+                                       "visual":  "unknown",
+                                       "feel":  "unknown",
+                                       "performance":  "unknown",
+                                       "player_validation":  "unknown"
+                                   },
+                       "review":  {
+                                      "status":  "unknown",
+                                      "reviewer":  null,
+                                      "observations":  [
+
+                                                       ],
+                                      "evidence":  [
+
+                                                   ]
+                                  },
+                       "limitations":  [
+                                           "Technical capture only; no visual or human review is implied.",
+                                           "Source and binary hashes identify this run but an old skipped build is not proof that current C++ was compiled.",
+                                           "Legacy records without this classification remain unreviewed."
+                                       ]
+                   },
+    "game_id":  "light-warrior",
+    "scenario":  "first-playable",
+    "build":  "ue5-development-editor",
+    "result":  "captured",
+    "capture":  {
+                    "clean_exit":  true,
+                    "exit_code":  0,
+                    "input_transcript":  null,
+                    "screenshot":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\forged-attachment-look-20260908-101601.png",
+                    "screenshot_exists":  true,
+                    "summary":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\forged-attachment-look-20260908-101601.json",
+                    "log":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\forged-attachment-look-20260908-101601.log"
+                },
+    "metrics":  {
+                    "victory_field_payoff_spawned":  false,
+                    "final_light":  null,
+                    "input_hold_seconds":  null,
+                    "first_loop_visible":  null,
+                    "failure_proof_triggered":  false,
+                    "start_tutorial_dressing_spawned":  false,
+                    "failure_requirement_met":  true,
+                    "actionable_warnings":  5,
+                    "hit_feedback_visible":  null,
+                    "temple_offering_spent":  false,
+                    "combat_gates_completed":  0,
+                    "survival_requirement_met":  true,
+                    "input_transcript_requirement_met":  true,
+                    "route_pacing_window_met":  false,
+                    "failure_damage_events":  0,
+                    "final_shards":  null,
+                    "route_clear_seconds":  null,
+                    "hud_blocks_action":  null,
+                    "final_wave_sovereign_spawns":  0,
+                    "world_edge_visible":  null,
+                    "combat_gate_requirement_met":  true,
+                    "final_max_health":  null,
+                    "attack_tell_visible":  null,
+                    "shard_pickups":  0,
+                    "final_health":  null,
+                    "final_aether":  null,
+                    "resource_requirement_met":  true,
+                    "input_transcript_actions":  0,
+                    "raw_errors":  3,
+                    "actionable_errors":  0,
+                    "combat_gates_started":  0,
+                    "failure_proof_completed":  false,
+                    "temple_route_visible":  null,
+                    "failure_health":  null,
+                    "damage_events":  0,
+                    "raw_warnings":  27,
+                    "input_combat_actions":  0,
+                    "input_requirement_met":  true,
+                    "locator_requirement_met":  true,
+                    "input_move_samples":  0,
+                    "final_courage":  null,
+                    "survival_pressure_applied":  false,
+                    "input_survival_actions":  0,
+                    "input_transcript_written":  false,
+                    "input_offering_actions":  0,
+                    "target_clear_seconds":  180,
+                    "pressure_preview_visible":  null,
+                    "failure_damage_taken":  null,
+                    "objective_completed":  null,
+                    "total_damage_taken":  null,
+                    "locator_targets":  [
+                                            "DAWN"
+                                        ]
+                },
+    "observations":  [
+                         "No visual inspection was performed by this script. Visual observations are unknown until a review references these artifacts.",
+                         "Log metrics describe the selected scenario. Staged route duration and injected survival events do not measure normal-play pacing or difficulty."
+                     ],
+    "highest_impact_next_fix":  "Make combat readable under pressure: enemies need attack tells, hit feedback, and a clearer damage/death reaction when Light Strike lands."
+}
