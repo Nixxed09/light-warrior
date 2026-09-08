@@ -20,6 +20,16 @@ namespace
 {
 void ApplyLightWellMeshColor(UStaticMeshComponent* MeshComponent, const FLinearColor& Color, bool bEmissive)
 {
+    // The pedestal is stone; state colour belongs to the ring/beacon, not an
+    // entire fluorescent boulder. Keep its new authored rough stone material.
+    if (MeshComponent && MeshComponent->GetName() == TEXT("WellMesh"))
+    {
+        if (UMaterialInterface* Stone = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/LightWarrior/Materials/KnightLook/M_KnightRuin.M_KnightRuin")))
+        {
+            for (int32 Index = 0; Index < MeshComponent->GetNumMaterials(); ++Index) MeshComponent->SetMaterial(Index, Stone);
+            return;
+        }
+    }
     if (!MeshComponent)
     {
         return;
@@ -125,14 +135,14 @@ ALightWell::ALightWell()
     WellLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("WellLight"));
     WellLight->SetupAttachment(SceneRoot);
     WellLight->SetLightColor(FLinearColor(0.70f, 0.95f, 1.0f));
-    WellLight->SetIntensity(900.0f);
+    WellLight->SetIntensity(0.16f * (900.0f));
     WellLight->SetAttenuationRadius(900.0f);
 
     BeaconLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("BeaconLight"));
     BeaconLight->SetupAttachment(SceneRoot);
     BeaconLight->SetRelativeLocation(FVector(0.0f, 0.0f, 320.0f));
     BeaconLight->SetLightColor(FLinearColor(0.46f, 0.92f, 1.0f));
-    BeaconLight->SetIntensity(2400.0f);
+    BeaconLight->SetIntensity(0.16f * (2400.0f));
     BeaconLight->SetAttenuationRadius(1550.0f);
 
     WellLabel = CreateDefaultSubobject<UTextRenderComponent>(TEXT("WellLabel"));
@@ -282,7 +292,7 @@ void ALightWell::SetPurificationProgress(float NewProgress)
     OnPurificationChanged.Broadcast(GetPurification01(), IsBeingPurified());
 
     const float LightAlpha = GetPurification01();
-    WellLight->SetIntensity(FMath::Lerp(650.0f, 3600.0f, LightAlpha));
+    WellLight->SetIntensity(0.16f * (FMath::Lerp(650.0f, 3600.0f, LightAlpha)));
     WellLight->SetAttenuationRadius(FMath::Lerp(720.0f, 1250.0f, LightAlpha));
     RefreshWellVisuals();
 }
@@ -322,10 +332,10 @@ void ALightWell::CompletePurification()
         RestorationRingMesh->SetRelativeScale3D(FVector(3.2f, 3.2f, 0.025f));
     }
     WellLight->SetLightColor(FLinearColor(1.0f, 0.92f, 0.45f));
-    WellLight->SetIntensity(4200.0f);
+    WellLight->SetIntensity(0.16f * (4200.0f));
     WellLight->SetAttenuationRadius(1450.0f);
     BeaconLight->SetLightColor(FLinearColor(1.0f, 0.82f, 0.22f));
-    BeaconLight->SetIntensity(6200.0f);
+    BeaconLight->SetIntensity(0.16f * (6200.0f));
     BeaconLight->SetAttenuationRadius(1850.0f);
     WellLabel->SetText(FText::FromString(TEXT("FIELD EXPANDS")));
     WellLabel->SetTextRenderColor(FColor(245, 245, 180));
@@ -367,14 +377,14 @@ void ALightWell::RefreshWellVisuals()
     if (WellLight && !bPurified)
     {
         const float BaseIntensity = bPlayerInside ? FMath::Lerp(2200.0f, 5200.0f, Pulse) : FMath::Lerp(900.0f, 1450.0f, Pulse);
-        WellLight->SetIntensity(BaseIntensity + Progress01 * 1800.0f);
+        WellLight->SetIntensity(0.16f * (BaseIntensity + Progress01 * 1800.0f));
         WellLight->SetLightColor(FMath::Lerp(FLinearColor(0.46f, 0.92f, 1.0f), FLinearColor(1.0f, 0.82f, 0.24f), Progress01));
         WellLight->SetAttenuationRadius(FMath::Lerp(920.0f, 1480.0f, Progress01));
     }
 
     if (BeaconLight && !bPurified)
     {
-        BeaconLight->SetIntensity(FMath::Lerp(1800.0f, bPlayerInside ? 7200.0f : 3200.0f, FMath::Max(Progress01, Pulse * 0.42f)));
+        BeaconLight->SetIntensity(0.16f * (FMath::Lerp(1800.0f, bPlayerInside ? 7200.0f : 3200.0f, FMath::Max(Progress01, Pulse * 0.42f))));
         BeaconLight->SetLightColor(bPlayerInside ? FLinearColor(1.0f, 0.82f, 0.24f) : FLinearColor(0.46f, 0.92f, 1.0f));
     }
 }

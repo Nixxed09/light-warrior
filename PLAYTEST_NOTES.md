@@ -1,5 +1,41 @@
 # Playtest Notes
 
+## 2026-09-07 evening: movement, combat and knight-look candidate
+
+Owner likes mouse look and requested a movement/look rethink. Mouse sensitivity,
+look functions and bindings are unchanged. See `docs/COMBAT_RECOVERY.md`.
+
+Latest corrected-material checkpoint: `knight-verified-dodge-20260907-195528`
+won with three wells, 15845.0cm travel, 5231 input samples and health 189.1.
+Nine quicksteps, three perfect-dodge windows, two landed counters. Zero actionable
+errors, three engine/navigation warnings, no missing skeletal-material usage warnings.
+Actual entry image: `knight-materials-corrected-20260907-195409.png`.
+
+- Native engine tests: strike buffering/contact/recovery, pursuit/miss resolution,
+  quickstep distance/evade window. Three passed (`logs/combat-movement-native-tests.log`).
+- `combat-pressure-passive-20260907-192229`: enemies approach and deal real damage.
+- `combat-rhythm-route-20260907-192358` was **rejected**: bot stalled on its first
+  attempt; failure auto-reloaded and a later attempt won. That later win does not
+  erase the failed first attempt. Normal-input capture now holds the first outcome;
+  real player retry is unchanged and remains separately unverified.
+- `knight-refined-dodge-20260907-193904`: victory, 15643.2cm travel, health 189.9,
+  nine quicksteps, two avoided enemy hits and two landed counters. This is an
+  observed-state bot using device events, not a human skill/comfort review.
+- `knight-passive-failure-20260907-194022`: no control events; 21 actual enemy damage
+  events ended in defeat, health 0, no helper damage/forced death. Its 799.8cm
+  displacement came from enemy knockback, not scripted movement. Capture held the
+  first failure instead of silently restarting.
+- First look attempt had a noisy floor and dark hero; rejected. Further passes
+  simplified the floor, reduced point-light spill, added ambient environment/fill,
+  kept stone pedestals non-emissive and added restrained hero material fill.
+- Still needs hands-on review: quickstep commitment/distance, strike buffering,
+  camera-distance animation, enemy spacing, failure/retry UI and desire to replay.
+  Hero/enemy art remains procedural and is not commercially approved.
+- Material integration correction: dark frames through `knight-persisted-look`
+  used Unreal fallback materials (missing skeletal usage). The script now sets
+  and persists skeletal usage explicitly. Those earlier screenshots are rejected
+  visual iterations, not evidence of the intended final material palette.
+
 ## 2026-09-07 character dimension checkpoint
 
 - Shared rig bug reproduced: a requested 38cm torso imported from a 19cm box.

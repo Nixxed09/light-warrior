@@ -1,17 +1,27 @@
 {
     "schema_version": "1.0",
     "game_id": "light-warrior",
+    "movement_look_candidate": {
+        "status": "candidate_pending_in_game_review",
+        "style": "luminous knight, ivory armour, brass trim, dark teal cloth, weathered slate ruins",
+        "hero_spec": "tools/blender/characters-knight/hero.json",
+        "hero_config": "tools/anim-knight.config.json",
+        "source": "project-authored procedural geometry using GamesOS rig pipeline; no external generation",
+        "environment_script": "tools/ue-knight-look.py",
+        "preservation": "new character/material folders and persisted pre-look arena checkpoint"
+    },
     "quality_recovery_2026_09_07": {
-        "material": "/Game/LightWarrior/Materials/M_LW_QualityStoneCalm",
-        "source": "tools/ue-quality-stone.py",
+        "material": "/Game/LightWarrior/Materials/KnightLook/M_KnightSlateCalm",
+        "source": "tools/ue-knight-look.py",
+        "prior_material_retained": "/Game/LightWarrior/Materials/M_LW_QualityStoneCalm",
         "origin": "project-authored procedural matte stone shader, no external bitmap",
         "scene_repair": "tools/ue-fix-scene-units.py",
         "scene_backup": "/Game/LightWarrior/Maps/L_LightWarrior_Arena_BeforeUnitRepairCheckpoint",
         "scene_backup_scope": "Persisted repaired-level checkpoint, NOT original pre-repair level. Earlier BeforeQualityUnits duplicate was not saved to disk.",
         "visual_approval": "pending_review",
-        "active_hero": "/Game/LightWarrior/CharactersDimensionRepair/Hero/SK_LW_Hero; box dimensions repaired, still procedural blockout, detailed hero not qualified",
-        "animation_config": "tools/anim-dimension-repair.config.json",
-        "animation_review": "docs/CHARACTER_DIMENSION_REPAIR.md"
+        "active_hero": "/Game/LightWarrior/CharactersKnight/Hero/SK_LW_Hero; luminous knight candidate, procedural rigid skin, not final approved art",
+        "animation_config": "tools/anim-knight.config.json",
+        "animation_review": "docs/COMBAT_RECOVERY.md; previous dimension checkpoint in docs/CHARACTER_DIMENSION_REPAIR.md"
     },
     "theme_alignment": {
         "primary_theme_pack": "D:\\TE-Code\\ProductOS\\GamesOS\\theme-packs\\ai-schism-luminous-guardian",
@@ -242,8 +252,8 @@
             "id": "animation.hero",
             "kind": "skeletal_animation",
             "status": "imported_pending_visual_review",
-            "ue5_path": "/Game/LightWarrior/CharactersDimensionRepair/Hero",
-            "source": "assets/generated/animations-dimension-repair/hero",
+            "ue5_path": "/Game/LightWarrior/CharactersKnight/Hero",
+            "source": "assets/generated/animations-knight/hero",
             "skeletal_mesh": "SK_LW_Hero",
             "skeleton": "SK_LW_Hero_Skeleton",
             "anim_sequences": [
@@ -253,10 +263,10 @@
                 "A_LW_Hero_Death",
                 "A_LW_Hero_Dash"
             ],
-            "height_cm_imported": 173.0,
+            "height_cm_imported": 171.3,
             "method": "GamesOS asset-pipeline toolkit (Blender headless rig+anim -> UE5 headless import)",
             "pipeline_doc": "docs/ANIMATION_PIPELINE.md (pointer) -> D:/TE-Code/ProductOS/GamesOS/toolkit/asset-pipeline/ANIMATION_PIPELINE.md",
-            "spec": "tools/blender/characters/hero.json",
+            "spec": "tools/blender/characters-knight/hero.json",
             "evidence": [
                 "captures/animations/anim-ingame-arena-2s.png",
                 "captures/animations/anim-ingame-arena-3.2s.png",

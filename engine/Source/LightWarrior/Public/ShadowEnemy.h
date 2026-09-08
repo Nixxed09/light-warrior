@@ -43,6 +43,10 @@ public:
     UFUNCTION(BlueprintPure, Category = "Shadow")
     bool IsDying() const { return bDying; }
 
+    bool IsAttackWindingUp() const { return bAttackWindingUp; }
+    float GetAttackWindupRemaining() const { return AttackWindupRemaining; }
+    float GetAttackRadius() const { return AttackRange; }
+
     // Weapon-hit reaction: knockback away from the striker plus a short flinch.
     void ReactToWeaponHit(const FVector& FromLocation);
 
@@ -118,6 +122,7 @@ private:
     void EnterSovereignPhaseTwo();
 
     float AttackCooldownRemaining = 0.0f;
+    float NextPursuitUpdate = 0.0f;
     float AttackWindupRemaining = 0.0f;
     float PressurePreviewRemaining = 0.0f;
     float PressurePreviewDuration = 0.0f;

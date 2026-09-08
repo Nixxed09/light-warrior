@@ -3,6 +3,16 @@
   "game_id": "light-warrior",
   "tasks": [
     {
+      "id": "gameplay.combat_recovery",
+      "title": "Repair enemy pressure and establish strike/dodge/counter rhythm",
+      "phase": "gameplay",
+      "status": "needs_review",
+      "note": "Combat/grounded quickstep/knight-look candidate implemented after owner direction. Three native tests pass; device-input victories with earned counters and passive natural defeat captured. Mouse look unchanged. See docs/COMBAT_RECOVERY.md and PLAYTEST_NOTES.md. Human feel/art and real-shell retry remain open.",
+      "expected_artifacts": ["docs/COMBAT_RECOVERY.md", "captures/ue-loop", "PLAYTEST_NOTES.md"],
+      "acceptance": ["enemies reach attack range", "missed windups resolve and pursuit resumes", "buffered strikes obey contact/recovery timing", "dash evades enemy hits and successful counters reward contact", "normal-input pressure and route outcomes recorded without bypasses"],
+      "qa": ["native_automation", "normal_input", "playtest"]
+    },
+    {
       "id": "gameplay.fall_death_restart",
       "title": "Defeat and restart when player falls off world",
       "phase": "gameplay",

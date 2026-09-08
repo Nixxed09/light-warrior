@@ -64,6 +64,19 @@ The style must make the hook readable before UI text explains it. The player sho
 
 ## Character Direction
 
+September movement/look candidate (owner requested a rethink): luminous knight in
+ancient ruins. Ivory armour with rounded/bevelled transitions, narrow warm-brass
+trim, dark teal cloth and a closed helmet replace the exposed box-face/toy-blue
+look. Gold emission is for readable eyes/relic power, not every armour plate.
+Environment candidate: worn blue-grey stone, darker charcoal obstruction faces,
+quiet metallic seams; restrained local lights, warm sanctuary and violet threat.
+Generate the hero into a separate candidate folder, inspect before import, and
+retain previous assets. This is a new visual candidate, not final art approval.
+
+Movement candidate: grounded 600cm/s run, brisk acceleration and stops, 200ms
+direction-committed quickstep with a 160ms enemy-hit evade window. Running animation
+rate follows actual travel speed. Keep mouse-look sensitivity/mappings untouched.
+
 - Player/avatar: readable heroic warrior with glowing weapon silhouette.
 - Main creatures/NPCs: none in first playable.
 - Enemy or obstacle language: shadow bodies with bright attack tells.

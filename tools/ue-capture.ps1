@@ -5,6 +5,7 @@ param(
   [int]$ResX = 1280,
   [int]$ResY = 720,
   [string]$Scenario = "first-playable",
+  [ValidateSet('route', 'passive', 'dodge')][string]$CombatProbe = 'route',
   [switch]$RecordInput,
   [switch]$Visible,
   [switch]$SkipBuild
@@ -41,7 +42,8 @@ $arguments = @(
   "-LWShot=`"$shotPath`"",
   "-LWShotDelay=$ShotDelaySeconds",
   "-LWQuitDelay=$QuitDelaySeconds",
-  "-LWScenario=$Scenario"
+  "-LWScenario=$Scenario",
+  "-LWCombatProbe=$CombatProbe"
 )
 
 if ($RecordInput) {
@@ -64,6 +66,7 @@ $summary = [pscustomobject]@{
   name = $Name
   timestamp = $timestamp
   scenario = $Scenario
+  combat_probe = $CombatProbe
   record_input = [bool]$RecordInput
   engine_binary = $unrealEditor
   game_module = Join-Path $projectRoot 'engine/Binaries/Win64/UnrealEditor-LightWarrior.dll'

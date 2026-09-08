@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "LightWarriorCombatRules.h"
 #include "LightWarriorCharacter.generated.h"
 
 class ASacredCircle;
@@ -62,6 +63,9 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "Light Warrior|Combat")
     float GetThunderHammerRemaining() const { return ThunderHammerTimer; }
+
+    float GetDashReady01() const { return 1.0f - FMath::Clamp(DashCooldownRemaining / DashCooldown, 0.0f, 1.0f); }
+    bool HasDodgeCounter() const { return DodgeCounterRemaining > 0.0f; }
 
     UFUNCTION(BlueprintPure, Category = "Light Warrior|Progression")
     ULightWarriorProgressionComponent* GetProgressionComponent() const { return ProgressionComponent; }
@@ -169,13 +173,13 @@ protected:
     TObjectPtr<UAnimSequence> HeroDashAnim;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Movement")
-    float DashStrength = 2400.0f;
+    float DashStrength = 1800.0f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Movement")
-    float DashCooldown = 0.55f;
+    float DashCooldown = 0.70f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Movement")
-    float DashDuration = 0.16f;
+    float DashDuration = 0.20f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Movement")
     float DashFriction = 0.15f;
@@ -184,7 +188,7 @@ protected:
     float NormalGroundFriction = 7.0f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Movement")
-    float NormalBrakingDeceleration = 2600.0f;
+    float NormalBrakingDeceleration = 4200.0f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Camera")
     float CameraYawSensitivity = 1.35f;
@@ -235,6 +239,7 @@ private:
     void StartDash();
     void FinishDash();
     void LightStrike();
+    void ResolveLightStrike();
     void TogglePauseMenu();
     float GetUserLookSensitivity() const;
     void CheckFallDeath();
@@ -253,6 +258,15 @@ private:
 
     float DashCooldownRemaining = 0.0f;
     float DashTimeRemaining = 0.0f;
+    FVector CommittedDashDirection = FVector::ForwardVector;
+    FVector DashStartLocation = FVector::ZeroVector;
+    bool bQuickstepActive = false;
+    float HitGraceRemaining = 0.0f;
+    float DodgeCounterRemaining = 0.0f;
+    bool bCounterEarnedThisDash = false;
+    bool bStrikeCounter = false;
+    bool bStrikeHammer = false;
+    LightWarriorCombat::FStrikeRhythm StrikeRhythm;
     float DamageFeedbackRemaining = 0.0f;
     float DamageFeedbackDuration = 0.34f;
     float StrikePulseTimer = 0.0f;

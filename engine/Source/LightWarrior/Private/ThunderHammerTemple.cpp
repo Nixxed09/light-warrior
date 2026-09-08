@@ -203,7 +203,7 @@ AThunderHammerTemple::AThunderHammerTemple()
     TempleLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("TempleLight"));
     TempleLight->SetupAttachment(SceneRoot);
     TempleLight->SetLightColor(FLinearColor(0.55f, 0.82f, 1.0f));
-    TempleLight->SetIntensity(4500.0f);
+    TempleLight->SetIntensity(0.15f * (4500.0f));
     TempleLight->SetAttenuationRadius(1600.0f);
 
     TempleLabel = CreateDefaultSubobject<UTextRenderComponent>(TEXT("TempleLabel"));
@@ -238,12 +238,12 @@ void AThunderHammerTemple::Tick(float DeltaSeconds)
         LockedPulseTimer = FMath::Max(0.0f, LockedPulseTimer - DeltaSeconds);
         const float Pulse = 0.5f + 0.5f * FMath::Sin(GetWorld()->GetTimeSeconds() * 18.0f);
         TempleLight->SetLightColor(FLinearColor(0.34f, 0.72f, 1.0f));
-        TempleLight->SetIntensity(FMath::Lerp(6200.0f, 11500.0f, Pulse));
+        TempleLight->SetIntensity(0.15f * (FMath::Lerp(6200.0f, 11500.0f, Pulse)));
 
         if (LockedPulseTimer <= 0.0f && !bUnlocked)
         {
             TempleLight->SetLightColor(FLinearColor(0.25f, 0.46f, 0.68f));
-            TempleLight->SetIntensity(2600.0f);
+            TempleLight->SetIntensity(0.15f * (2600.0f));
         }
     }
 
@@ -264,12 +264,12 @@ void AThunderHammerTemple::Tick(float DeltaSeconds)
     const float RingScale = FMath::Lerp(2.6f, 24.0f, Alpha);
     const float Flash = FMath::Square(1.0f - Alpha);
     ActivationPulseMesh->SetRelativeScale3D(FVector(RingScale, RingScale, 0.035f));
-    TempleLight->SetIntensity(FMath::Lerp(34000.0f, 12000.0f, Alpha) + 8000.0f * Flash);
+    TempleLight->SetIntensity(0.15f * (FMath::Lerp(34000.0f, 12000.0f, Alpha) + 8000.0f * Flash));
 
     if (ActivationPulseTimer <= 0.0f)
     {
         ActivationPulseMesh->SetHiddenInGame(true);
-        TempleLight->SetIntensity(12000.0f);
+        TempleLight->SetIntensity(0.15f * (12000.0f));
     }
 }
 
@@ -280,7 +280,7 @@ void AThunderHammerTemple::SetTempleUnlocked(bool bNewUnlocked)
     if (bUnlocked)
     {
         TempleLight->SetLightColor(FLinearColor(1.0f, 0.72f, 0.18f));
-        TempleLight->SetIntensity(12000.0f);
+        TempleLight->SetIntensity(0.15f * (12000.0f));
         TempleLight->SetAttenuationRadius(2600.0f);
         TempleMesh->SetRelativeScale3D(bUsingGeneratedTempleMesh ? FVector(0.60f) : FVector(2.18f, 2.18f, 2.82f));
         if (TemplePillarMesh)
@@ -307,7 +307,7 @@ void AThunderHammerTemple::SetTempleUnlocked(bool bNewUnlocked)
     }
 
     TempleLight->SetLightColor(FLinearColor(0.25f, 0.46f, 0.68f));
-    TempleLight->SetIntensity(2600.0f);
+    TempleLight->SetIntensity(0.15f * (2600.0f));
     TempleLight->SetAttenuationRadius(1250.0f);
     TempleMesh->SetRelativeScale3D(bUsingGeneratedTempleMesh ? FVector(0.52f) : FVector(1.92f, 1.92f, 2.42f));
     if (TemplePillarMesh)
@@ -365,7 +365,7 @@ void AThunderHammerTemple::ActivateTemple(ALightWarriorCharacter* Character)
     bActivated = true;
     Character->GrantThunderHammer(HammerDuration);
     TempleLight->SetLightColor(FLinearColor(1.0f, 0.72f, 0.18f));
-    TempleLight->SetIntensity(16000.0f);
+    TempleLight->SetIntensity(0.15f * (16000.0f));
     TempleLight->SetAttenuationRadius(2600.0f);
     TempleMesh->SetRelativeScale3D(bUsingGeneratedTempleMesh ? FVector(0.64f) : FVector(2.35f, 2.35f, 3.05f));
     if (TempleRingMesh)

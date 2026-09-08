@@ -66,7 +66,10 @@ bool ULightWarriorAutomationDriver::ShouldSuppressFailureRestart() const
     // and delete the snapshot it just wrote).
     return bAutomationActive
         && (AutomationScenario.Equals(TEXT("failure-state"), ESearchCase::IgnoreCase)
-            || AutomationScenario.Equals(TEXT("save-proof-write"), ESearchCase::IgnoreCase));
+            || AutomationScenario.Equals(TEXT("save-proof-write"), ESearchCase::IgnoreCase)
+            // Preserve the FIRST normal-input outcome for capture. Otherwise
+            // death reloads the world and resets both probe and screenshot clock.
+            || AutomationScenario.Equals(TEXT("normal-input"), ESearchCase::IgnoreCase));
 }
 
 void ULightWarriorAutomationDriver::ConfigureFromCommandLine()
@@ -1382,4 +1385,3 @@ ALightWell* ULightWarriorAutomationDriver::FindAutomationLightWellNear(const FVe
 
     return BestWell;
 }
-

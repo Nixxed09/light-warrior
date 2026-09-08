@@ -6,13 +6,66 @@
   "visual_target": "White/gold heroic warrior readable against matte blue-grey stone, warm safety and restrained violet danger. Existing detailed hero concept is the target; the procedural skeletal blockout is not final art.",
   "first_loop": "Move, strike, restore three wells, claim Thunder Hammer, survive the final pressure, win or fail and retry.",
   "verify_command": ".\\tools\\test-ue-evidence.ps1; .\\tools\\ue-build.ps1",
-  "capture_command": ".\\tools\\ue-loop.ps1 -Name hero-qualification -Scenario first-playable; .\\tools\\ue-loop.ps1 -Name normal-regression -Scenario normal-input -ShotDelaySeconds 40",
+  "capture_command": ".\\tools\\ue-loop.ps1 -Name combat-route -Scenario normal-input -CombatProbe route -ShotDelaySeconds 60; .\\tools\\ue-loop.ps1 -Name combat-dodge -Scenario normal-input -CombatProbe dodge -ShotDelaySeconds 60",
   "next_task": {
-    "id": "quality.qualify_animated_hero",
-    "outcome": "Qualify one animated hero against the existing concept from the current gameplay camera; identify exact mesh, deformation, material and attack-weight gaps before replacing assets.",
-    "read_files": ["STYLE_GUIDE.md", "ASSET_MANIFEST.json", "docs/ANIMATION_PIPELINE.md", "docs/CHARACTER_DIMENSION_REPAIR.md", "engine/Source/LightWarrior/Private/LightWarriorCharacter.cpp", "tools/anim-dimension-repair.config.json"],
-    "edit_files": ["ASSET_MANIFEST.json", "STYLE_GUIDE.md", "PLAYTEST_NOTES.md"],
-    "acceptance": ["Compare actual idle, run, strike and dash frames at gameplay distance with the existing detailed hero concept.", "Identify which imported mesh is actually rendered; do not approve the Hyper3D source just because a separate procedural skeleton animates.", "Record any silhouette, skinning, foot sliding, material or weapon-contact failures with capture paths; keep visual approval pending independent review."],
-    "do_not_change": ["Production engine/root", "Current input mappings and collision behaviour", "Save format", "Gameplay balance, new bosses, temples or meta-progression", "Preserved original assets outside CharactersDimensionRepair"]
+    "id": "gameplay.combat_recovery",
+    "outcome": "Review and tune the implemented combat/grounded-quickstep/knight-look candidate against owner feedback. Mouse look stays unchanged; human feel and final art are not approved by bot captures.",
+    "read_files": [
+      "docs/COMBAT_RECOVERY.md",
+      "PLAYTEST_NOTES.md",
+      "STYLE_GUIDE.md",
+      "engine/Source/LightWarrior/Private/ShadowEnemy.cpp",
+      "engine/Source/LightWarrior/Private/LightWarriorCharacter.cpp",
+      "ASSET_MANIFEST.json",
+      "tools/ue-knight-look.py"
+    ],
+    "edit_files": [
+      "engine/Source/LightWarrior/Private/ShadowEnemy.cpp",
+      "engine/Source/LightWarrior/Public/ShadowEnemy.h",
+      "engine/Source/LightWarrior/Private/LightWarriorCharacter.cpp",
+      "engine/Source/LightWarrior/Public/LightWarriorCharacter.h",
+      "engine/Source/LightWarrior/Public/LightWarriorCombatRules.h",
+      "engine/Source/LightWarrior/Private/Tests/LightWarriorCombatTests.cpp",
+      "engine/Source/LightWarrior/Private/LightWarriorHUD.cpp",
+      "engine/Source/LightWarrior/Private/LightWarriorNormalInputProof.cpp",
+      "engine/Source/LightWarrior/Public/LightWarriorNormalInputProof.h",
+      "tools/ue-loop.ps1",
+      "tools/ue-capture.ps1",
+      "docs/COMBAT_RECOVERY.md",
+      "PLAYTEST_NOTES.md",
+      "TASK_GRAPH.json",
+      "PIN.md",
+      "PRODUCTION_LOG.md",
+      "STYLE_GUIDE.md",
+      "ASSET_MANIFEST.json",
+      "QUALITY_CONTRACT.json",
+      "engine/Source/LightWarrior/Private/LightWell.cpp",
+      "engine/Source/LightWarrior/Private/ThunderHammerTemple.cpp",
+      "engine/Source/LightWarrior/Private/LightWarriorAutomationDriver.cpp",
+      "tools/ue-knight-look.py",
+      "tools/anim-knight.config.json",
+      "tools/blender/characters-knight/hero.json",
+      "engine/Config/DefaultGame.ini",
+      "engine/Content/LightWarrior/CharactersKnight",
+      "engine/Content/LightWarrior/Materials/KnightLook",
+      "engine/Content/LightWarrior/Maps/L_LightWarrior_Arena.umap",
+      "docs/ANIMATION_PIPELINE.md"
+    ],
+    "acceptance": [
+      "Enemies reach attack range; every expired windup resolves hit or miss and permits later pursuit.",
+      "Player strikes respect contact/recovery timing and one short buffer; dash cancels uncommitted strikes.",
+      "Actual enemy hits during dash produce a bounded counter window; ordinary hits respect crowd-damage grace.",
+      "Record passive, route and dodge-aware normal-input outcomes, actual screenshots and native test results without damage/position/objective bypasses.",
+      "Human feel, animation, art and complete failure/retry qualification remain open until separately reviewed.",
+      "Mouse look/sensitivity unchanged; collision-aware committed quickstep travels about 2.8m on clear ground and returns to running speed.",
+      "Review actual gameplay hero materials and motion; never approve Blender previews or fallback-material frames as final game art."
+    ],
+    "do_not_change": [
+      "Production engine/root",
+      "Existing input mappings",
+      "Save format or personal saves",
+      "New bosses, temples or meta-progression",
+      "Preserved original assets and authored arena placements"
+    ]
   }
 }

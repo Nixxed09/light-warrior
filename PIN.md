@@ -2,9 +2,18 @@
 
 ## Current Focus
 
+Owner's latest direction: make gameplay rock, rethink movement and the overall look,
+and preserve mouse-look controls. Active packet is now
+`gameplay.combat_recovery`; see `docs/COMBAT_RECOVERY.md`. Repair actual enemy
+pressure and establish buffered strikes, dodge and counterplay before more art
+generation/content. Hero now uses the separate `CharactersKnight` candidate;
+enemies retain `CharactersDimensionRepair`. The prior final-hero qualification
+remains open, not cancelled. See `docs/COMBAT_RECOVERY.md` for the new quickstep,
+combat timing and art-candidate rationale; old snapshots below are historical.
+
 2026-09-07: execute the owner-approved GamesOS `QUALITY_RECOVERY_SPEC.md` (ProductOS master). First repair evidence integrity, then normal-input baseline, visual hierarchy, encounter feel, performance and reusable acceptance. Existing captures prove implemented systems; final visual quality and human comprehension remain unverified. `tools/test-ue-evidence.ps1` prevents scenario names/screenshots from manufacturing quality approvals.
 
-Current checkpoint: spawn-blocking unit/collision defects fixed; repeated normal-control
+Historical afternoon checkpoint (superseded by the evening packet above): spawn-blocking unit/collision defects fixed; repeated normal-control
 victories now work in ~34 seconds. Initial camera/HUD/ground/VFX readability repairs
 are captured in `quality-readable-vfx-20260907-143903.png`. The shared half-size-box
 rig defect is now fixed and all three runtime characters use the separate
@@ -16,7 +25,7 @@ September acceptance, and do not rebuild the map to apply a targeted scene repai
 
 UE5 is the active production environment (Unreal Editor 5.8 at `D:\Games\UE_5.8`). The arena is now an authored map (`engine/Content/LightWarrior/Maps/L_LightWarrior_Arena.umap`, rebuildable via `tools/ue-build-arena-map.py`) set as GameDefaultMap/EditorStartupMap; the GameMode keeps only run-state and enemy/wave spawning. C++ compiles pass and the automated UE iteration loop (`tools/ue-loop.ps1`) passes all scenarios on the authored map, including the paced First Temple Run proof. The design hook is: `Bravery expands the light.`
 
-Original SK_LW_* assets remain in `engine/Content/LightWarrior/Characters/` for comparison; runtime now loads `CharactersDimensionRepair`. Long captures use the `LWCap.exe` binary copy to isolate them from unrelated editor cleanup.
+Original SK_LW_* assets remain in `engine/Content/LightWarrior/Characters/` for comparison; runtime loads `CharactersKnight` for the hero and `CharactersDimensionRepair` for enemies. Long captures use the `LWCap.exe` binary copy to isolate them from unrelated editor cleanup.
 
 The Vite/Three.js prototype remains in the repo as a legacy reference but is no longer the active build target.
 

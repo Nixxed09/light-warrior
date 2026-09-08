@@ -18,6 +18,8 @@ private:
     bool bStarted = false;
     bool bFinished = false;
     bool bAttackHeld = false;
+    bool bDashHeld = false;
+    float LastDash = -10.0f;
     bool MoveHeld[4] = {false, false, false, false};
     float LastAttack = -10.0f;
     float LastSample = -10.0f;

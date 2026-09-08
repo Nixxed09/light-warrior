@@ -1,32 +1,32 @@
 {
     "assessment":  {
                        "schema_version":  "2.0",
-                       "created_at":  "2026-09-07T21:07:50.0924637Z",
+                       "created_at":  "2026-09-08T01:57:34.9247965Z",
                        "evidence_class":  "normal_input",
                        "source_before":  {
-                                             "revision":  "bf810d66b8d4fedc3d22adb09de46078d6d4b071",
-                                             "runtime_inputs_sha256":  "97db88a16f25255b0a6cd709f9ee41e279191fd8cd11cf4a63e5645cf0e5a94e",
-                                             "input_files":  532,
+                                             "revision":  "d231583b31aa288a0475c810ea0193aee5e1c1fa",
+                                             "runtime_inputs_sha256":  "46e7a4f3c696f541fa2ae11097630c6b16e17e738521876382781ba1d3c8c7f5",
+                                             "input_files":  560,
                                              "scope":  "engine/Source, engine/Config, engine/Content, engine project, tools (includes untracked runtime inputs)"
                                          },
                        "source_after":  {
-                                            "revision":  "bf810d66b8d4fedc3d22adb09de46078d6d4b071",
-                                            "runtime_inputs_sha256":  "97db88a16f25255b0a6cd709f9ee41e279191fd8cd11cf4a63e5645cf0e5a94e",
-                                            "input_files":  532,
+                                            "revision":  "d231583b31aa288a0475c810ea0193aee5e1c1fa",
+                                            "runtime_inputs_sha256":  "46e7a4f3c696f541fa2ae11097630c6b16e17e738521876382781ba1d3c8c7f5",
+                                            "input_files":  560,
                                             "scope":  "engine/Source, engine/Config, engine/Content, engine project, tools (includes untracked runtime inputs)"
                                         },
                        "source_unchanged_during_run":  true,
                        "built_this_run":  true,
                        "artifacts":  [
                                          {
-                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\character-repair-final-20260907-150645.png",
-                                             "bytes":  1080728,
-                                             "sha256":  "4d76d59dbbc3fc83b440bb6b4d371283ede3623cb063824f65943dd808f3e9d0"
+                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\knight-contact-20260907-195647.png",
+                                             "bytes":  1195077,
+                                             "sha256":  "d712131d5ecd980dddf85d94ad4107f19512fd8d994249a6dbbecedb57d792c3"
                                          },
                                          {
-                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\character-repair-final-20260907-150645.log",
-                                             "bytes":  255995,
-                                             "sha256":  "64855e6221556ef75183e5bae00010762987528cba72fed94c7e6bf1c2df1951"
+                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\knight-contact-20260907-195647.log",
+                                             "bytes":  254440,
+                                             "sha256":  "85b892b0b22d1a1622080c60f6c5799dba0d954e87a4d75e48f574be7b4da269"
                                          }
                                      ],
                        "engine_binary":  {
@@ -36,8 +36,8 @@
                                          },
                        "game_module":  {
                                            "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\engine\\Binaries\\Win64\\UnrealEditor-LightWarrior.dll",
-                                           "bytes":  942080,
-                                           "sha256":  "72e7c3e878459a7e82c832a1333ee8ae522244153674dd3098d81c02676fd25b"
+                                           "bytes":  972800,
+                                           "sha256":  "24217a8ca6e70a73781b8c5e29e87bc549bd07cf4a5291161067289856e72431"
                                        },
                        "overrides":  [
 
@@ -73,14 +73,14 @@
     "capture":  {
                     "clean_exit":  true,
                     "exit_code":  1,
-                    "input_transcript":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\character-repair-final-20260907-150645-input-transcript.json",
-                    "screenshot":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\character-repair-final-20260907-150645.png",
+                    "input_transcript":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\knight-contact-20260907-195647-input-transcript.json",
+                    "screenshot":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\knight-contact-20260907-195647.png",
                     "screenshot_exists":  true,
-                    "summary":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\character-repair-final-20260907-150645.json",
-                    "log":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\character-repair-final-20260907-150645.log"
+                    "summary":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\knight-contact-20260907-195647.json",
+                    "log":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\knight-contact-20260907-195647.log"
                 },
     "metrics":  {
-                    "victory_field_payoff_spawned":  true,
+                    "victory_field_payoff_spawned":  false,
                     "final_light":  null,
                     "input_hold_seconds":  null,
                     "first_loop_visible":  null,
@@ -103,11 +103,11 @@
                     "combat_gate_requirement_met":  true,
                     "final_max_health":  null,
                     "attack_tell_visible":  null,
-                    "shard_pickups":  13,
+                    "shard_pickups":  10,
                     "final_health":  null,
                     "final_aether":  null,
                     "resource_requirement_met":  true,
-                    "input_transcript_actions":  90,
+                    "input_transcript_actions":  79,
                     "raw_errors":  3,
                     "actionable_errors":  0,
                     "combat_gates_started":  0,

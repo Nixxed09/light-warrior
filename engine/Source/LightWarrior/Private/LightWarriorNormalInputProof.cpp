@@ -32,6 +32,8 @@ void ULightWarriorNormalInputProof::Tick(float DeltaSeconds)
 {
     FString Scenario;
     FParse::Value(FCommandLine::Get(), TEXT("LWScenario="), Scenario);
+    FString CombatProbe;
+    FParse::Value(FCommandLine::Get(), TEXT("LWCombatProbe="), CombatProbe);
     if (!FParse::Param(FCommandLine::Get(), TEXT("LWAutoCapture")) || Scenario != TEXT("normal-input")) return;
     UWorld* World = GetWorld();
     APlayerController* PC = World ? World->GetFirstPlayerController() : nullptr;
@@ -55,6 +57,11 @@ void ULightWarriorNormalInputProof::Tick(float DeltaSeconds)
         PC->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::LeftMouseButton, Pressed ? IE_Pressed : IE_Released, Pressed ? 1.0f : 0.0f, -1, Device));
     };
     if (bAttackHeld) { Attack(false); bAttackHeld = false; }
+    if (bDashHeld)
+    {
+        PC->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::LeftShift, IE_Released, 0.0f, -1, Device));
+        bDashHeld = false;
+    }
     if (bFinished) { Move(0.0f, 0.0f); return; }
 
     const float Now = World->GetTimeSeconds();
@@ -65,6 +72,7 @@ void ULightWarriorNormalInputProof::Tick(float DeltaSeconds)
         LastLocation = Location;
         LastMotion = Now;
         UE_LOG(LogTemp, Display, TEXT("LW_NORMAL_INPUT_START entry=gameplay persistence=disabled driver=device-events-only"));
+        UE_LOG(LogTemp, Display, TEXT("LW_COMBAT_PROBE profile=%s"), *CombatProbe);
     }
     const float Movement = FVector::Dist2D(Location, LastLocation);
     DistanceTravelled += Movement;
@@ -77,6 +85,12 @@ void ULightWarriorNormalInputProof::Tick(float DeltaSeconds)
         UE_LOG(LogTemp, Display, TEXT("LW_NORMAL_INPUT_END state=%d distance=%.1f samples=%d health=%.1f"),
             static_cast<int32>(Mode->GetRunState()), DistanceTravelled, InputSamples, Hero->GetHealth());
         return;
+    }
+
+    if (CombatProbe == TEXT("passive"))
+    {
+        Move(0.0f, 0.0f);
+        return; // Natural enemy pressure only; no synthetic damage or staging.
     }
 
     // Select the nearest unfinished objective from observed world state.
@@ -107,6 +121,19 @@ void ULightWarriorNormalInputProof::Tick(float DeltaSeconds)
         if (Distance < ThreatDistance) { Threat = *It; ThreatDistance = Distance; }
     }
     if (!Target && Threat) Target = Threat;
+    if (CombatProbe == TEXT("dodge") && Now - LastDash >= 0.60f)
+    {
+        for (TActorIterator<AShadowEnemy> It(World); It; ++It)
+        {
+            if (It->IsDying() || !It->IsAttackWindingUp() || It->GetAttackWindupRemaining() > 0.10f) continue;
+            if (FVector::Dist2D(Location, It->GetActorLocation()) > It->GetAttackRadius() + 60.0f) continue;
+            PC->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::LeftShift, IE_Pressed, 1.0f, -1, Device));
+            bDashHeld = true;
+            LastDash = Now;
+            UE_LOG(LogTemp, Display, TEXT("LW_NORMAL_INPUT_DODGE t=%.2f"), Now);
+            break;
+        }
+    }
     if (Threat && ThreatDistance < 320.0f && Now - LastAttack >= 0.6f)
     {
         Attack(true);

@@ -1,0 +1,144 @@
+{
+    "assessment":  {
+                       "schema_version":  "2.0",
+                       "created_at":  "2026-09-08T01:40:21.8713186Z",
+                       "evidence_class":  "normal_input",
+                       "source_before":  {
+                                             "revision":  "d231583b31aa288a0475c810ea0193aee5e1c1fa",
+                                             "runtime_inputs_sha256":  "af1cfdd610d14fd33b4f9ef02462b974a5b1797a88a3076c43a780f491bf3adb",
+                                             "input_files":  558,
+                                             "scope":  "engine/Source, engine/Config, engine/Content, engine project, tools (includes untracked runtime inputs)"
+                                         },
+                       "source_after":  {
+                                            "revision":  "d231583b31aa288a0475c810ea0193aee5e1c1fa",
+                                            "runtime_inputs_sha256":  "af1cfdd610d14fd33b4f9ef02462b974a5b1797a88a3076c43a780f491bf3adb",
+                                            "input_files":  558,
+                                            "scope":  "engine/Source, engine/Config, engine/Content, engine project, tools (includes untracked runtime inputs)"
+                                        },
+                       "source_unchanged_during_run":  true,
+                       "built_this_run":  true,
+                       "artifacts":  [
+                                         {
+                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\knight-refined-dodge-20260907-193904.png",
+                                             "bytes":  1081334,
+                                             "sha256":  "550b9c75669892466b1c2e6d1ac8e6b44a7b544c1d6c67dc2391431367a4024c"
+                                         },
+                                         {
+                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\knight-refined-dodge-20260907-193904.log",
+                                             "bytes":  276819,
+                                             "sha256":  "bebba387694d94615e7a51788b2300d0362e4ebf7b14af3705381477313bf1db"
+                                         }
+                                     ],
+                       "engine_binary":  {
+                                             "path":  "D:\\Games\\UE_5.8\\Engine\\Binaries\\Win64\\LWCap.exe",
+                                             "bytes":  512952,
+                                             "sha256":  "bd2f48d592d69fc04b55b2813cb09d0d4d728bc462e7df3ba142e3f2662d1d97"
+                                         },
+                       "game_module":  {
+                                           "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\engine\\Binaries\\Win64\\UnrealEditor-LightWarrior.dll",
+                                           "bytes":  972800,
+                                           "sha256":  "24217a8ca6e70a73781b8c5e29e87bc549bd07cf4a5291161067289856e72431"
+                                       },
+                       "overrides":  [
+
+                                     ],
+                       "quality":  {
+                                       "boots":  "pass",
+                                       "normal_play":  "unknown",
+                                       "visual":  "unknown",
+                                       "feel":  "unknown",
+                                       "performance":  "unknown",
+                                       "player_validation":  "unknown"
+                                   },
+                       "review":  {
+                                      "status":  "unknown",
+                                      "reviewer":  null,
+                                      "observations":  [
+
+                                                       ],
+                                      "evidence":  [
+
+                                                   ]
+                                  },
+                       "limitations":  [
+                                           "Technical capture only; no visual or human review is implied.",
+                                           "Source and binary hashes identify this run but an old skipped build is not proof that current C++ was compiled.",
+                                           "Legacy records without this classification remain unreviewed."
+                                       ]
+                   },
+    "game_id":  "light-warrior",
+    "scenario":  "normal-input",
+    "build":  "ue5-development-editor",
+    "result":  "captured",
+    "capture":  {
+                    "clean_exit":  true,
+                    "exit_code":  1,
+                    "input_transcript":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\knight-refined-dodge-20260907-193904-input-transcript.json",
+                    "screenshot":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\knight-refined-dodge-20260907-193904.png",
+                    "screenshot_exists":  true,
+                    "summary":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\knight-refined-dodge-20260907-193904.json",
+                    "log":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\knight-refined-dodge-20260907-193904.log"
+                },
+    "metrics":  {
+                    "victory_field_payoff_spawned":  true,
+                    "final_light":  null,
+                    "input_hold_seconds":  null,
+                    "first_loop_visible":  null,
+                    "failure_proof_triggered":  false,
+                    "start_tutorial_dressing_spawned":  false,
+                    "failure_requirement_met":  true,
+                    "actionable_warnings":  23,
+                    "hit_feedback_visible":  null,
+                    "temple_offering_spent":  false,
+                    "combat_gates_completed":  0,
+                    "survival_requirement_met":  true,
+                    "input_transcript_requirement_met":  true,
+                    "route_pacing_window_met":  false,
+                    "failure_damage_events":  0,
+                    "final_shards":  null,
+                    "route_clear_seconds":  null,
+                    "hud_blocks_action":  null,
+                    "final_wave_sovereign_spawns":  1,
+                    "world_edge_visible":  null,
+                    "combat_gate_requirement_met":  true,
+                    "final_max_health":  null,
+                    "attack_tell_visible":  null,
+                    "shard_pickups":  13,
+                    "final_health":  null,
+                    "final_aether":  null,
+                    "resource_requirement_met":  true,
+                    "input_transcript_actions":  123,
+                    "raw_errors":  3,
+                    "actionable_errors":  0,
+                    "combat_gates_started":  0,
+                    "failure_proof_completed":  false,
+                    "temple_route_visible":  null,
+                    "failure_health":  null,
+                    "damage_events":  0,
+                    "raw_warnings":  45,
+                    "input_combat_actions":  0,
+                    "input_requirement_met":  true,
+                    "locator_requirement_met":  true,
+                    "input_move_samples":  0,
+                    "final_courage":  null,
+                    "survival_pressure_applied":  false,
+                    "input_survival_actions":  0,
+                    "input_transcript_written":  true,
+                    "input_offering_actions":  0,
+                    "target_clear_seconds":  180,
+                    "pressure_preview_visible":  null,
+                    "failure_damage_taken":  null,
+                    "objective_completed":  null,
+                    "total_damage_taken":  null,
+                    "locator_targets":  [
+                                            "WELL",
+                                            "TEMPLE",
+                                            "FORECOURT"
+                                        ]
+                },
+    "observations":  [
+                         "No visual inspection was performed by this script. Visual observations are unknown until a review references these artifacts.",
+                         "Log metrics describe the selected scenario. Staged route duration and injected survival events do not measure normal-play pacing or difficulty."
+                     ],
+    "highest_impact_next_fix":  "Make combat readable under pressure: enemies need attack tells, hit feedback, and a clearer damage/death reaction when Light Strike lands."
+}

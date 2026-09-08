@@ -1,5 +1,34 @@
 # Production Log
 
+## 2026-09-07 evening: combat, grounded movement and look rethink
+
+- Owner authorized gameplay improvements, then explicitly asked to rethink movement
+  and the overall look while keeping the mouse controls they like. See
+  `docs/COMBAT_RECOVERY.md` for the candidate and `PLAYTEST_NOTES.md` for results.
+- Fixed enemy navigation stopping outside strike range and expired windups waiting
+  forever after a miss. Attack footprint now follows actual mesh bounds/range;
+  ordinary strikes check solid occlusion. Waiting/results no longer run combat.
+- Added timed/buffered three-hit strikes, 450ms enemy-hit grace, and an earned
+  dodge-counter window. Grounded 600cm/s locomotion, firm stops and a roughly 2.8m
+  directional quickstep replace the low-friction launch; run animation follows
+  travel speed. Mouse look functions, sensitivity and bindings unchanged.
+- Hero candidate in `CharactersKnight`: ivory/brass/teal closed-helmet design,
+  tapered limbs, rounded armour and revised idle/run/dash takes. Original assets
+  preserved. Shared rig pipeline now bakes each bevel before join/skinning; three
+  Blender geometry tests pass. Import height 171.3cm; five animations; no errors.
+- New material folder and saved `BeforeKnightLook` map checkpoint. Material/light
+  edits preserve arena layout/collision. Rejected busy-floor/dark-hero attempts;
+  kept refinements documented in the visual review. No final-art approval claimed.
+- Three native combat/movement tests pass. Normal-input dodge route can win and
+  land counters; no-input probe naturally loses. Fixed capture lifecycle so a
+  failure cannot be hidden by auto-reloading into a later winning attempt.
+- Found fallback-material warnings in the runtime log: headless-authored hero
+  materials needed explicit skeletal usage flags. The look script now sets,
+  recompiles and saves those materials and forcibly persists mesh assignments.
+- Shared ProductOS build/type-check/lint and all 14 suites pass (87 passed, one
+  skipped). Full normal-play, real-shell retry, human feel, packaging and performance
+  acceptance remain open. No new bosses, temples, save schema or paid assets.
+
 ## 2026-09-07 sync and character dimension repair
 
 - Owner explicitly requested COMMIT PUSH all. All authored game work, including previously dirty source/assets/captures, pushed to `Nixxed09/light-warrior` main at `bf810d6`. Generated packages/caches/dependencies and secrets remain excluded. LAN Craft source separately pushed to private `Nixxed09/lan-craft` main at `bf86636`.

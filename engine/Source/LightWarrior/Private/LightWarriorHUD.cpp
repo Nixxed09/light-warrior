@@ -49,6 +49,12 @@ void ALightWarriorHUD::DrawHUD()
     DrawShadowText(Progress, X + 16.0f, 65.0f, Gold, 0.78f);
 
     DrawObjectiveLocator(W, GameMode, Character);
+    if (Character && State == ELightWarriorRunState::Running)
+    {
+        DrawBar(TEXT("DASH"), 34.0f, 136.0f, 130.0f, 6.0f, Character->GetDashReady01(), FLinearColor(0.45f, 0.90f, 1.0f));
+        if (Character->HasDodgeCounter())
+            DrawShadowText(TEXT("PERFECT DODGE - STRIKE TO COUNTER"), W * 0.5f - 165.0f, H - 153.0f, Gold, 0.88f);
+    }
     // Show purification feedback only while it is relevant, not an empty permanent meter.
     bool bPurifying = false;
     for (TActorIterator<ALightWell> It(GetWorld()); It; ++It) bPurifying |= It->IsBeingPurified();

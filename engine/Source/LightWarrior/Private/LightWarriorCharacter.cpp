@@ -24,6 +24,7 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "LightWarriorProgressionComponent.h"
+#include "LightWarriorGameMode.h"
 #include "LightWarriorAudio.h"
 #include "LightWarriorPersistenceSubsystem.h"
 #include "LightWarriorShellSubsystem.h"
@@ -62,12 +63,12 @@ ALightWarriorCharacter::ALightWarriorCharacter()
 
     // Skeletal hero from the animation pipeline. Scale 1.0, faces +Y at yaw 0,
     // so the mesh sits at the capsule base with the mannequin-style -90 yaw.
-    static ConstructorHelpers::FObjectFinder<USkeletalMesh> HeroSkeletalAsset(TEXT("/Game/LightWarrior/CharactersDimensionRepair/Hero/SK_LW_Hero.SK_LW_Hero"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroIdleAsset(TEXT("/Game/LightWarrior/CharactersDimensionRepair/Hero/A_LW_Hero_Idle.A_LW_Hero_Idle"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroRunAsset(TEXT("/Game/LightWarrior/CharactersDimensionRepair/Hero/A_LW_Hero_Run.A_LW_Hero_Run"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroAttackAsset(TEXT("/Game/LightWarrior/CharactersDimensionRepair/Hero/A_LW_Hero_Attack.A_LW_Hero_Attack"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroDeathAsset(TEXT("/Game/LightWarrior/CharactersDimensionRepair/Hero/A_LW_Hero_Death.A_LW_Hero_Death"));
-    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroDashAsset(TEXT("/Game/LightWarrior/CharactersDimensionRepair/Hero/A_LW_Hero_Dash.A_LW_Hero_Dash"));
+    static ConstructorHelpers::FObjectFinder<USkeletalMesh> HeroSkeletalAsset(TEXT("/Game/LightWarrior/CharactersKnight/Hero/SK_LW_Hero.SK_LW_Hero"));
+    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroIdleAsset(TEXT("/Game/LightWarrior/CharactersKnight/Hero/A_LW_Hero_Idle.A_LW_Hero_Idle"));
+    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroRunAsset(TEXT("/Game/LightWarrior/CharactersKnight/Hero/A_LW_Hero_Run.A_LW_Hero_Run"));
+    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroAttackAsset(TEXT("/Game/LightWarrior/CharactersKnight/Hero/A_LW_Hero_Attack.A_LW_Hero_Attack"));
+    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroDeathAsset(TEXT("/Game/LightWarrior/CharactersKnight/Hero/A_LW_Hero_Death.A_LW_Hero_Death"));
+    static ConstructorHelpers::FObjectFinder<UAnimSequence> HeroDashAsset(TEXT("/Game/LightWarrior/CharactersKnight/Hero/A_LW_Hero_Dash.A_LW_Hero_Dash"));
     if (HeroSkeletalAsset.Succeeded() && GetMesh())
     {
         bUsingSkeletalHero = true;
@@ -88,8 +89,8 @@ ALightWarriorCharacter::ALightWarriorCharacter()
 
     GetCharacterMovement()->bOrientRotationToMovement = true;
     GetCharacterMovement()->RotationRate = FRotator(0.0f, 900.0f, 0.0f);
-    GetCharacterMovement()->MaxWalkSpeed = 760.0f;
-    GetCharacterMovement()->MaxAcceleration = 5200.0f;
+    GetCharacterMovement()->MaxWalkSpeed = 600.0f;
+    GetCharacterMovement()->MaxAcceleration = 4200.0f;
     GetCharacterMovement()->BrakingDecelerationWalking = NormalBrakingDeceleration;
     GetCharacterMovement()->GroundFriction = NormalGroundFriction;
     GetCharacterMovement()->BrakingFrictionFactor = 1.0f;
@@ -368,7 +369,7 @@ ALightWarriorCharacter::ALightWarriorCharacter()
     HeroLight->SetupAttachment(RootComponent);
     HeroLight->SetRelativeLocation(FVector(0.0f, 0.0f, 120.0f));
     HeroLight->SetLightColor(FLinearColor(0.55f, 0.92f, 1.0f));
-    HeroLight->SetIntensity(2200.0f);
+    HeroLight->SetIntensity(0.22f * (2200.0f));
     HeroLight->SetAttenuationRadius(720.0f);
 
     HeroLabel = CreateDefaultSubobject<UTextRenderComponent>(TEXT("HeroLabel"));
@@ -401,7 +402,7 @@ ALightWarriorCharacter::ALightWarriorCharacter()
     StrikeLight->SetupAttachment(RootComponent);
     StrikeLight->SetRelativeLocation(FVector(0.0f, 0.0f, 90.0f));
     StrikeLight->SetLightColor(FLinearColor(0.72f, 0.96f, 1.0f));
-    StrikeLight->SetIntensity(0.0f);
+    StrikeLight->SetIntensity(0.18f * (0.0f));
     StrikeLight->SetAttenuationRadius(1750.0f);
 
     StrikeLabel = CreateDefaultSubobject<UTextRenderComponent>(TEXT("StrikeLabel"));
@@ -504,9 +505,21 @@ void ALightWarriorCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
 
+    if (const auto* Mode = GetWorld()->GetAuthGameMode<ALightWarriorGameMode>())
+    {
+        if (Mode->GetRunState() != ELightWarriorRunState::Running)
+        {
+            if (IsDefeated()) StartHeroDeathAnim();
+            UpdateStrikePulse(DeltaSeconds);
+            return;
+        }
+    }
+
     DashCooldownRemaining = FMath::Max(0.0f, DashCooldownRemaining - DeltaSeconds);
     DashTimeRemaining = FMath::Max(0.0f, DashTimeRemaining - DeltaSeconds);
     DamageFeedbackRemaining = FMath::Max(0.0f, DamageFeedbackRemaining - DeltaSeconds);
+    HitGraceRemaining = FMath::Max(0.0f, HitGraceRemaining - DeltaSeconds);
+    DodgeCounterRemaining = FMath::Max(0.0f, DodgeCounterRemaining - DeltaSeconds);
     CheckFallDeath();
     UpdateHeroAnimation(DeltaSeconds);
 
@@ -515,14 +528,29 @@ void ALightWarriorCharacter::Tick(float DeltaSeconds)
         return;
     }
 
-    if (DashTimeRemaining <= 0.0f && GetCharacterMovement()->GroundFriction <= DashFriction + KINDA_SMALL_NUMBER)
+    if (StrikeRhythm.Advance(DeltaSeconds)) ResolveLightStrike();
+    if (StrikeRhythm.Recovery <= 0.0f && StrikeRhythm.Buffer > 0.0f && DashTimeRemaining <= 0.0f) LightStrike();
+
+    if (bQuickstepActive && DashTimeRemaining > 0.0f)
+    {
+        const float Speed = LightWarriorCombat::QuickstepSpeed(DashTimeRemaining, DashDuration, DashStrength);
+        auto* Movement = GetCharacterMovement();
+        Movement->MaxWalkSpeed = DashStrength;
+        Movement->Velocity = CommittedDashDirection * Speed + FVector(0.0f, 0.0f, Movement->Velocity.Z);
+    }
+    else if (bQuickstepActive)
     {
         FinishDash();
+    }
+    if (!bQuickstepActive)
+    {
+        GetCharacterMovement()->MaxWalkSpeed = StrikeRhythm.bPendingHit ? 260.0f : 600.0f;
+        GetCharacterMovement()->bOrientRotationToMovement = !StrikeRhythm.bPendingHit;
     }
 
     ThunderHammerTimer = FMath::Max(0.0f, ThunderHammerTimer - DeltaSeconds);
     const float HeroPulse = 0.5f + 0.5f * FMath::Sin(GetWorld()->GetTimeSeconds() * (HasThunderHammer() ? 10.0f : 4.5f));
-    HeroLight->SetIntensity(HasThunderHammer() ? FMath::Lerp(7200.0f, 12000.0f, HeroPulse) : FMath::Lerp(1050.0f, 2400.0f, HeroPulse));
+    HeroLight->SetIntensity(0.22f * (HasThunderHammer() ? FMath::Lerp(7200.0f, 12000.0f, HeroPulse) : FMath::Lerp(1050.0f, 2400.0f, HeroPulse)));
     HeroLight->SetLightColor(HasThunderHammer() ? FLinearColor(1.0f, 0.78f, 0.24f) : FLinearColor(0.55f, 0.92f, 1.0f));
     HeroLabel->SetText(HasThunderHammer() ? FText::FromString(TEXT("THUNDER HERO")) : FText::FromString(TEXT("HERO")));
     HeroLabel->SetTextRenderColor(HasThunderHammer() ? FColor(255, 222, 96) : FColor(235, 255, 255));
@@ -610,6 +638,22 @@ void ALightWarriorCharacter::TogglePauseMenu()
 
 float ALightWarriorCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
+    if (IsDefeated() || DamageAmount <= 0.0f) return 0.0f;
+    const bool bEnemyStrike = Cast<AShadowEnemy>(DamageCauser) != nullptr;
+    if (bEnemyStrike && LightWarriorCombat::DodgeEvadesEnemyHit(DashTimeRemaining, DashDuration))
+    {
+        if (!bCounterEarnedThisDash)
+        {
+            bCounterEarnedThisDash = true;
+            DodgeCounterRemaining = 2.0f;
+            UE_LOG(LogTemp, Display, TEXT("LW_PERFECT_DODGE counter_window=2.0"));
+            ULightWarriorAudio::PlaySfx(this, ELightWarriorSfx::Dash, GetActorLocation(), 1.0f);
+        }
+        return 0.0f;
+    }
+    // A crowd cannot erase the health bar in one frame. Environmental damage is
+    // separate: dash is not immunity to darkness, falling, or scripted hazards.
+    if (bEnemyStrike && HitGraceRemaining > 0.0f) return 0.0f;
     const float AppliedDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
     if (AppliedDamage <= 0.0f || IsDefeated())
     {
@@ -623,9 +667,10 @@ float ALightWarriorCharacter::TakeDamage(float DamageAmount, FDamageEvent const&
     {
         TotalDamageTaken += ActualDamage;
         ++DamageEventCount;
+        if (bEnemyStrike) HitGraceRemaining = 0.45f;
         DamageFeedbackRemaining = DamageFeedbackDuration;
         StrikeLight->SetLightColor(FLinearColor(1.0f, 0.16f, 0.18f));
-        StrikeLight->SetIntensity(18000.0f);
+        StrikeLight->SetIntensity(0.18f * (18000.0f));
         StrikeLight->SetAttenuationRadius(1100.0f);
         UE_LOG(LogTemp, Display, TEXT("LW_PLAYER_DAMAGE amount=%.1f health=%.1f events=%d"), ActualDamage, Health, DamageEventCount);
     }
@@ -760,12 +805,14 @@ void ALightWarriorCharacter::LookUp(float Value)
 
 void ALightWarriorCharacter::StartDash()
 {
-    if (DashCooldownRemaining > 0.0f)
+    if (IsDefeated() || DashCooldownRemaining > 0.0f)
     {
         return;
     }
 
     PlayHeroActionAnim(HeroDashAnim, 0.30f);
+    StrikeRhythm.CancelForDodge();
+    bCounterEarnedThisDash = false;
 
     FVector RawDashDirection = GetLastMovementInputVector();
     if (RawDashDirection.IsNearlyZero())
@@ -776,15 +823,19 @@ void ALightWarriorCharacter::StartDash()
     {
         RawDashDirection = GetActorForwardVector();
     }
-    const FVector DashDirection(RawDashDirection.X, RawDashDirection.Y, 0.0f);
+    CommittedDashDirection = FVector(RawDashDirection.X, RawDashDirection.Y, 0.0f).GetSafeNormal();
+    DashStartLocation = GetActorLocation();
+    bQuickstepActive = true;
 
     GetCharacterMovement()->GroundFriction = DashFriction;
-    GetCharacterMovement()->BrakingDecelerationWalking = 600.0f;
-    LaunchCharacter(DashDirection.GetSafeNormal() * DashStrength, true, false);
+    GetCharacterMovement()->BrakingDecelerationWalking = 0.0f;
+    GetCharacterMovement()->MaxWalkSpeed = DashStrength;
+    GetCharacterMovement()->bOrientRotationToMovement = false;
+    GetCharacterMovement()->Velocity = CommittedDashDirection * DashStrength + FVector(0.0f, 0.0f, GetCharacterMovement()->Velocity.Z);
     DashTimeRemaining = DashDuration;
     DashCooldownRemaining = DashCooldown;
     StrikeLight->SetLightColor(FLinearColor(0.55f, 0.92f, 1.0f));
-    StrikeLight->SetIntensity(9500.0f);
+    StrikeLight->SetIntensity(0.18f * (9500.0f));
     StrikeLight->SetAttenuationRadius(950.0f);
     ULightWarriorAudio::PlaySfx(this, ELightWarriorSfx::Dash, GetActorLocation(), 0.85f);
     LogRecordedInputAction(TEXT("dash"));
@@ -792,8 +843,15 @@ void ALightWarriorCharacter::StartDash()
 
 void ALightWarriorCharacter::FinishDash()
 {
+    if (bQuickstepActive)
+        UE_LOG(LogTemp, Display, TEXT("LW_QUICKSTEP_END distance=%.1f"), FVector::Dist2D(DashStartLocation, GetActorLocation()));
+    bQuickstepActive = false;
     GetCharacterMovement()->GroundFriction = NormalGroundFriction;
     GetCharacterMovement()->BrakingDecelerationWalking = NormalBrakingDeceleration;
+    GetCharacterMovement()->MaxWalkSpeed = 600.0f;
+    GetCharacterMovement()->bOrientRotationToMovement = true;
+    const FVector Velocity = GetCharacterMovement()->Velocity;
+    GetCharacterMovement()->Velocity = Velocity.GetClampedToMaxSize2D(600.0f);
 }
 
 void ALightWarriorCharacter::LightStrike()
@@ -803,12 +861,44 @@ void ALightWarriorCharacter::LightStrike()
         return;
     }
 
+    if (StrikeRhythm.Recovery > 0.0f || DashTimeRemaining > 0.0f)
+    {
+        // One buffered intent, not a queue of accidental attacks. Mash speed
+        // never increases DPS; an early click expires before the recovery ends.
+        StrikeRhythm.Buffer = 0.18f;
+        return;
+    }
+
     // Quick follow-up strikes chain a 3-hit combo: faster swings, more damage.
     const float NowSeconds = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
     ComboStep = (NowSeconds - LastStrikeTimeSeconds <= ComboWindowSeconds) ? (ComboStep + 1) % 3 : 0;
     LastStrikeTimeSeconds = NowSeconds;
-    static constexpr float ComboDamageMultiplier[3] = { 1.0f, 1.2f, 1.6f };
     static constexpr float ComboAnimRate[3] = { 1.0f, 1.15f, 1.3f };
+    static constexpr float Windups[3] = { 0.10f, 0.12f, 0.20f };
+    static constexpr float Recoveries[3] = { 0.32f, 0.36f, 0.56f };
+    StrikeRhythm.Begin(Windups[ComboStep], Recoveries[ComboStep]);
+    bStrikeCounter = HasDodgeCounter();
+    bStrikeHammer = HasThunderHammer();
+    DodgeCounterRemaining = 0.0f;
+
+    // Gentle frontal assistance makes nearby strikes dependable while preserving
+    // facing and misses. Never snap behind the player or through architecture.
+    AShadowEnemy* Assist = nullptr;
+    float BestScore = TNumericLimits<float>::Max();
+    for (TActorIterator<AShadowEnemy> It(GetWorld()); It; ++It)
+    {
+        if (It->IsDying()) continue;
+        const FVector Offset = It->GetActorLocation() - GetActorLocation();
+        const float Dot = FVector::DotProduct(GetActorForwardVector(), Offset.GetSafeNormal2D());
+        if (Offset.Size2D() > 420.0f || Dot < 0.45f) continue;
+        FHitResult Wall;
+        FCollisionQueryParams Query(SCENE_QUERY_STAT(StrikeAssistOcclusion), false, this);
+        Query.AddIgnoredActor(*It);
+        if (GetWorld()->LineTraceSingleByChannel(Wall, GetActorLocation(), It->GetActorLocation(), ECC_WorldStatic, Query)) continue;
+        const float Score = Offset.Size2D() + (1.0f - Dot) * 200.0f;
+        if (Score < BestScore) { BestScore = Score; Assist = *It; }
+    }
+    if (Assist) SetActorRotation((Assist->GetActorLocation() - GetActorLocation()).GetSafeNormal2D().Rotation());
 
     PlayHeroActionAnim(HeroAttackAnim, 0.55f / ComboAnimRate[ComboStep]);
     if (bUsingSkeletalHero && GetMesh())
@@ -816,7 +906,16 @@ void ALightWarriorCharacter::LightStrike()
         GetMesh()->SetPlayRate(ComboAnimRate[ComboStep]);
     }
 
-    const float DamageAmount = (HasThunderHammer() ? 80.0f : 35.0f) * ComboDamageMultiplier[ComboStep];
+    LogRecordedInputAction(bStrikeHammer ? TEXT("thunder_strike") : TEXT("light_strike"));
+    UE_LOG(LogTemp, Display, TEXT("LW_STRIKE_BEGIN step=%d windup=%.2f recovery=%.2f counter=%d"), ComboStep + 1,
+        Windups[ComboStep], Recoveries[ComboStep], bStrikeCounter ? 1 : 0);
+}
+
+void ALightWarriorCharacter::ResolveLightStrike()
+{
+    if (IsDefeated()) return;
+    static constexpr float ComboDamageMultiplier[3] = { 1.0f, 1.2f, 1.8f };
+    const float DamageAmount = (bStrikeHammer ? 80.0f : 35.0f) * ComboDamageMultiplier[ComboStep] * (bStrikeCounter ? 1.5f : 1.0f);
     bool bHitDarkness = false;
     StrikePulseTimer = StrikePulseDuration;
     // Niagara strike burst; the scaled-mesh pulse only runs as a fallback.
@@ -828,7 +927,6 @@ void ALightWarriorCharacter::LightStrike()
     StrikeLabel->SetText(HasThunderHammer() ? FText::FromString(TEXT("THUNDER STRIKE")) : FText::FromString(TEXT("LIGHT STRIKE")));
     StrikeLabel->SetTextRenderColor(HasThunderHammer() ? FColor(255, 210, 72) : FColor(210, 250, 255));
     ULightWarriorAudio::PlaySfx(this, HasThunderHammer() ? ELightWarriorSfx::HammerSlam : ELightWarriorSfx::LightStrike, GetActorLocation(), HasThunderHammer() ? 1.05f : 0.8f);
-    LogRecordedInputAction(HasThunderHammer() ? TEXT("thunder_strike") : TEXT("light_strike"));
 
     // Weapon-arc sweeps replace the old 360-degree radial overlap: the swing
     // covers a frontal arc with real reach, so strikes are aimed and missable.
@@ -855,7 +953,11 @@ void ALightWarriorCharacter::LightStrike()
         {
             if (AShadowEnemy* Enemy = Cast<AShadowEnemy>(SweepHit.GetActor()))
             {
-                HitEnemies.Add(Enemy);
+                if (Enemy->IsDying()) continue;
+                FHitResult Wall;
+                FCollisionQueryParams Occlusion(SCENE_QUERY_STAT(StrikeOcclusion), false, this);
+                Occlusion.AddIgnoredActor(Enemy);
+                if (!GetWorld()->LineTraceSingleByChannel(Wall, Origin, Enemy->GetActorLocation(), ECC_WorldStatic, Occlusion)) HitEnemies.Add(Enemy);
             }
         }
     }
@@ -876,12 +978,17 @@ void ALightWarriorCharacter::LightStrike()
 
     if (bHitDarkness)
     {
+        if (bStrikeCounter)
+        {
+            Health = FMath::Min(MaxHealth, Health + 6.0f);
+            UE_LOG(LogTemp, Display, TEXT("LW_DODGE_COUNTER_HIT heal=6 damage=%.0f"), DamageAmount);
+        }
         StrikeLabel->SetText(HasThunderHammer() ? FText::FromString(TEXT("SHADOW BROKEN")) : FText::FromString(TEXT("LIGHT EXPANDS")));
         StrikeLabel->SetTextRenderColor(FColor(255, 242, 128));
 
         if (ASacredCircle* Circle = FindSacredCircle())
         {
-            Circle->ExpandFromCombat(HasThunderHammer() ? StrikeExpansionAmount * 2.4f : StrikeExpansionAmount);
+            Circle->ExpandFromCombat(StrikeExpansionAmount * (bStrikeHammer ? 2.4f : (bStrikeCounter ? 1.8f : 1.0f)));
         }
 
         if (ProgressionComponent)
@@ -927,12 +1034,12 @@ void ALightWarriorCharacter::UpdateStrikePulse(float DeltaSeconds)
         {
             const float DamageFlash = FMath::Square(DamageFeedbackRemaining / FMath::Max(0.01f, DamageFeedbackDuration));
             StrikeLight->SetLightColor(FLinearColor(1.0f, 0.16f, 0.18f));
-            StrikeLight->SetIntensity(18000.0f * DamageFlash);
+            StrikeLight->SetIntensity(0.18f * (18000.0f * DamageFlash));
             StrikeLight->SetAttenuationRadius(1100.0f);
         }
         else
         {
-            StrikeLight->SetIntensity(0.0f);
+            StrikeLight->SetIntensity(0.18f * (0.0f));
         }
         return;
     }
@@ -946,7 +1053,7 @@ void ALightWarriorCharacter::UpdateStrikePulse(float DeltaSeconds)
     const float PulseMeshRadius = StrikePulseMesh->GetStaticMesh() ? FMath::Max(1.0f, StrikePulseMesh->GetStaticMesh()->GetBounds().BoxExtent.X) : 50.0f;
     const float PulseScale = PulseRadius * 50.0f / PulseMeshRadius;
     StrikePulseMesh->SetRelativeScale3D(FVector(PulseScale, PulseScale, 0.025f));
-    StrikeLight->SetIntensity(HasThunderHammer() ? 26000.0f * Flash : 15000.0f * Flash);
+    StrikeLight->SetIntensity(0.18f * (HasThunderHammer() ? 26000.0f * Flash : 15000.0f * Flash));
     StrikeLight->SetLightColor(HasThunderHammer() ? FLinearColor(1.0f, 0.74f, 0.18f) : FLinearColor(0.72f, 0.96f, 1.0f));
     StrikeLabel->SetRelativeLocation(FVector(0.0f, 0.0f, 220.0f + Alpha * 45.0f));
 }
@@ -1193,6 +1300,7 @@ void ALightWarriorCharacter::UpdateHeroAnimation(float DeltaSeconds)
     if (HeroAnimActionLockRemaining > 0.0f)
     {
         HeroAnimActionLockRemaining -= DeltaSeconds;
+        LastAnimSampleLocation = GetActorLocation();
         return;
     }
 
@@ -1204,6 +1312,7 @@ void ALightWarriorCharacter::UpdateHeroAnimation(float DeltaSeconds)
         : 0.0f;
     LastAnimSampleLocation = CurrentLocation;
     PlayHeroLoopAnim(FrameSpeed > 60.0f ? HeroRunAnim : HeroIdleAnim);
+    if (GetMesh()) GetMesh()->SetPlayRate(FrameSpeed > 60.0f ? FMath::Clamp(FrameSpeed / 450.0f, 0.65f, 1.55f) : 1.0f);
 }
 
 void ALightWarriorCharacter::PlayHeroLoopAnim(UAnimSequence* Anim)

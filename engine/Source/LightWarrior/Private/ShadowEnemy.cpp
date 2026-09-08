@@ -5,17 +5,21 @@
 #include "Navigation/PathFollowingComponent.h"
 #include "NavigationInvokerComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Engine/DamageEvents.h"
+#include "LightWarriorCombatRules.h"
 #include "Engine/PointLight.h"
 #include "Engine/StaticMeshActor.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "LightWarriorAudio.h"
 #include "LightWarriorCharacter.h"
+#include "LightWarriorGameMode.h"
 #include "LightWarriorVfx.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
@@ -142,7 +146,7 @@ AShadowEnemy::AShadowEnemy()
     ShadowLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("ShadowLight"));
     ShadowLight->SetupAttachment(RootComponent);
     ShadowLight->SetLightColor(FLinearColor(0.18f, 0.04f, 0.34f));
-    ShadowLight->SetIntensity(1600.0f);
+    ShadowLight->SetIntensity(0.14f * (1600.0f));
     ShadowLight->SetAttenuationRadius(520.0f);
 
     ShadowLabel = CreateDefaultSubobject<UTextRenderComponent>(TEXT("ShadowLabel"));
@@ -221,6 +225,15 @@ void AShadowEnemy::Tick(float DeltaSeconds)
         return;
     }
 
+    if (const auto* Mode = GetWorld()->GetAuthGameMode<ALightWarriorGameMode>())
+    {
+        if (Mode->GetRunState() != ELightWarriorRunState::Running)
+        {
+            if (AAIController* AI = Cast<AAIController>(GetController())) AI->StopMovement();
+            return;
+        }
+    }
+
     AttackCooldownRemaining = FMath::Max(0.0f, AttackCooldownRemaining - DeltaSeconds);
     UpdatePressurePreview(DeltaSeconds);
     UpdateAttackTell(DeltaSeconds);
@@ -232,7 +245,7 @@ void AShadowEnemy::Tick(float DeltaSeconds)
     }
 
     ALightWarriorCharacter* Player = FindPlayer();
-    if (!Player)
+    if (!Player || Player->IsDefeated())
     {
         return;
     }
@@ -242,7 +255,7 @@ void AShadowEnemy::Tick(float DeltaSeconds)
 
     if (bAttackWindingUp)
     {
-        if (Distance <= AttackRange * 1.35f && AttackWindupRemaining <= 0.0f)
+        if (LightWarriorCombat::WindupExpired(bAttackWindingUp, AttackWindupRemaining))
         {
             FinishAttack(Player);
         }
@@ -253,7 +266,11 @@ void AShadowEnemy::Tick(float DeltaSeconds)
     {
         if (AAIController* AI = Cast<AAIController>(GetController()))
         {
-            const EPathFollowingRequestResult::Type MoveResult = AI->MoveToActor(Player, AttackRange * 0.8f, true, true);
+            if (GetWorld()->GetTimeSeconds() < NextPursuitUpdate) return;
+            NextPursuitUpdate = GetWorld()->GetTimeSeconds() + 0.30f;
+            const float Acceptance = LightWarriorCombat::PursuitAcceptance(AttackRange,
+                GetCapsuleComponent()->GetScaledCapsuleRadius(), Player->GetCapsuleComponent()->GetScaledCapsuleRadius());
+            const EPathFollowingRequestResult::Type MoveResult = AI->MoveToActor(Player, Acceptance, false, true);
             if (!bNavMoveResultLogged)
             {
                 bNavMoveResultLogged = true;
@@ -371,7 +388,7 @@ void AShadowEnemy::EnterSovereignPhaseTwo()
     if (ShadowLight)
     {
         ShadowLight->SetLightColor(FLinearColor(0.85f, 0.55f, 1.0f));
-        ShadowLight->SetIntensity(26000.0f);
+        ShadowLight->SetIntensity(0.14f * (26000.0f));
         ShadowLight->SetAttenuationRadius(2400.0f);
     }
     if (ShadowLabel)
@@ -405,7 +422,7 @@ void AShadowEnemy::StartEnemyDeath()
     }
     if (ShadowLight)
     {
-        ShadowLight->SetIntensity(0.0f);
+        ShadowLight->SetIntensity(0.14f * (0.0f));
     }
     if (AttackTellMesh)
     {
@@ -473,14 +490,14 @@ void AShadowEnemy::BeginPressurePreview(float DurationSeconds)
     PressurePreviewRemaining = PressurePreviewDuration;
     AttackTellMesh->SetHiddenInGame(false);
     ShadowLight->SetLightColor(TellColor);
-    ShadowLight->SetIntensity(Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 18500.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 12000.0f : 8200.0f));
+    ShadowLight->SetIntensity(0.14f * (Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 18500.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 12000.0f : 8200.0f)));
 }
 
 void AShadowEnemy::PulseHitFeedback(float DurationSeconds)
 {
     HitFeedbackRemaining = FMath::Max(0.05f, DurationSeconds);
     ApplyShadowColor(ShadowMesh, FLinearColor(0.72f, 0.18f, 1.0f), true);
-    ShadowLight->SetIntensity(7200.0f);
+    ShadowLight->SetIntensity(0.14f * (7200.0f));
     ShadowLight->SetLightColor(FLinearColor(0.85f, 0.20f, 1.0f));
 }
 
@@ -491,14 +508,18 @@ ALightWarriorCharacter* AShadowEnemy::FindPlayer() const
 
 void AShadowEnemy::StartAttackWindup()
 {
+    if (AAIController* AI = Cast<AAIController>(GetController())) AI->StopMovement();
+    GetCharacterMovement()->StopMovementImmediately();
     bAttackWindingUp = true;
     AttackWindupRemaining = AttackWindupSeconds;
     PlayEnemyActionAnim(EnemyAttackAnim, EnemyAttackAnim ? FMath::Max(EnemyAttackAnim->GetPlayLength(), AttackWindupSeconds) : AttackWindupSeconds);
     AttackTellMesh->SetHiddenInGame(false);
-    const float StartingTellScale = Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 4.35f : (Archetype == EShadowEnemyArchetype::Berserker ? 3.0f : 1.75f);
+    const float MeshRadius = AttackTellMesh->GetStaticMesh() ? FMath::Max(1.0f, AttackTellMesh->GetStaticMesh()->GetBounds().BoxExtent.GetMax()) : 50.0f;
+    const float StartingTellScale = AttackRange / MeshRadius;
     AttackTellMesh->SetRelativeScale3D(FVector(StartingTellScale, StartingTellScale, 0.025f));
+    UE_LOG(LogTemp, Display, TEXT("LW_ENEMY_WINDUP enemy=%s duration=%.2f radius=%.0f"), *GetName(), AttackWindupSeconds, AttackRange);
     ShadowLight->SetLightColor(TellColor);
-    ShadowLight->SetIntensity(Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 13800.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 8800.0f : 6200.0f));
+    ShadowLight->SetIntensity(0.14f * (Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 13800.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 8800.0f : 6200.0f)));
 }
 
 void AShadowEnemy::FinishAttack(ALightWarriorCharacter* Player)
@@ -507,12 +528,18 @@ void AShadowEnemy::FinishAttack(ALightWarriorCharacter* Player)
     AttackTellMesh->SetHiddenInGame(true);
     AttackCooldownRemaining = AttackCooldown;
     ShadowLight->SetLightColor(BaseShadowColor);
-    ShadowLight->SetIntensity(Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 3200.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 2400.0f : 1800.0f));
+    ShadowLight->SetIntensity(0.14f * (Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 3200.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 2400.0f : 1800.0f)));
 
-    if (Player)
+    bool bConnected = false;
+    if (Player && LightWarriorCombat::InAttackDisc(GetActorLocation(), Player->GetActorLocation(),
+        AttackRange, Player->GetCapsuleComponent()->GetScaledCapsuleRadius()))
     {
-        UGameplayStatics::ApplyDamage(Player, ContactDamage, GetController(), this, UDamageType::StaticClass());
-        if (Archetype == EShadowEnemyArchetype::Berserker || Archetype == EShadowEnemyArchetype::CorruptionSovereign)
+        FHitResult Wall;
+        FCollisionQueryParams Query(SCENE_QUERY_STAT(EnemyStrikeOcclusion), false, this);
+        Query.AddIgnoredActor(Player);
+        const bool bBlocked = GetWorld()->LineTraceSingleByChannel(Wall, GetActorLocation(), Player->GetActorLocation(), ECC_WorldStatic, Query);
+        bConnected = !bBlocked && UGameplayStatics::ApplyDamage(Player, ContactDamage, GetController(), this, UDamageType::StaticClass()) > 0.0f;
+        if (bConnected && (Archetype == EShadowEnemyArchetype::Berserker || Archetype == EShadowEnemyArchetype::CorruptionSovereign))
         {
             const FVector LaunchDirection = (Player->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
             const float LaunchStrength = Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 930.0f : 720.0f;
@@ -520,6 +547,7 @@ void AShadowEnemy::FinishAttack(ALightWarriorCharacter* Player)
             Player->LaunchCharacter(LaunchDirection * LaunchStrength + FVector(0.0f, 0.0f, LaunchLift), true, true);
         }
     }
+    UE_LOG(LogTemp, Display, TEXT("LW_ENEMY_RESOLVE enemy=%s hit=%d recovery=%.2f"), *GetName(), bConnected ? 1 : 0, AttackCooldown);
 
     // Enraged Sovereign: every strike also detonates a corruption shockwave
     // around the boss, so staying close costs extra unless the player dashes
@@ -530,16 +558,18 @@ void AShadowEnemy::FinishAttack(ALightWarriorCharacter* Player)
         if (ShadowLight)
         {
             ShadowLight->SetLightColor(FLinearColor(0.92f, 0.70f, 1.0f));
-            ShadowLight->SetIntensity(34000.0f);
+            ShadowLight->SetIntensity(0.14f * (34000.0f));
         }
         if (Player)
         {
             const float ShockwaveRange = 430.0f;
             if (FVector::Dist2D(Player->GetActorLocation(), GetActorLocation()) <= ShockwaveRange)
             {
-                UGameplayStatics::ApplyDamage(Player, 14.0f, GetController(), this, UDamageType::StaticClass());
-                const FVector Away = (Player->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
-                Player->LaunchCharacter(Away * 620.0f + FVector(0.0f, 0.0f, 160.0f), true, true);
+                if (UGameplayStatics::ApplyDamage(Player, 14.0f, GetController(), this, UDamageType::StaticClass()) > 0.0f)
+                {
+                    const FVector Away = (Player->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
+                    Player->LaunchCharacter(Away * 620.0f + FVector(0.0f, 0.0f, 160.0f), true, true);
+                }
             }
         }
         UE_LOG(LogTemp, Display, TEXT("LW_SOVEREIGN_SHOCKWAVE phase=2"));
@@ -556,12 +586,13 @@ void AShadowEnemy::UpdateAttackTell(float DeltaSeconds)
     AttackWindupRemaining = FMath::Max(0.0f, AttackWindupRemaining - DeltaSeconds);
     const float Alpha = 1.0f - AttackWindupRemaining / FMath::Max(0.01f, AttackWindupSeconds);
     const float Pulse = 0.5f + 0.5f * FMath::Sin(GetWorld()->GetTimeSeconds() * 18.0f);
-    const float MinTellScale = Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 3.55f : (Archetype == EShadowEnemyArchetype::Berserker ? 2.45f : 1.15f);
-    const float MaxTellScale = Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 6.15f : (Archetype == EShadowEnemyArchetype::Berserker ? 4.65f : 2.65f);
-    const float TellScale = FMath::Lerp(MinTellScale, MaxTellScale, Alpha);
+    const float MeshRadius = AttackTellMesh->GetStaticMesh() ? FMath::Max(1.0f, AttackTellMesh->GetStaticMesh()->GetBounds().BoxExtent.GetMax()) : 50.0f;
+    // Stable outer footprint matches the strike. Urgency is brightness, not a
+    // misleading ring that grows beyond the damage volume.
+    const float TellScale = AttackRange / MeshRadius;
     AttackTellMesh->SetRelativeScale3D(FVector(TellScale, TellScale, 0.025f));
     const float MaxTellIntensity = Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 18800.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 13200.0f : 9200.0f);
-    ShadowLight->SetIntensity(FMath::Lerp(4200.0f, MaxTellIntensity, FMath::Max(Alpha, Pulse * 0.8f)));
+    ShadowLight->SetIntensity(0.14f * (FMath::Lerp(4200.0f, MaxTellIntensity, FMath::Max(Alpha, Pulse * 0.8f))));
 }
 
 void AShadowEnemy::UpdatePressurePreview(float DeltaSeconds)
@@ -581,14 +612,14 @@ void AShadowEnemy::UpdatePressurePreview(float DeltaSeconds)
     AttackTellMesh->SetRelativeScale3D(FVector(TellScale, TellScale, 0.03f));
     ShadowLight->SetLightColor(TellColor);
     const float MaxPreviewIntensity = Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 21500.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 14500.0f : 9800.0f);
-    ShadowLight->SetIntensity(FMath::Lerp(6200.0f, MaxPreviewIntensity, Pulse));
+    ShadowLight->SetIntensity(0.14f * (FMath::Lerp(6200.0f, MaxPreviewIntensity, Pulse)));
 
     if (PressurePreviewRemaining <= 0.0f)
     {
         bPressurePreviewActive = false;
         AttackTellMesh->SetHiddenInGame(true);
         ShadowLight->SetLightColor(BaseShadowColor);
-        ShadowLight->SetIntensity(Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 3200.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 2200.0f : 1600.0f));
+        ShadowLight->SetIntensity(0.14f * (Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 3200.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 2200.0f : 1600.0f)));
         AttackCooldownRemaining = FMath::Min(AttackCooldownRemaining, 0.35f);
     }
 }
@@ -605,7 +636,7 @@ void AShadowEnemy::UpdateHitFeedback(float DeltaSeconds)
     {
         ApplyShadowColor(ShadowMesh, BaseShadowColor, true);
         ShadowLight->SetLightColor(BaseShadowColor);
-        ShadowLight->SetIntensity(Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 3200.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 2200.0f : 1600.0f));
+        ShadowLight->SetIntensity(0.14f * (Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 3200.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 2200.0f : 1600.0f)));
     }
 }
 
@@ -888,7 +919,7 @@ void AShadowEnemy::ApplyArchetypeVisuals()
     ApplyShadowColor(ShadowMesh, BaseShadowColor, true);
     ApplyShadowColor(AttackTellMesh, TellColor, true);
     ShadowLight->SetLightColor(BaseShadowColor);
-    ShadowLight->SetIntensity(Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 3200.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 2200.0f : 1600.0f));
+    ShadowLight->SetIntensity(0.14f * (Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 3200.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 2200.0f : 1600.0f)));
 }
 
 void AShadowEnemy::ApplySkeletalArchetype()

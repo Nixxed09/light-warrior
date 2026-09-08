@@ -1,5 +1,10 @@
 # Animation Pipeline (pointer)
 
+Latest owner-directed movement/look candidate: hero uses `CharactersKnight` and
+`tools/anim-knight.config.json`; enemies still use `CharactersDimensionRepair`.
+See [combat and movement recovery](COMBAT_RECOVERY.md). Pull the shared bevel-bake
+fix as well as the dimension fix before regeneration. All prior folders remain.
+
 September correction: current runtime uses `CharactersDimensionRepair`, generated
 with `tools/anim-dimension-repair.config.json`. The original folders listed below
 are historical and retained. Read [dimension repair](CHARACTER_DIMENSION_REPAIR.md)
