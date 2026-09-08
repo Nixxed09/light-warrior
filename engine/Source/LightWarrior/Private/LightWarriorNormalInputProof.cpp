@@ -13,6 +13,8 @@
 #include "LightWell.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "Misc/Paths.h"
+#include "UnrealClient.h"
 #include "NavigationPath.h"
 #include "NavigationSystem.h"
 #include "ShadowEnemy.h"
@@ -40,6 +42,23 @@ void ULightWarriorNormalInputProof::Tick(float DeltaSeconds)
     ALightWarriorCharacter* Hero = World ? Cast<ALightWarriorCharacter>(UGameplayStatics::GetPlayerCharacter(World, 0)) : nullptr;
     ALightWarriorGameMode* Mode = World ? Cast<ALightWarriorGameMode>(World->GetAuthGameMode()) : nullptr;
     if (!PC || !Hero || !Mode || World->GetTimeSeconds() < 1.0f) return;
+    // Capture an observed phase-two tell, not a guessed elapsed-time frame.
+    // This observes the real fight and only writes an image, never gameplay state.
+    if (!bBossTellCaptured)
+    {
+        const AShadowEnemy* Boss = Mode->GetSanctuaryBoss();
+        if (Boss && !Boss->IsDying() && Boss->GetSovereignPhase() >= 2 && Boss->IsAttackWindingUp())
+        {
+            FString Shot;
+            if (FParse::Value(FCommandLine::Get(), TEXT("LWShot="), Shot) && !Shot.IsEmpty())
+            {
+                bBossTellCaptured = true;
+                const FString Path = FPaths::Combine(FPaths::GetPath(Shot), FPaths::GetBaseFilename(Shot) + TEXT("-boss-tell.png"));
+                FScreenshotRequest::RequestScreenshot(Path, true, false);
+                UE_LOG(LogTemp, Display, TEXT("LW_BOSS_TELL_CAPTURE phase=2 health=%.3f radius=%.0f path=%s"), Boss->GetHealthPercent(), Boss->GetAttackRadius(), *Path);
+            }
+        }
+    }
     const auto Device = IPlatformInputDeviceMapper::Get().GetDefaultInputDevice();
     auto Move = [this, PC, Device](float Forward, float Right) {
         const FKey Keys[] = { EKeys::W, EKeys::S, EKeys::D, EKeys::A };
@@ -142,11 +161,12 @@ void ULightWarriorNormalInputProof::Tick(float DeltaSeconds)
     float Nearest = TNumericLimits<float>::Max();
     int32 Purified = 0;
     bool bInsideWell = false;
+    bool bWellContested = false;
     for (TActorIterator<ALightWell> It(World); It; ++It)
     {
         if (It->IsPurified()) { ++Purified; continue; }
         const float Distance = FVector::Dist2D(Location, It->GetActorLocation());
-        if (Distance < Nearest) { Nearest = Distance; Target = *It; bInsideWell = It->IsBeingPurified(); }
+        if (Distance < Nearest) { Nearest = Distance; Target = *It; bInsideWell = It->IsBeingPurified(); bWellContested = It->IsContested(); }
     }
     if (!Target)
     {
@@ -164,6 +184,15 @@ void ULightWarriorNormalInputProof::Tick(float DeltaSeconds)
         if (Distance < ThreatDistance) { Threat = *It; ThreatDistance = Distance; }
     }
     if (!Target && Threat) Target = Threat;
+    // Contested wells require actual combat, not standing facing the entry route.
+    // Observe a nearby defender and approach through WASD, which turns the hero.
+    // No facing/position/health/objective assignment or forced attack result.
+    if (bInsideWell && bWellContested && Threat)
+    {
+        Target = Threat;
+        bInsideWell = ThreatDistance < 125.0f;
+    }
+    if (Threat && ThreatDistance < 320.0f) LastMotion = Now; // contact combat is not a navigation stall
     if (CombatProbe == TEXT("dodge") && Now - LastDash >= 0.60f)
     {
         for (TActorIterator<AShadowEnemy> It(World); It; ++It)

@@ -59,11 +59,11 @@ void ALightWarriorHUD::DrawHUD()
     const float OX = W - 352;
     DrawPanel(OX, 24, 328, 102, Panel);
     DrawPanel(OX, 24, 3, 102, Gold);
-    FString Heading = TEXT("RESTORE THE WELLS");
-    FString Instruction = TEXT("Stand inside a blue ring.");
+    FString Heading = TEXT("RECLAIM THE SANCTUARY");
+    FString Instruction = TEXT("Clear defenders. Restore the blue wells.");
     if (Mode->IsFinalWaveStarted())
     {
-        Heading = TEXT("BREAK THE FINAL WAVE");
+        Heading = TEXT("DEFEAT THE SOVEREIGN");
         Instruction = FString::Printf(TEXT("%d shadows remaining"), Mode->GetActiveFinalWaveEnemies());
     }
     else if (Mode->IsTempleUnlocked())
@@ -76,7 +76,7 @@ void ALightWarriorHUD::DrawHUD()
     for (int32 Index = 0; Index < Mode->GetRequiredLightWells(); ++Index)
         DrawPanel(OX + 16 + Index * 20, 91, 13, 13, Index < Mode->GetPurifiedLightWells() ? Gold : FLinearColor(0.17f, 0.23f, 0.26f));
     DrawShadowText(FString::Printf(TEXT("%d / %d"), Mode->GetPurifiedLightWells(), Mode->GetRequiredLightWells()), OX + 84, 89, Gold);
-    DrawShadowText(FormatTime(Mode->GetRemainingRunSeconds()), OX + 251, 88,
+    DrawShadowText(FormatTime(Mode->IsFinalWaveStarted() ? FMath::Min(Mode->GetRemainingRunSeconds(), Mode->GetFinalWaveRemainingSeconds()) : Mode->GetRemainingRunSeconds()), OX + 251, 88,
         Mode->GetRemainingRunSeconds() < 30.0f ? Red : White, 1.12f);
     if (Mode->IsTempleUnlocked() && !Mode->IsFinalWaveStarted() && Character->GetProgressionComponent())
     {
@@ -87,6 +87,19 @@ void ALightWarriorHUD::DrawHUD()
             OX + 16, 140, Gold, 0.95f);
     }
     DrawObjectiveLocator(W, Mode, Character);
+    if (const AShadowEnemy* Boss = Mode->GetSanctuaryBoss(); Boss && !Boss->IsDying())
+    {
+        const float BX = W * 0.5f - 245;
+        const FLinearColor Violet(0.81f, 0.48f, 1.0f);
+        DrawPanel(BX, 138, 490, 76, Panel);
+        DrawShadowText(TEXT("CORRUPTION SOVEREIGN"), BX + 16, 150, White, 1.1f);
+        DrawShadowText(Boss->GetSovereignPhase() >= 2 ? TEXT("PHASE II") : TEXT("PHASE I"), BX + 396, 150, Violet);
+        DrawMeter(BX + 16, 174, 458, 10, Boss->GetHealthPercent(), Violet);
+        const TCHAR* Tell = Boss->IsAwakening() ? TEXT("AWAKENING - prepare for the next pattern") :
+            Boss->IsAttackWindingUp() ? TEXT("SLAM INCOMING - leave the ring or quickstep") :
+            Boss->IsRecovering() ? TEXT("EXPOSED - strike for bonus damage") : TEXT("Bait the slam. Dodge. Punish the recovery.");
+        DrawShadowText(Tell, BX + 16, 194, Boss->IsRecovering() ? Gold : Muted, 0.96f);
+    }
 
     DrawPanel(24, H - 113, 290, 76, Panel);
     const float Ready = Character->GetDashReady01();
@@ -110,10 +123,10 @@ void ALightWarriorHUD::DrawHUD()
         if (!Well || !Well->IsBeingPurified()) continue;
         const float X = W * 0.5f - 185;
         DrawPanel(X, H - 119, 370, 76, Panel);
-        DrawShadowText(TEXT("RESTORING LIGHT"), X + 16, H - 106, White, 1.12f);
+        DrawShadowText(Well->IsContested() ? TEXT("WELL CONTESTED") : TEXT("RESTORING LIGHT"), X + 16, H - 106, Well->IsContested() ? Red : White, 1.12f);
         DrawShadowText(FString::Printf(TEXT("%.0f%%"), Well->GetPurification01() * 100.0f), X + 305, H - 106, Gold, 1.12f);
         DrawMeter(X + 16, H - 81, 338, 9, Well->GetPurification01(), Gold);
-        DrawShadowText(TEXT("Stay in the ring. Keep fighting."), X + 16, H - 61, Muted, 0.98f);
+        DrawShadowText(Well->IsContested() ? TEXT("Defeat shadows inside the ring to restore.") : TEXT("Hold the ring. Defenders interrupt restoration."), X + 16, H - 61, Muted, 0.93f);
         break;
     }
     if (Character->HasDodgeCounter())
@@ -145,7 +158,7 @@ void ALightWarriorHUD::DrawObjectiveLocator(float ViewW, const ALightWarriorGame
             const ALightWell* Well = WeakWell.Get();
             if (!Well || Well->IsPurified()) continue;
             const float Distance = FVector::DistSquared2D(Character->GetActorLocation(), Well->GetActorLocation());
-            if (Distance < Best) { Best = Distance; Target = Well->GetActorLocation(); Label = TEXT("LIGHT WELL"); }
+            if (Distance < Best) { Best = Distance; Target = Well->GetActorLocation(); Label = Well->GetSectorName(); }
         }
     }
     else if (!Mode->IsFinalWaveStarted())

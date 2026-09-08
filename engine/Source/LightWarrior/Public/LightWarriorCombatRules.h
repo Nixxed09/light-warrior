@@ -5,6 +5,14 @@
 // Shared by live combat and native regression tests. Distances are centimetres.
 namespace LightWarriorCombat
 {
+    inline bool SanctuaryCleared(int32 LivingDefenders, bool bBossSpawned)
+    {
+        return bBossSpawned && LivingDefenders == 0;
+    }
+    inline float SovereignDamageMultiplier(bool bWindingUp, bool bRecovering)
+    {
+        return bWindingUp ? 0.65f : bRecovering ? 1.25f : 1.0f;
+    }
     inline FVector2D CameraRelativeBearing(float CameraYaw, const FVector& Offset)
     {
         const FRotator Yaw(0.0f, CameraYaw, 0.0f);

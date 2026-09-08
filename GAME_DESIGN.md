@@ -1,5 +1,9 @@
 # Light Warrior Game Design
 
+Current playable mission: [Sanctuary reclamation](docs/SANCTUARY_MISSION.md).
+Three escalating contested courts lead to the Thunder Hammer and a required
+two-phase Sovereign fight. This candidate supersedes timer-only finale survival.
+
 ## Player Fantasy
 
 I am a warrior of light who reclaims sacred ground by stepping into danger and turning darkness into power.

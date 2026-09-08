@@ -1,43 +1,43 @@
 {
     "assessment":  {
                        "schema_version":  "2.0",
-                       "created_at":  "2026-09-08T02:58:40.2618199Z",
+                       "created_at":  "2026-09-08T03:45:45.9799080Z",
                        "evidence_class":  "normal_input",
                        "source_before":  {
-                                             "revision":  "92bb5fd0d08d1bacad41541d8a548a9cd79bdd9f",
-                                             "runtime_inputs_sha256":  "b4aa3172c254737242fdb67dffe4e617840342c6898d29ff0c60f751cec52fa4",
-                                             "input_files":  561,
+                                             "revision":  "0b7e081efb7d546033e143f9175450a1c0f41eb3",
+                                             "runtime_inputs_sha256":  "e5a18a33ce34a8bde2af95d3698dd6bbfd8e5ca5eb1623ad13420d37ea359410",
+                                             "input_files":  566,
                                              "scope":  "engine/Source, engine/Config, engine/Content, engine project, tools (includes untracked runtime inputs)"
                                          },
                        "source_after":  {
-                                            "revision":  "92bb5fd0d08d1bacad41541d8a548a9cd79bdd9f",
-                                            "runtime_inputs_sha256":  "b4aa3172c254737242fdb67dffe4e617840342c6898d29ff0c60f751cec52fa4",
-                                            "input_files":  561,
+                                            "revision":  "0b7e081efb7d546033e143f9175450a1c0f41eb3",
+                                            "runtime_inputs_sha256":  "e5a18a33ce34a8bde2af95d3698dd6bbfd8e5ca5eb1623ad13420d37ea359410",
+                                            "input_files":  566,
                                             "scope":  "engine/Source, engine/Config, engine/Content, engine project, tools (includes untracked runtime inputs)"
                                         },
                        "source_unchanged_during_run":  true,
                        "built_this_run":  true,
                        "artifacts":  [
                                          {
-                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\hud-clean-combat-final-20260907-205806.png",
-                                             "bytes":  1088628,
-                                             "sha256":  "14be99a2b4183873253b730f2c4f0b77a3a5b8abb3eb1ec5dfc39e233a95928b"
+                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\sanctuary-boss-rig-final-20260907-214356.png",
+                                             "bytes":  1734231,
+                                             "sha256":  "401d9d4ced95094d40472421320bc4b77dfe692df634c578d065396d95582a27"
                                          },
                                          {
-                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\hud-clean-combat-final-20260907-205806.log",
-                                             "bytes":  223343,
-                                             "sha256":  "9421fe961e1279dae168e0e96a3ee49b1110ccad664837c55ad81c2ef669165a"
+                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\sanctuary-boss-rig-final-20260907-214356.log",
+                                             "bytes":  297591,
+                                             "sha256":  "0882283da82118164767703ee1408041a8042d98b02e042bf2730fad2111c06c"
                                          }
                                      ],
                        "engine_binary":  {
-                                             "path":  "D:\\Games\\UE_5.8\\Engine\\Binaries\\Win64\\LWCap.exe",
+                                             "path":  "D:\\Games\\UE_5.8\\Engine\\Binaries\\Win64\\UnrealEditor.exe",
                                              "bytes":  512952,
                                              "sha256":  "bd2f48d592d69fc04b55b2813cb09d0d4d728bc462e7df3ba142e3f2662d1d97"
                                          },
                        "game_module":  {
                                            "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\engine\\Binaries\\Win64\\UnrealEditor-LightWarrior.dll",
-                                           "bytes":  973312,
-                                           "sha256":  "0bdf95608092eabba1401947f9439a260077450a3a4f5b3b5a3a9530eb4c8671"
+                                           "bytes":  983552,
+                                           "sha256":  "361444264a36c500c45028d2b1ead4f374e79f927008f7afc5e8ae4b211c6a61"
                                        },
                        "overrides":  [
 
@@ -72,15 +72,15 @@
     "result":  "captured",
     "capture":  {
                     "clean_exit":  true,
-                    "exit_code":  1,
-                    "input_transcript":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\hud-clean-combat-final-20260907-205806-input-transcript.json",
-                    "screenshot":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\hud-clean-combat-final-20260907-205806.png",
+                    "exit_code":  0,
+                    "input_transcript":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\sanctuary-boss-rig-final-20260907-214356-input-transcript.json",
+                    "screenshot":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\sanctuary-boss-rig-final-20260907-214356.png",
                     "screenshot_exists":  true,
-                    "summary":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\hud-clean-combat-final-20260907-205806.json",
-                    "log":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\hud-clean-combat-final-20260907-205806.log"
+                    "summary":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\sanctuary-boss-rig-final-20260907-214356.json",
+                    "log":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\sanctuary-boss-rig-final-20260907-214356.log"
                 },
     "metrics":  {
-                    "victory_field_payoff_spawned":  false,
+                    "victory_field_payoff_spawned":  true,
                     "final_light":  null,
                     "input_hold_seconds":  null,
                     "first_loop_visible":  null,
@@ -98,16 +98,16 @@
                     "final_shards":  null,
                     "route_clear_seconds":  null,
                     "hud_blocks_action":  null,
-                    "final_wave_sovereign_spawns":  0,
+                    "final_wave_sovereign_spawns":  1,
                     "world_edge_visible":  null,
                     "combat_gate_requirement_met":  true,
                     "final_max_health":  null,
                     "attack_tell_visible":  null,
-                    "shard_pickups":  2,
+                    "shard_pickups":  11,
                     "final_health":  null,
                     "final_aether":  null,
                     "resource_requirement_met":  true,
-                    "input_transcript_actions":  15,
+                    "input_transcript_actions":  149,
                     "raw_errors":  3,
                     "actionable_errors":  0,
                     "combat_gates_started":  0,
@@ -131,7 +131,10 @@
                     "objective_completed":  null,
                     "total_damage_taken":  null,
                     "locator_targets":  [
-                                            "LIGHT"
+                                            "DAWN",
+                                            "SPIRE",
+                                            "ASH",
+                                            "TEMPLE"
                                         ]
                 },
     "observations":  [

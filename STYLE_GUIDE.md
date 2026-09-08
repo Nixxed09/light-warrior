@@ -85,6 +85,16 @@ rate follows actual travel speed. Keep mouse-look sensitivity/mappings untouched
 
 ## World Direction
 
+September sanctuary mission candidate: fine-grained worn slate paving, narrow
+recessed joints and restrained limestone architecture. Use an original generated
+base-colour stone tile at a consistent world scale, not a giant stretched image.
+Keep combat ground low contrast; structural silhouettes and gold route seams
+carry navigation. Preserve the authored map in a new pre-sanctuary checkpoint.
+Boss tells must show the complete damage footprint; boss health belongs in HUD.
+Boss readability repair: reuse the existing repaired Berserker skeleton/animations
+at 1.45x visual scale for the Sovereign. Hide the disconnected legacy assembly,
+retain it for reference, and label this rig reuse a candidate, not bespoke final art.
+
 - Biomes/locations: sacred arena, corrupted temple, light wells.
 - Prop language: ancient stone, gold inlays, shadow cracks.
 - Scale rules: temples are landmarks visible across arena.

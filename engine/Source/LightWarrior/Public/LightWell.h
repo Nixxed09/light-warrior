@@ -33,6 +33,9 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "Light Warrior|Light Well")
     bool IsBeingPurified() const { return bPlayerInside && !bPurified; }
+    bool IsContested() const { return bContested && IsBeingPurified(); }
+    FString GetSectorName() const { return GetActorLocation().X > 0 ? TEXT("SPIRE COURT") : GetActorLocation().Y > 0 ? TEXT("DAWN COURT") : TEXT("ASH COURT"); }
+    void SetEncounterStage(int32 Stage) { PurificationSeconds = 4.0f + FMath::Clamp(Stage, 1, 3) * 1.5f; }
 
     UPROPERTY(BlueprintAssignable, Category = "Light Warrior|Light Well")
     FLightWellPurificationChanged OnPurificationChanged;
@@ -119,4 +122,6 @@ private:
     bool bPlayerInside = false;
     bool bHasStartedPurification = false;
     bool bPurified = false;
+    bool bContested = false;
+    float NextContestCheck = 0.0f;
 };

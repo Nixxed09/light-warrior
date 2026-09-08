@@ -1372,6 +1372,7 @@ void ALightWarriorCharacter::PlayHeroActionAnim(UAnimSequence* Anim, float LockS
 
 void ALightWarriorCharacter::StartHeroDeathAnim()
 {
+    if (bDeathAnimStarted) return; // repeated damage after defeat must not restart the pose every tick
     bDeathAnimStarted = true;
     if (!bUsingSkeletalHero || !HeroDeathAnim || !GetMesh())
     {

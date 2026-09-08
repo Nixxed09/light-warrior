@@ -36,7 +36,6 @@ $arguments = @(
   "-windowed",
   "-ResX=$ResX",
   "-ResY=$ResY",
-  "-log",
   "-abslog=`"$logPath`"",
   "-NoSplash",
   "-LWAutoCapture",

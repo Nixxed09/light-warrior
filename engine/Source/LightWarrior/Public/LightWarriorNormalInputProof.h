@@ -19,6 +19,7 @@ private:
     bool bFinished = false;
     bool bAttackHeld = false;
     bool bDashHeld = false;
+    bool bBossTellCaptured = false;
     float LastDash = -10.0f;
     float InitialCameraYaw = 0.0f;
     float MaxCameraYawDrift = 0.0f;

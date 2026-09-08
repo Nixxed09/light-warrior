@@ -69,7 +69,7 @@ protected:
     TObjectPtr<UTextRenderComponent> TempleLabel;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Temple")
-    float HammerDuration = 14.0f;
+    float HammerDuration = 30.0f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Temple")
     float ActivationExpansionAmount = 400.0f;

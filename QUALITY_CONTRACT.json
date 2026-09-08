@@ -4,13 +4,14 @@
   "production_root": "engine",
   "player_promise": "Leave safety, defeat shadow, restore the wells and claim a powerful temple reward.",
   "visual_target": "White/gold heroic warrior readable against matte blue-grey stone, warm safety and restrained violet danger. Existing detailed hero concept is the target; the procedural skeletal blockout is not final art.",
-  "first_loop": "Move, strike, restore three wells, claim Thunder Hammer, survive the final pressure, win or fail and retry.",
+  "first_loop": "Clear increasingly contested wells, claim Thunder Hammer, defeat the two-phase Sovereign and its guards to reclaim the sanctuary; win or fail and retry.",
   "verify_command": ".\\tools\\test-ue-evidence.ps1; .\\tools\\ue-build.ps1",
   "capture_command": ".\\tools\\ue-loop.ps1 -Name combat-route -Scenario normal-input -CombatProbe route -ShotDelaySeconds 60; .\\tools\\ue-loop.ps1 -Name combat-dodge -Scenario normal-input -CombatProbe dodge -ShotDelaySeconds 60",
   "next_task": {
-    "id": "gameplay.playability_hud",
-    "outcome": "Review the implemented contextual HUD and hold-strike candidate with owner input; preserve corrected straight movement/mouse look and use actual profiling evidence without claiming FPS gains from uncontrolled samples.",
+    "id": "gameplay.sanctuary_mission",
+    "outcome": "Implement and verify the owner-requested sanctuary encounter/boss/material pass in docs/SANCTUARY_MISSION.md, preserving movement and honest human review gates.",
     "read_files": [
+      "docs/SANCTUARY_MISSION.md",
       "docs/PLAYABILITY_HUD_PASS.md",
       "docs/COMBAT_RECOVERY.md",
       "PLAYTEST_NOTES.md",
@@ -21,6 +22,13 @@
       "tools/ue-knight-look.py"
     ],
     "edit_files": [
+      "docs/SANCTUARY_MISSION.md",
+      "tools/ue-sanctuary-look.py",
+      "engine/Source/LightWarrior/Private/LightWarriorGameMode.cpp",
+      "engine/Source/LightWarrior/Public/LightWarriorGameMode.h",
+      "engine/Source/LightWarrior/Public/LightWell.h",
+      "engine/Content/LightWarrior/Materials/Sanctuary",
+      "assets/generated/textures",
       "engine/Source/LightWarrior/Private/ShadowEnemy.cpp",
       "engine/Source/LightWarrior/Public/ShadowEnemy.h",
       "engine/Source/LightWarrior/Private/LightWarriorCharacter.cpp",
@@ -72,7 +80,7 @@
       "Production engine/root",
       "Existing input mappings",
       "Save format or personal saves",
-      "New bosses, temples or meta-progression",
+      "Additional temples or meta-progression beyond the requested first sanctuary mission",
       "Preserved original assets and authored arena placements"
     ]
   }

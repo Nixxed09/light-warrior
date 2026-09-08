@@ -3,6 +3,16 @@
   "game_id": "light-warrior",
   "tasks": [
     {
+      "id": "gameplay.sanctuary_mission",
+      "title": "Escalating well encounters, required two-phase boss and sanctuary materials",
+      "phase": "gameplay",
+      "status": "needs_review",
+      "note": "Implemented escalating contested wells, required two-phase boss, clearer mission HUD and world-scale stone texture. Six native tests pass; normal-input boss victory and textured gameplay inspected. Owner fun and final art approval remain open. See docs/SANCTUARY_MISSION.md.",
+      "expected_artifacts": ["docs/SANCTUARY_MISSION.md", "captures/ue-loop", "assets/generated/textures/sanctuary-slate-v1.png"],
+      "acceptance": ["encounters escalate", "living boss prevents victory even at timeout", "slam telegraph matches damage and wall occlusion", "normal-input route and actual textured-level captures", "human fun and final art review remain explicit"],
+      "qa": ["native_automation", "normal_input", "visual_review"]
+    },
+    {
       "id": "gameplay.playability_hud",
       "title": "Play the arena, improve HUD and hold-strike usability, measure frame timing",
       "phase": "gameplay",

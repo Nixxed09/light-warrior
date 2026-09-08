@@ -2,6 +2,14 @@
 
 ## Current Focus
 
+Latest owner-authorized packet: `gameplay.sanctuary_mission`, see
+`docs/SANCTUARY_MISSION.md`. Improve the existing level's encounters, purpose,
+boss fight and stone materials. This request supersedes the historical no-boss
+restriction below; no engine migration or multi-temple campaign is authorized.
+Preserve the fixed movement and mouse controls. Implemented candidate: six native
+tests pass, textured gameplay inspected, full input-driven boss victory recorded.
+Human fun/fairness, character art and new packaged build remain review gates.
+
 Latest packet: `gameplay.playability_hud`, see `docs/PLAYABILITY_HUD_PASS.md`.
 Owner requested play/optimization/HUD polish. Preserve straight movement and mouse
 look; improve camera-relative navigation, readable contextual HUD, hold-to-chain

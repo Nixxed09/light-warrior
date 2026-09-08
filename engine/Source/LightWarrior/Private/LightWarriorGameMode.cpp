@@ -1,4 +1,5 @@
 #include "LightWarriorGameMode.h"
+#include "LightWarriorCombatRules.h"
 
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -296,7 +297,10 @@ void ALightWarriorGameMode::HandleLightWellPurificationStarted(ALightWell* Light
     }
 
     LightWellsWithPressure.Add(LightWell);
-    SpawnLightWellPressure(LightWell, 3, 760.0f, TEXT("LW_LightWellPressure"));
+    const int32 Stage = FMath::Clamp(LightWellsWithPressure.Num(), 1, 3);
+    LightWell->SetEncounterStage(Stage);
+    SpawnLightWellPressure(LightWell, 2 + Stage, 660.0f, TEXT("LW_LightWellPressure"));
+    UE_LOG(LogTemp, Display, TEXT("LW_SANCTUARY_ENCOUNTER stage=%d defenders=%d well=%s"), Stage, 2 + Stage, *LightWell->GetName());
 }
 
 void ALightWarriorGameMode::HandleLightWellPurified(ALightWell* LightWell)
@@ -347,7 +351,7 @@ void ALightWarriorGameMode::SpawnLightWellPressure(ALightWell* LightWell, int32 
     {
         const float SideOffset = (Index - (EnemyCount - 1) * 0.5f) * 260.0f;
         const FVector SpawnLocation = WellLocation + TowardOrigin * SpawnRadius + Tangent * SideOffset + FVector(0.0f, 0.0f, 90.0f);
-        const EShadowEnemyArchetype Archetype = Index == EnemyCount - 1 ? EShadowEnemyArchetype::Berserker : EShadowEnemyArchetype::ShadowImp;
+        const EShadowEnemyArchetype Archetype = Index >= EnemyCount - (EnemyCount >= 5 ? 2 : 1) ? EShadowEnemyArchetype::Berserker : EShadowEnemyArchetype::ShadowImp;
         SpawnPressureEnemy(SpawnLocation, LabelPrefix, Index + 1, Archetype);
     }
 }
@@ -422,6 +426,9 @@ void ALightWarriorGameMode::StartFinalWave()
     }
 
     bFinalWaveStarted = true;
+    bBossSpawned = false;
+    bPhaseTwoReinforcements = false;
+    SanctuaryBoss.Reset();
     FinalWaveRemainingSeconds = FinalWaveDurationSeconds;
     ActiveFinalWaveEnemies.Empty();
 
@@ -462,6 +469,8 @@ void ALightWarriorGameMode::StartFinalWave()
 
     if (AShadowEnemy* Sovereign = SpawnPressureEnemy(Center + FVector(0.0f, 520.0f, 90.0f), TEXT("LW_FinalWaveSovereign"), 1, EShadowEnemyArchetype::CorruptionSovereign))
     {
+        SanctuaryBoss = Sovereign;
+        bBossSpawned = true;
         Sovereign->BeginPressurePreview(FinalWaveEntryPreviewSeconds + 1.4f);
         Sovereign->PulseHitFeedback(0.9f);
         ActiveFinalWaveEnemies.Add(Sovereign);
@@ -492,10 +501,30 @@ void ALightWarriorGameMode::UpdateFinalWave(float DeltaSeconds)
         ActiveFinalWaveEnemies.Remove(Enemy);
     }
 
-    if (GetActiveFinalWaveEnemies() <= 0 || FinalWaveRemainingSeconds <= 0.0f)
+    if (SanctuaryBoss.IsValid() && !SanctuaryBoss->IsDying() && SanctuaryBoss->GetSovereignPhase() >= 2 && !bPhaseTwoReinforcements)
+    {
+        bPhaseTwoReinforcements = true;
+        for (int32 Index = 0; Index < 2; ++Index)
+        {
+            const FVector Offset(Index == 0 ? -650.0f : 650.0f, -200.0f, 90.0f);
+            if (AShadowEnemy* Guard = SpawnPressureEnemy(GetFinalWaveCenter() + Offset, TEXT("LW_SovereignGuard"), Index, EShadowEnemyArchetype::ShadowImp))
+            {
+                Guard->BeginPressurePreview(1.5f);
+                ActiveFinalWaveEnemies.Add(Guard);
+                Guard->OnDestroyed.AddDynamic(this, &ALightWarriorGameMode::HandleFinalWaveEnemyDestroyed);
+            }
+        }
+        UE_LOG(LogTemp, Display, TEXT("LW_SANCTUARY_REINFORCEMENTS phase=2 count=2"));
+    }
+    if (LightWarriorCombat::SanctuaryCleared(GetActiveFinalWaveEnemies(), bBossSpawned))
     {
         bFinalWaveCleared = true;
         CompleteRun(true);
+    }
+    else if (FinalWaveRemainingSeconds <= 0.0f)
+    {
+        UE_LOG(LogTemp, Display, TEXT("LW_SANCTUARY_TIMEOUT defenders=%d boss_spawned=%d"), GetActiveFinalWaveEnemies(), bBossSpawned);
+        CompleteRun(false);
     }
 }
 

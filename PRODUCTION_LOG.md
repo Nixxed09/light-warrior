@@ -1,5 +1,23 @@
 # Production Log
 
+## Sanctuary mission candidate
+
+Owner authorized stronger levels, challenge, enemies/bosses, purpose and textures.
+Implemented escalating contested wells and a required two-phase Sovereign fight;
+timer expiration no longer awards victory. Added boss health/state HUD and mission
+brief/result copy. Generated original slate colour texture via built-in imagegen,
+imported world-scale triplanar materials and six far-side well landmarks without
+regenerating the map. Original map/materials retained. Six final native tests and
+evidence regression suite pass. Full input-driven victory at about 59 seconds,
+170 health; phase-two reinforcements observed. Actual paving capture inspected.
+Fixed rejected material graph and console-selection startup issue; canceled run
+retained as failed evidence. Human challenge/fun and final character art stay open.
+
+Boss-frame follow-up rejected the old disconnected assembly and reuses the
+repaired animated heavy-enemy rig at 1.45x visual scale. New fresh full-run victory
+and phase-two screenshot inspected; all six native tests passed again afterward.
+Overlap/emission and bespoke character-art qualification remain explicit gaps.
+
 ## Playability/HUD follow-up
 
 - Rebuilt HUD around legible, scalable survival/objective/ability cards; compass

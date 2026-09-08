@@ -173,12 +173,12 @@ void AShadowEnemy::ConfigureArchetype(EShadowEnemyArchetype NewArchetype)
     switch (Archetype)
     {
     case EShadowEnemyArchetype::CorruptionSovereign:
-        MaxHealth = 260.0f;
-        ContactDamage = 24.0f;
+        MaxHealth = 1100.0f;
+        ContactDamage = 28.0f;
         AttackRange = 315.0f;
-        AttackCooldown = 4.2f;
+        AttackCooldown = 2.0f;
         AttackWindupSeconds = 1.22f;
-        GetCharacterMovement()->MaxWalkSpeed = 168.0f;
+        GetCharacterMovement()->MaxWalkSpeed = 270.0f;
         BaseShadowColor = FLinearColor(0.055f, 0.0f, 0.105f);
         TellColor = FLinearColor(1.0f, 0.04f, 0.38f);
         BurstColor = FLinearColor(1.0f, 0.30f, 0.95f);
@@ -199,7 +199,7 @@ void AShadowEnemy::ConfigureArchetype(EShadowEnemyArchetype NewArchetype)
     case EShadowEnemyArchetype::ShadowImp:
     default:
         MaxHealth = 55.0f;
-        ContactDamage = 7.0f;
+        ContactDamage = 10.0f;
         AttackRange = 165.0f;
         AttackCooldown = 2.25f;
         AttackWindupSeconds = 0.48f;
@@ -346,7 +346,9 @@ float AShadowEnemy::TakeDamage(float DamageAmount, FDamageEvent const& DamageEve
         return 0.0f;
     }
 
-    const float AppliedDamage = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
+    const float Multiplier = Archetype == EShadowEnemyArchetype::CorruptionSovereign
+        ? LightWarriorCombat::SovereignDamageMultiplier(bAttackWindingUp, IsRecovering()) : 1.0f;
+    const float AppliedDamage = Super::TakeDamage(DamageAmount * Multiplier, DamageEvent, EventInstigator, DamageCauser);
     Health -= AppliedDamage;
     PulseHitFeedback(0.22f);
 
@@ -373,14 +375,16 @@ void AShadowEnemy::EnterSovereignPhaseTwo()
     if (UCharacterMovementComponent* Movement = GetCharacterMovement())
     {
         Movement->StopMovementImmediately();
-        Movement->MaxWalkSpeed = 245.0f; // enraged: faster than phase 1's 168
+        Movement->MaxWalkSpeed = 310.0f;
     }
     bAttackWindingUp = false;
     AttackWindupRemaining = 0.0f;
     AttackCooldownRemaining = 1.4f; // the pause IS the tell window
-    AttackCooldown = 2.6f;          // then attacks come faster
-    AttackWindupSeconds = 0.85f;
-    ContactDamage = 30.0f;
+    AttackCooldown = 1.65f;
+    AttackWindupSeconds = 1.05f;
+    AttackRange = 430.0f; // complete visible footprint of the phase-two slam
+    ContactDamage = 36.0f;
+    BeginPressurePreview(1.4f);
 
     // Phase 2 tell reads differently on purpose: white-violet instead of pink.
     TellColor = FLinearColor(0.92f, 0.80f, 1.0f);
@@ -457,7 +461,7 @@ void AShadowEnemy::StartEnemyDeath()
 
 void AShadowEnemy::ReactToWeaponHit(const FVector& FromLocation)
 {
-    if (bDying)
+    if (bDying || Archetype == EShadowEnemyArchetype::CorruptionSovereign)
     {
         return;
     }
@@ -549,9 +553,8 @@ void AShadowEnemy::FinishAttack(ALightWarriorCharacter* Player)
     }
     UE_LOG(LogTemp, Display, TEXT("LW_ENEMY_RESOLVE enemy=%s hit=%d recovery=%.2f"), *GetName(), bConnected ? 1 : 0, AttackCooldown);
 
-    // Enraged Sovereign: every strike also detonates a corruption shockwave
-    // around the boss, so staying close costs extra unless the player dashes
-    // out during the (white-violet) tell.
+    // Visual only. The visible disc, wall test and single damage event above
+    // also own phase two; no hidden secondary shockwave damage volume.
     if (Archetype == EShadowEnemyArchetype::CorruptionSovereign && SovereignPhase >= 2)
     {
         FLightWarriorVfx::SpawnAt(GetWorld(), TEXT("/Game/LightWarrior/VFX/NS_LW_CircleExpansion.NS_LW_CircleExpansion"), GetActorLocation() + FVector(0.0f, 0.0f, 30.0f), 1.5f);
@@ -559,18 +562,6 @@ void AShadowEnemy::FinishAttack(ALightWarriorCharacter* Player)
         {
             ShadowLight->SetLightColor(FLinearColor(0.92f, 0.70f, 1.0f));
             ShadowLight->SetIntensity(0.14f * (34000.0f));
-        }
-        if (Player)
-        {
-            const float ShockwaveRange = 430.0f;
-            if (FVector::Dist2D(Player->GetActorLocation(), GetActorLocation()) <= ShockwaveRange)
-            {
-                if (UGameplayStatics::ApplyDamage(Player, 14.0f, GetController(), this, UDamageType::StaticClass()) > 0.0f)
-                {
-                    const FVector Away = (Player->GetActorLocation() - GetActorLocation()).GetSafeNormal2D();
-                    Player->LaunchCharacter(Away * 620.0f + FVector(0.0f, 0.0f, 160.0f), true, true);
-                }
-            }
         }
         UE_LOG(LogTemp, Display, TEXT("LW_SOVEREIGN_SHOCKWAVE phase=2"));
     }
@@ -924,7 +915,8 @@ void AShadowEnemy::ApplyArchetypeVisuals()
 
 void AShadowEnemy::ApplySkeletalArchetype()
 {
-    // The Corruption Sovereign has no rig yet and keeps its blockout build.
+    // Reuse the repaired heavy rig for a coherent animated boss candidate.
+    // The old unrigged Sovereign assembly remains available, never deleted.
     const TCHAR* CharacterName = nullptr;
     switch (Archetype)
     {
@@ -932,6 +924,7 @@ void AShadowEnemy::ApplySkeletalArchetype()
         CharacterName = TEXT("ShadowImp");
         break;
     case EShadowEnemyArchetype::Berserker:
+    case EShadowEnemyArchetype::CorruptionSovereign:
         CharacterName = TEXT("Berserker");
         break;
     default:
@@ -947,6 +940,7 @@ void AShadowEnemy::ApplySkeletalArchetype()
 
     bUsingSkeletalEnemy = true;
     GetMesh()->SetSkeletalMesh(SkelMesh);
+    GetMesh()->SetRelativeScale3D(FVector(Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 1.45f : 1.0f));
     GetMesh()->SetRelativeLocation(FVector(0.0f, 0.0f, -88.0f));
     GetMesh()->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
     GetMesh()->SetAnimationMode(EAnimationMode::AnimationSingleNode);

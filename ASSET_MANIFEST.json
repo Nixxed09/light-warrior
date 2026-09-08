@@ -1,6 +1,22 @@
 {
     "schema_version": "1.0",
     "game_id": "light-warrior",
+    "sanctuary_boss_rig_candidate": {
+        "status": "builder_inspected_animated_reuse_candidate_not_final_art",
+        "evidence": "captures/ue-loop/sanctuary-boss-rig-final-20260907-214356-boss-tell.png",
+        "source": "/Game/LightWarrior/CharactersDimensionRepair/Berserker/SK_LW_Berserker",
+        "origin": "reuse of existing project-generated rig and animations; 1.45x visual scale",
+        "preservation": "original Sovereign mesh parts retained but hidden at runtime; no bespoke production-boss art claim"
+    },
+    "sanctuary_material_candidate": {
+        "status": "imported_builder_inspected_in_game_human_art_review_pending",
+        "source": "assets/generated/textures/sanctuary-slate-v1.png",
+        "origin": "original generated raster using built-in imagegen; prompt in docs/SANCTUARY_MISSION.md",
+        "source_sha256": "6eeef61b54e8f1b4c52cb858004335e66d55c9f94fda0998b116060ae99e72bf",
+        "evidence": "captures/ue-loop/sanctuary-texture-combat-20260907-213406.png",
+        "ue5_path": "/Game/LightWarrior/Materials/Sanctuary",
+        "preservation": "new materials and pre-sanctuary map checkpoint; retain all old assets"
+    },
     "hud_playability_candidate": {
         "status": "implemented_builder_inspected_720p_1080p_human_review_pending",
         "source": "engine/Source/LightWarrior/Private/LightWarriorHUD.cpp",

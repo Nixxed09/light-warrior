@@ -46,6 +46,9 @@ public:
     bool IsAttackWindingUp() const { return bAttackWindingUp; }
     float GetAttackWindupRemaining() const { return AttackWindupRemaining; }
     float GetAttackRadius() const { return AttackRange; }
+    float GetHealthPercent() const { return FMath::Clamp(Health / FMath::Max(1.0f, MaxHealth), 0.0f, 1.0f); }
+    bool IsRecovering() const { return !bAttackWindingUp && AttackCooldownRemaining > 0.0f && !bPressurePreviewActive; }
+    bool IsAwakening() const { return bPressurePreviewActive; }
 
     // Weapon-hit reaction: knockback away from the striker plus a short flinch.
     void ReactToWeaponHit(const FVector& FromLocation);

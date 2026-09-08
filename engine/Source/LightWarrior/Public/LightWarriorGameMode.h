@@ -65,6 +65,7 @@ public:
 
     UFUNCTION(BlueprintPure, Category = "Light Warrior|Objectives")
     int32 GetActiveFinalWaveEnemies() const;
+    AShadowEnemy* GetSanctuaryBoss() const { return SanctuaryBoss.Get(); }
 
     // Enemy/wave spawning surface used by gameplay and the automation driver.
     AShadowEnemy* SpawnPressureEnemy(const FVector& SpawnLocation, const TCHAR* LabelPrefix, int32 Index, EShadowEnemyArchetype Archetype = EShadowEnemyArchetype::ShadowImp);
@@ -87,7 +88,7 @@ public:
 
 protected:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Run")
-    float RunDurationSeconds = 180.0f;
+    float RunDurationSeconds = 240.0f;
 
     // Editor override to bypass the title screen entirely. Automation and the
     // retry flow decide auto-start on their own in BeginPlay.
@@ -113,16 +114,16 @@ protected:
     int32 PurifiedLightWells = 0;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Objectives")
-    float FinalWaveDurationSeconds = 68.0f;
+    float FinalWaveDurationSeconds = 100.0f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Objectives")
-    int32 FinalWaveImpCount = 5;
+    int32 FinalWaveImpCount = 2;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Objectives")
-    int32 FinalWaveBerserkerCount = 2;
+    int32 FinalWaveBerserkerCount = 1;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Objectives")
-    float FinalWaveEntryPreviewSeconds = 7.5f;
+    float FinalWaveEntryPreviewSeconds = 0.8f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Light Warrior|Arena")
     bool bSpawnOpeningEnemies = true;
@@ -152,6 +153,9 @@ private:
 
     TSet<TWeakObjectPtr<class ALightWell>> LightWellsWithPressure;
     TSet<TWeakObjectPtr<AShadowEnemy>> ActiveFinalWaveEnemies;
+    TWeakObjectPtr<AShadowEnemy> SanctuaryBoss;
+    bool bBossSpawned = false;
+    bool bPhaseTwoReinforcements = false;
     bool bTempleUnlocked = false;
     bool bFinalWaveStarted = false;
     bool bFinalWaveCleared = false;

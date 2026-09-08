@@ -128,4 +128,20 @@ bool FLWQuickstepTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("Unobstructed distance is 2.8m, not unbounded launch slide"), FMath::Abs(Distance - 280.0f) < 0.1f);
     return true;
 }
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLWSanctuaryRulesTest, "LightWarrior.Combat.SanctuaryBossRules",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FLWSanctuaryRulesTest::RunTest(const FString& Parameters)
+{
+    using namespace LightWarriorCombat;
+    TestFalse(TEXT("Surviving boss or guard prevents victory"), SanctuaryCleared(1, true));
+    TestFalse(TEXT("Failed boss spawn never awards free victory"), SanctuaryCleared(0, false));
+    TestTrue(TEXT("Defeated boss and guards reclaim sanctuary"), SanctuaryCleared(0, true));
+    TestEqual(TEXT("Windup armour is bounded"), SovereignDamageMultiplier(true, false), 0.65f);
+    TestEqual(TEXT("Recovery rewards aggression"), SovereignDamageMultiplier(false, true), 1.25f);
+    TestEqual(TEXT("Neutral damage unchanged"), SovereignDamageMultiplier(false, false), 1.0f);
+    TestTrue(TEXT("Phase-two slam inside visible footprint"), InAttackDisc(FVector::ZeroVector, FVector(430, 0, 0), 430, 0));
+    TestFalse(TEXT("No invisible damage outside phase-two footprint"), InAttackDisc(FVector::ZeroVector, FVector(431, 0, 0), 430, 0));
+    return true;
+}
 #endif

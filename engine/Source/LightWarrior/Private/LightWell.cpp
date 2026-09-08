@@ -24,7 +24,7 @@ void ApplyLightWellMeshColor(UStaticMeshComponent* MeshComponent, const FLinearC
     // entire fluorescent boulder. Keep its new authored rough stone material.
     if (MeshComponent && MeshComponent->GetName() == TEXT("WellMesh"))
     {
-        if (UMaterialInterface* Stone = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/LightWarrior/Materials/KnightLook/M_KnightRuin.M_KnightRuin")))
+        if (UMaterialInterface* Stone = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/LightWarrior/Materials/Sanctuary/M_SanctuaryLimestone.M_SanctuaryLimestone")))
         {
             for (int32 Index = 0; Index < MeshComponent->GetNumMaterials(); ++Index) MeshComponent->SetMaterial(Index, Stone);
             return;
@@ -184,8 +184,22 @@ void ALightWell::Tick(float DeltaSeconds)
 
     if (bPlayerInside)
     {
+        if (GetWorld()->GetTimeSeconds() >= NextContestCheck)
+        {
+            NextContestCheck = GetWorld()->GetTimeSeconds() + 0.20f;
+            const bool bPrevious = bContested;
+            bContested = false;
+            for (TActorIterator<AShadowEnemy> It(GetWorld()); It; ++It)
+            {
+                if (!It->IsDying() && FVector::DistSquared2D(It->GetActorLocation(), GetActorLocation()) < FMath::Square(PurificationRadius)
+                    && FMath::Abs(It->GetActorLocation().Z - GetActorLocation().Z) < 240.0f)
+                { bContested = true; break; }
+            }
+            if (bPrevious != bContested)
+                UE_LOG(LogTemp, Display, TEXT("LW_WELL_CONTESTED well=%s contested=%d"), *GetName(), bContested);
+        }
         TimeSincePlayerLeft = 0.0f;
-        SetPurificationProgress(PurificationProgress + DeltaSeconds);
+        if (!bContested) SetPurificationProgress(PurificationProgress + DeltaSeconds);
         RefreshWellVisuals();
 
         if (PurificationProgress >= PurificationSeconds)

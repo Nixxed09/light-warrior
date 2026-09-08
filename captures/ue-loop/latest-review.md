@@ -1,6 +1,6 @@
 # Light Warrior UE Loop Review
 
-Generated: 2026-09-07 20:58:40
+Generated: 2026-09-07 21:45:45
 Scenario: normal-input
 Evidence class: normal_input
 Quality: boots=pass; normal play / visual / feel / performance / player validation = unknown.
@@ -9,13 +9,13 @@ Fixture limits:
 
 ## Evidence
 
-- Screenshot: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\hud-clean-combat-final-20260907-205806.png
+- Screenshot: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\sanctuary-boss-rig-final-20260907-214356.png
 - Screenshot exists: True
-- Exit code: 1
-- Log: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\hud-clean-combat-final-20260907-205806.log
-- Summary: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\hud-clean-combat-final-20260907-205806.json
-- Evidence JSON: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\hud-clean-combat-final-20260907-205806-evidence.json
-- Input transcript: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\hud-clean-combat-final-20260907-205806-input-transcript.json
+- Exit code: 0
+- Log: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\sanctuary-boss-rig-final-20260907-214356.log
+- Summary: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\sanctuary-boss-rig-final-20260907-214356.json
+- Evidence JSON: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\sanctuary-boss-rig-final-20260907-214356-evidence.json
+- Input transcript: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\sanctuary-boss-rig-final-20260907-214356-input-transcript.json
 
 ## Measurements
 
@@ -31,11 +31,11 @@ Fixture limits:
 - Combat gates started: 0
 - Combat gates completed: 0
 - Combat gate requirement met: True
-- Shard pickups: 2
+- Shard pickups: 11
 - Temple offering spent: False
-- Final-wave Sovereign spawns: 0
+- Final-wave Sovereign spawns: 1
 - Start tutorial dressing spawned: False
-- Victory field payoff spawned: False
+- Victory field payoff spawned: True
 - Resource requirement met: True
 - Final Light: 
 - Final Courage: 
@@ -52,10 +52,10 @@ Fixture limits:
 - Input offering actions: 0
 - Input survival actions: 0
 - Input requirement met: True
-- Input transcript actions: 15
+- Input transcript actions: 149
 - Input transcript written: True
 - Input transcript requirement met: True
-- Locator targets: LIGHT
+- Locator targets: DAWN, SPIRE, ASH, TEMPLE
 - Locator requirement met: True
 - Failure proof triggered: False
 - Failure proof completed: False

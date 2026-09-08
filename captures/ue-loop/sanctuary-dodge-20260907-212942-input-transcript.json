@@ -1,0 +1,256 @@
+[
+    {
+        "action":  "recording_started",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=0.00, Z=140.00)",
+                        "time":  0
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION recording_started time=0.00 location=V(X=-420.00, Y=0.00, Z=140.00)"
+    },
+    {
+        "action":  "move",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=0.00, Z=30.25)",
+                        "time":  1.01,
+                        "axis":  "forward",
+                        "value":  1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION move time=1.01 location=V(X=-420.00, Y=0.00, Z=30.25) axis=forward value=1.00"
+    },
+    {
+        "action":  "move",
+        "details":  {
+                        "location":  "V(X=-420.00, Y=169.09, Z=30.25)",
+                        "time":  1.36,
+                        "axis":  "forward",
+                        "value":  1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION move time=1.36 location=V(X=-420.00, Y=169.09, Z=30.25) axis=forward value=1.00"
+    },
+    {
+        "action":  "move",
+        "details":  {
+                        "location":  "V(X=-423.96, Y=380.41, Z=30.25)",
+                        "time":  1.71,
+                        "axis":  "forward",
+                        "value":  1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION move time=1.71 location=V(X=-423.96, Y=380.41, Z=30.25) axis=forward value=1.00"
+    },
+    {
+        "action":  "move",
+        "details":  {
+                        "location":  "V(X=-458.40, Y=454.72, Z=30.25)",
+                        "time":  2.24,
+                        "axis":  "forward",
+                        "value":  1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION move time=2.24 location=V(X=-458.40, Y=454.72, Z=30.25) axis=forward value=1.00"
+    },
+    {
+        "action":  "move",
+        "details":  {
+                        "location":  "V(X=-585.71, Y=860.62, Z=30.25)",
+                        "time":  2.6,
+                        "axis":  "forward",
+                        "value":  1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION move time=2.60 location=V(X=-585.71, Y=860.62, Z=30.25) axis=forward value=1.00"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "location":  "V(X=-621.81, Y=896.98, Z=30.25)",
+                        "time":  2.69
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION light_strike time=2.69 location=V(X=-621.81, Y=896.98, Z=30.25)"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "location":  "V(X=-637.15, Y=912.37, Z=30.25)",
+                        "time":  3.29
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION light_strike time=3.29 location=V(X=-637.15, Y=912.37, Z=30.25)"
+    },
+    {
+        "action":  "dash",
+        "details":  {
+                        "location":  "V(X=-637.15, Y=912.37, Z=30.25)",
+                        "time":  3.75
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION dash time=3.75 location=V(X=-637.15, Y=912.37, Z=30.25)"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "location":  "V(X=-861.19, Y=911.69, Z=30.25)",
+                        "time":  3.94
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION light_strike time=3.94 location=V(X=-861.19, Y=911.69, Z=30.25)"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "location":  "V(X=-861.19, Y=911.69, Z=30.25)",
+                        "time":  4.5
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION light_strike time=4.50 location=V(X=-861.19, Y=911.69, Z=30.25)"
+    },
+    {
+        "action":  "move",
+        "details":  {
+                        "location":  "V(X=-861.19, Y=911.69, Z=30.25)",
+                        "time":  4.91,
+                        "axis":  "right",
+                        "value":  -1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION move time=4.91 location=V(X=-861.19, Y=911.69, Z=30.25) axis=right value=-1.00"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "location":  "V(X=-802.28, Y=911.69, Z=30.25)",
+                        "time":  5.1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION light_strike time=5.10 location=V(X=-802.28, Y=911.69, Z=30.25)"
+    },
+    {
+        "action":  "move",
+        "details":  {
+                        "location":  "V(X=-796.76, Y=911.69, Z=30.25)",
+                        "time":  5.31,
+                        "axis":  "forward",
+                        "value":  -1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION move time=5.31 location=V(X=-796.76, Y=911.69, Z=30.25) axis=forward value=-1.00"
+    },
+    {
+        "action":  "dash",
+        "details":  {
+                        "location":  "V(X=-752.57, Y=887.90, Z=30.25)",
+                        "time":  5.67
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION dash time=5.67 location=V(X=-752.57, Y=887.90, Z=30.25)"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "location":  "V(X=-626.35, Y=925.81, Z=30.25)",
+                        "time":  6.3
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION light_strike time=6.30 location=V(X=-626.35, Y=925.81, Z=30.25)"
+    },
+    {
+        "action":  "dash",
+        "details":  {
+                        "location":  "V(X=-626.35, Y=925.81, Z=30.25)",
+                        "time":  6.6
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION dash time=6.60 location=V(X=-626.35, Y=925.81, Z=30.25)"
+    },
+    {
+        "action":  "move",
+        "details":  {
+                        "location":  "V(X=-579.50, Y=907.04, Z=30.25)",
+                        "time":  6.63,
+                        "axis":  "forward",
+                        "value":  1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION move time=6.63 location=V(X=-579.50, Y=907.04, Z=30.25) axis=forward value=1.00"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "location":  "V(X=-570.18, Y=920.42, Z=30.25)",
+                        "time":  6.9
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION light_strike time=6.90 location=V(X=-570.18, Y=920.42, Z=30.25)"
+    },
+    {
+        "action":  "move",
+        "details":  {
+                        "location":  "V(X=-570.18, Y=920.42, Z=30.25)",
+                        "time":  7.02,
+                        "axis":  "forward",
+                        "value":  1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION move time=7.02 location=V(X=-570.18, Y=920.42, Z=30.25) axis=forward value=1.00"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "location":  "V(X=-590.00, Y=940.24, Z=30.25)",
+                        "time":  7.5
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION light_strike time=7.50 location=V(X=-590.00, Y=940.24, Z=30.25)"
+    },
+    {
+        "action":  "move",
+        "details":  {
+                        "location":  "V(X=-590.00, Y=940.24, Z=30.25)",
+                        "time":  7.7,
+                        "axis":  "forward",
+                        "value":  -1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION move time=7.70 location=V(X=-590.00, Y=940.24, Z=30.25) axis=forward value=-1.00"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "location":  "V(X=-630.89, Y=899.36, Z=30.25)",
+                        "time":  8.1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION light_strike time=8.10 location=V(X=-630.89, Y=899.36, Z=30.25)"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "location":  "V(X=-630.89, Y=899.36, Z=30.25)",
+                        "time":  8.83
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION light_strike time=8.83 location=V(X=-630.89, Y=899.36, Z=30.25)"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "location":  "V(X=-630.89, Y=899.36, Z=30.25)",
+                        "time":  9.43
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION light_strike time=9.43 location=V(X=-630.89, Y=899.36, Z=30.25)"
+    },
+    {
+        "action":  "dash",
+        "details":  {
+                        "location":  "V(X=-630.89, Y=899.36, Z=30.25)",
+                        "time":  9.65
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION dash time=9.65 location=V(X=-630.89, Y=899.36, Z=30.25)"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "location":  "V(X=-928.11, Y=990.90, Z=30.25)",
+                        "time":  10.18
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION light_strike time=10.18 location=V(X=-928.11, Y=990.90, Z=30.25)"
+    },
+    {
+        "action":  "move",
+        "details":  {
+                        "location":  "V(X=-928.11, Y=990.90, Z=30.25)",
+                        "time":  10.67,
+                        "axis":  "forward",
+                        "value":  -1
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION move time=10.67 location=V(X=-928.11, Y=990.90, Z=30.25) axis=forward value=-1.00"
+    },
+    {
+        "action":  "light_strike",
+        "details":  {
+                        "location":  "V(X=-907.88, Y=970.67, Z=30.25)",
+                        "time":  10.78
+                    },
+        "source":  "LW_PLAYER_INPUT_ACTION light_strike time=10.78 location=V(X=-907.88, Y=970.67, Z=30.25)"
+    }
+]

@@ -87,7 +87,9 @@ void ULightWarriorShellWidget::BuildContent()
     case ELightWarriorShellScreen::Title:
         AddText(TEXT("LIGHT WARRIOR"), 52, GoldText, true, 0.0f);
         AddText(TEXT("Bravery expands the light."), 20, CyanText, false, 10.0f);
-        AddText(TEXT("Restore the three Light Wells, claim the Thunder Hammer, and hold the node."), 15, BodyText, false, 18.0f);
+        AddText(TEXT("Reclaim the Sanctuary"), 22, GoldText, false, 16.0f);
+        AddText(TEXT("Clear three contested wells. Claim the Thunder Hammer. Defeat the Sovereign."), 15, BodyText, false, 12.0f);
+        AddText(TEXT("Shadows inside a well stop restoration. Dodge the boss's slam, then strike while it is exposed."), 14, BodyText, false, 10.0f);
         PrimaryAction = TEXT("Play");
         SecondaryAction = TEXT("Settings");
         TertiaryAction = TEXT("Quit");
@@ -131,8 +133,8 @@ void ULightWarriorShellWidget::BuildContent()
     }
 
     case ELightWarriorShellScreen::ResultVictory:
-        AddText(TEXT("NODE RESTORED"), 48, GoldText, true, 0.0f);
-        AddText(TEXT("Your bravery expanded the light."), 18, CyanText, false, 10.0f);
+        AddText(TEXT("SANCTUARY RECLAIMED"), 44, GoldText, true, 0.0f);
+        AddText(TEXT("The Sovereign has fallen. Light flows through the node again."), 18, CyanText, false, 10.0f);
         if (!StatsLine.IsEmpty())
         {
             AddText(StatsLine, 16, BodyText, false, 14.0f);

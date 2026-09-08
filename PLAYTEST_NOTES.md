@@ -1,5 +1,14 @@
 # Playtest Notes
 
+## Sanctuary encounters and boss candidate
+
+See `docs/SANCTUARY_MISSION.md`. Initial static non-dodging bot lost at well two;
+updated defender-approach/dodge bot completed all three encounters and the two-phase
+boss in about 59 seconds with 170 health. Real input events, not forced kills.
+Paving and worn architecture inspected in actual gameplay after rejecting/fixing
+a failed material graph. This remains one improved arena mission, not a campaign;
+human challenge/fun and final character art are not approved by these bot checks.
+
 ## Playability/HUD follow-up
 
 Owner requested play, optimization and overall gameplay/HUD improvement.
