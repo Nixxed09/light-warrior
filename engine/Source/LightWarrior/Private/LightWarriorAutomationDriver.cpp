@@ -13,6 +13,7 @@
 #include "Engine/StaticMeshActor.h"
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "LightWarriorCharacter.h"
+#include "HealingPickup.h"
 #include "LightWarriorPersistenceSubsystem.h"
 #include "LightWarriorProgressionComponent.h"
 #include "LightWarriorRunFlowSubsystem.h"
@@ -294,6 +295,10 @@ void ULightWarriorAutomationDriver::ConfigureFromCommandLine()
         }
         // Post-retry world: the standard -LWShot/-LWQuitDelay timers document
         // the retried run and end the session.
+    }
+    else if (AutomationScenario.Equals(TEXT("campaign-shell-proof"), ESearchCase::IgnoreCase))
+    {
+        StartCampaignShellProof();
     }
     else if (AutomationScenario.Equals(TEXT("settings-proof"), ESearchCase::IgnoreCase))
     {
@@ -885,6 +890,90 @@ void ULightWarriorAutomationDriver::StartUIShellProof()
             Shell->AutomationClickRetry();
         }
     });
+}
+
+void ULightWarriorAutomationDriver::StartCampaignShellProof()
+{
+    // Disclosed UI fixture: real shell callbacks and map travel, staged result
+    // states. This is NOT normal-input combat or victory evidence.
+    auto* Flow = GetWorld()->GetGameInstance()->GetSubsystem<ULightWarriorRunFlowSubsystem>();
+    if (!Flow) return;
+    const int32 Stage = Flow->GetCampaignProofStage();
+    TWeakObjectPtr<ULightWarriorAutomationDriver> WeakThis(this);
+    auto After = [WeakThis](float Delay, TFunction<void(ULightWarriorAutomationDriver&)> Step)
+    {
+        FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([WeakThis, Step](float)
+        {
+            if (auto* Driver = WeakThis.Get()) Step(*Driver);
+            return false;
+        }), Delay);
+    };
+    auto Action = [](ULightWarriorAutomationDriver& D, const TCHAR* Name, int32 NextStage = -1)
+    {
+        if (NextStage >= 0) D.GetWorld()->GetGameInstance()->GetSubsystem<ULightWarriorRunFlowSubsystem>()->SetCampaignProofStage(NextStage);
+        D.GetWorld()->GetSubsystem<ULightWarriorShellSubsystem>()->HandleShellAction(Name);
+    };
+    auto Shot = [](ULightWarriorAutomationDriver& D, const TCHAR* Suffix)
+    {
+        FScreenshotRequest::RequestScreenshot(FPaths::Combine(FPaths::GetPath(D.AutomationScreenshotPath), FPaths::GetBaseFilename(D.AutomationScreenshotPath) + Suffix + TEXT(".png")), true, false);
+    };
+    auto Check = [](ULightWarriorAutomationDriver& D, int32 Arena)
+    {
+        int32 Supplies = 0;
+        for (TActorIterator<AHealingPickup> It(D.GetWorld()); It; ++It) if (!It->IsCollected()) ++Supplies;
+        const auto* Mode = D.GetLightWarriorGameMode();
+        const auto* Hero = D.GetPlayerCharacter();
+        if (!Mode || !Hero || Mode->GetCampaignLevel() != Arena || Mode->GetRunState() != ELightWarriorRunState::Running || Supplies != 6 || Hero->GetHealth() != Hero->GetMaxHealth())
+        {
+            UE_LOG(LogTemp, Error, TEXT("LW_CAMPAIGN_SHELL_FAIL expected_arena=%d supplies=%d"), Arena, Supplies);
+        }
+        else
+        {
+            UE_LOG(LogTemp, Display, TEXT("LW_CAMPAIGN_SHELL_CHECK arena=%d running=1 full_health=1 supplies=6"), Arena);
+        }
+    };
+    UE_LOG(LogTemp, Display, TEXT("LW_CAMPAIGN_SHELL_FIXTURE stage=%d overrides=staged-results,shell-callbacks"), Stage);
+    if (Stage == 0)
+    {
+        After(1.0f, [Shot](auto& D) { Shot(D, TEXT("-title")); });
+        After(1.8f, [Action](auto& D) { Action(D, TEXT("LevelSelect")); });
+        After(3.0f, [Shot](auto& D) { Shot(D, TEXT("-picker")); });
+        After(4.0f, [Action](auto& D) { Action(D, TEXT("Arena1"), 1); });
+    }
+    else if (Stage == 1)
+    {
+        After(.4f, [Check](auto& D) { Check(D, 1); });
+        After(.6f, [Action](auto& D) { Action(D, TEXT("NextLevel")); });
+        After(.8f, [Check](auto& D) { Check(D, 1); }); // Running cannot skip arena.
+        After(1.0f, [](auto& D) { D.GetLightWarriorGameMode()->CompleteRun(true); });
+        After(4.0f, [Shot](auto& D) { Shot(D, TEXT("-next-level")); });
+        After(5.0f, [Action](auto& D) { Action(D, TEXT("NextLevel"), 2); });
+    }
+    else if (Stage == 2)
+    {
+        After(.4f, [Check](auto& D) { Check(D, 2); });
+        After(1.0f, [](auto& D) { D.GetLightWarriorGameMode()->CompleteRun(false); });
+        After(4.0f, [Shot](auto& D) { Shot(D, TEXT("-failure")); });
+        After(5.0f, [Action](auto& D) { Action(D, TEXT("Retry"), 3); });
+    }
+    else if (Stage == 3)
+    {
+        After(.4f, [Check](auto& D) { Check(D, 2); });
+        After(1.0f, [](auto& D) { D.GetLightWarriorGameMode()->CompleteRun(true); });
+        After(4.0f, [Shot](auto& D) { Shot(D, TEXT("-final-arena")); });
+        After(5.0f, [Action](auto& D) { Action(D, TEXT("NextLevel")); });
+        After(6.0f, [](auto& D)
+        {
+            if (D.GetLightWarriorGameMode()->GetCampaignLevel() != 2 || D.GetLightWarriorGameMode()->GetRunState() != ELightWarriorRunState::Victory)
+            {
+                UE_LOG(LogTemp, Error, TEXT("LW_CAMPAIGN_SHELL_FAIL final_arena_guard"));
+            }
+            else
+            {
+                UE_LOG(LogTemp, Display, TEXT("LW_CAMPAIGN_SHELL_COMPLETE select=1 next=1 retry=1 final_guard=1"));
+            }
+        });
+    }
 }
 
 void ULightWarriorAutomationDriver::StartSettingsProof()

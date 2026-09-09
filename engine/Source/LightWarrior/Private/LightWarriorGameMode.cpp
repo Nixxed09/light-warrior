@@ -1,5 +1,7 @@
 #include "LightWarriorGameMode.h"
 #include "LightWarriorCombatRules.h"
+#include "LightWarriorCampaign.h"
+#include "HealingPickup.h"
 
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -31,6 +33,14 @@ void ALightWarriorGameMode::BeginPlay()
 {
     Super::BeginPlay();
 
+    CampaignLevel = LightWarriorCampaign::IndexForMap(UGameplayStatics::GetCurrentLevelName(this, true));
+    AutoSpawnEnemyCount += CampaignLevel * 2;
+    FinalWaveImpCount += CampaignLevel;
+    FinalWaveBerserkerCount += CampaignLevel;
+    RunDurationSeconds += CampaignLevel * 30.0f;
+    SpawnHealingSupplies();
+    UE_LOG(LogTemp, Display, TEXT("LW_CAMPAIGN_LEVEL index=%d name=%s"), CampaignLevel, LightWarriorCampaign::Name(CampaignLevel));
+
     SpawnOpeningEnemies();
     BindLightWellObjectives();
     RemainingRunSeconds = RunDurationSeconds;
@@ -42,6 +52,7 @@ void ALightWarriorGameMode::BeginPlay()
     FString Scenario;
     FParse::Value(CommandLine, TEXT("LWScenario="), Scenario);
     const bool bShellDrivenScenario = Scenario.Equals(TEXT("ui-shell-proof"), ESearchCase::IgnoreCase)
+        || Scenario.Equals(TEXT("campaign-shell-proof"), ESearchCase::IgnoreCase)
         || Scenario.Equals(TEXT("settings-proof"), ESearchCase::IgnoreCase)
         || Scenario.Equals(TEXT("vertical-slice"), ESearchCase::IgnoreCase);
 
@@ -242,6 +253,25 @@ void ALightWarriorGameMode::SpawnOpeningEnemies()
     }
 }
 
+void ALightWarriorGameMode::SpawnHealingSupplies()
+{
+    auto Supply = [this](FVector Location, int32 Tier)
+    {
+        FTransform Transform(FRotator::ZeroRotator, Location);
+        AHealingPickup* Pickup = GetWorld()->SpawnActorDeferred<AHealingPickup>(AHealingPickup::StaticClass(), Transform, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+        if (Pickup) { Pickup->SetTier(Tier); Pickup->FinishSpawning(Transform); }
+    };
+    Supply(FVector(-420,220,0), 0);
+    for (int32 Index = 0; Index < 3; ++Index)
+    {
+        const FVector Well = LightWarriorCampaign::WellPosition(CampaignLevel, Index);
+        const FVector Inward = (-Well).GetSafeNormal2D();
+        Supply(Well + Inward * 350.0f + FVector(-Inward.Y, Inward.X, 0) * 180.0f, Index);
+    }
+    Supply(FVector(500,1700,0), 2);
+    Supply(FVector(-850,450,0), 1);
+}
+
 bool ALightWarriorGameMode::IsPlayerDefeated() const
 {
     const ALightWarriorCharacter* Character = Cast<ALightWarriorCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
@@ -299,8 +329,8 @@ void ALightWarriorGameMode::HandleLightWellPurificationStarted(ALightWell* Light
     LightWellsWithPressure.Add(LightWell);
     const int32 Stage = FMath::Clamp(LightWellsWithPressure.Num(), 1, 3);
     LightWell->SetEncounterStage(Stage);
-    SpawnLightWellPressure(LightWell, 2 + Stage, 660.0f, TEXT("LW_LightWellPressure"));
-    UE_LOG(LogTemp, Display, TEXT("LW_SANCTUARY_ENCOUNTER stage=%d defenders=%d well=%s"), Stage, 2 + Stage, *LightWell->GetName());
+    SpawnLightWellPressure(LightWell, 2 + Stage + CampaignLevel, 660.0f, TEXT("LW_LightWellPressure"));
+    UE_LOG(LogTemp, Display, TEXT("LW_SANCTUARY_ENCOUNTER stage=%d defenders=%d well=%s"), Stage, 2 + Stage + CampaignLevel, *LightWell->GetName());
 }
 
 void ALightWarriorGameMode::HandleLightWellPurified(ALightWell* LightWell)

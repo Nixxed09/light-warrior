@@ -1,5 +1,24 @@
 # Production Log
 
+## September 8 - more arenas and tiered healing (owner play pending)
+
+Added Ashen Causeway and Crown Bastion as separately authored map variants with
+relocated wells, corridor/flanking cover and increasing defender counts. Original
+Sanctuary hash preserved. Title arena picker, next-arena victory button and
+current-arena retry implemented; all maps explicitly included in cook settings.
+Six finite healing crystals per arena: two each of +25/+60/+120, with colour,
+size, labels, actual-heal HUD feedback and reused restoration audio. No changes
+to movement, attack timing, original assets or personal save format.
+
+Both new maps reached normal-input boss victories, and physical pickup logs
+confirm real collection. Nine native tests pass after fixing a test-only missing
+GameMode authority; the initial failed log is retained. A separate staged-result
+shell fixture verifies selection, progression, same-map retry with fresh supplies,
+and no advancement before victory or beyond the last arena. Builder inspected
+720p menus/boss combat and 1080p gameplay. Bot success does not certify fun,
+balance, final art, packaged release or performance. See
+`docs/CAMPAIGN_AND_HEALING.md` for evidence and reproducible commands.
+
 ## September 8 — Blender forged-art candidate (needs human review)
 
 Owner requested substantive Blender work for greater realism. Authored four new

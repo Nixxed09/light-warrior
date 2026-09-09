@@ -533,6 +533,7 @@ void ALightWarriorCharacter::BeginPlay()
 void ALightWarriorCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    HealingFeedbackRemaining = FMath::Max(0.0f, HealingFeedbackRemaining - DeltaSeconds);
 
     if (const auto* Mode = GetWorld()->GetAuthGameMode<ALightWarriorGameMode>())
     {
@@ -728,6 +729,16 @@ void ALightWarriorCharacter::GrantThunderHammer(float DurationSeconds)
         ProgressionComponent->AddResource(ELightWarriorResource::Courage, 20.0f);
         ProgressionComponent->RecordRestoration(25.0f);
     }
+}
+
+float ALightWarriorCharacter::RestoreHealth(float Amount)
+{
+    if (!FMath::IsFinite(Amount) || Amount <= 0.0f || IsDefeated()) return 0.0f;
+    const float Previous = Health;
+    Health = FMath::Min(MaxHealth, Health + Amount);
+    const float Actual = Health - Previous;
+    if (Actual > 0.0f) { LastHealingAmount = Actual; HealingFeedbackRemaining = 1.8f; }
+    return Actual;
 }
 
 void ALightWarriorCharacter::TriggerLightStrike()

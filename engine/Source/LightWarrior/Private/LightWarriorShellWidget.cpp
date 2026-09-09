@@ -11,6 +11,8 @@
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
 #include "LightWarriorShellSubsystem.h"
+#include "LightWarriorCampaign.h"
+#include "Kismet/GameplayStatics.h"
 
 namespace
 {
@@ -87,15 +89,32 @@ void ULightWarriorShellWidget::BuildContent()
     case ELightWarriorShellScreen::Title:
         AddText(TEXT("LIGHT WARRIOR"), 52, GoldText, true, 0.0f);
         AddText(TEXT("Bravery expands the light."), 20, CyanText, false, 10.0f);
-        AddText(TEXT("Reclaim the Sanctuary"), 22, GoldText, false, 16.0f);
+        AddText(LightWarriorCampaign::Name(LightWarriorCampaign::IndexForMap(UGameplayStatics::GetCurrentLevelName(this))), 22, GoldText, false, 16.0f);
         AddText(TEXT("Clear three contested wells. Claim the Thunder Hammer. Defeat the Sovereign."), 15, BodyText, false, 12.0f);
         AddText(TEXT("Shadows inside a well stop restoration. Dodge the boss's slam, then strike while it is exposed."), 14, BodyText, false, 10.0f);
         PrimaryAction = TEXT("Play");
         SecondaryAction = TEXT("Settings");
         TertiaryAction = TEXT("Quit");
+        QuaternaryAction = TEXT("LevelSelect");
         AddMenuButton(Menu, TEXT("BEGIN THE RUN"), PrimaryAction);
+        AddMenuButton(Menu, TEXT("CHOOSE ARENA"), QuaternaryAction);
         AddMenuButton(Menu, TEXT("SETTINGS"), SecondaryAction);
         AddMenuButton(Menu, TEXT("QUIT"), TertiaryAction);
+        break;
+
+    case ELightWarriorShellScreen::LevelSelect:
+        AddText(TEXT("CHOOSE YOUR BATTLE"), 40, GoldText, true, 0.0f);
+        AddText(TEXT("Three wells. One hammer. A Sovereign in every arena."), 17, BodyText, false, 12.0f);
+        AddText(TEXT("Walk over crystals to heal: green +25 / teal +60 / gold +120."), 16, CyanText, false, 12.0f);
+        AddText(TEXT("Full health? Supplies stay on the field until you need them."), 15, BodyText, false, 8.0f);
+        PrimaryAction = TEXT("Arena0");
+        SecondaryAction = TEXT("Arena1");
+        TertiaryAction = TEXT("Arena2");
+        QuaternaryAction = TEXT("SelectBack");
+        AddMenuButton(Menu, TEXT("1  SANCTUARY - FIRST STAND"), PrimaryAction);
+        AddMenuButton(Menu, TEXT("2  ASHEN CAUSEWAY - HARD"), SecondaryAction);
+        AddMenuButton(Menu, TEXT("3  CROWN BASTION - HARDEST"), TertiaryAction);
+        AddMenuButton(Menu, TEXT("BACK"), QuaternaryAction);
         break;
 
     case ELightWarriorShellScreen::Pause:
@@ -133,17 +152,23 @@ void ULightWarriorShellWidget::BuildContent()
     }
 
     case ELightWarriorShellScreen::ResultVictory:
-        AddText(TEXT("SANCTUARY RECLAIMED"), 44, GoldText, true, 0.0f);
+    {
+        const int32 Level = LightWarriorCampaign::IndexForMap(UGameplayStatics::GetCurrentLevelName(this));
+        const bool bHasNext = Level + 1 < LightWarriorCampaign::LevelCount;
+        AddText(FString::Printf(TEXT("%s RECLAIMED"), LightWarriorCampaign::Name(Level)), 36, GoldText, true, 0.0f);
         AddText(TEXT("The Sovereign has fallen. Light flows through the node again."), 18, CyanText, false, 10.0f);
         if (!StatsLine.IsEmpty())
         {
             AddText(StatsLine, 16, BodyText, false, 14.0f);
         }
-        PrimaryAction = TEXT("Retry");
-        SecondaryAction = TEXT("Title");
-        AddMenuButton(Menu, TEXT("RUN IT AGAIN"), PrimaryAction);
-        AddMenuButton(Menu, TEXT("BACK TO TITLE"), SecondaryAction);
+        PrimaryAction = bHasNext ? TEXT("NextLevel") : TEXT("Retry");
+        SecondaryAction = bHasNext ? TEXT("Retry") : TEXT("Title");
+        TertiaryAction = TEXT("Title");
+        AddMenuButton(Menu, bHasNext ? FString::Printf(TEXT("NEXT: %s"), LightWarriorCampaign::Name(Level + 1)) : TEXT("RUN IT AGAIN"), PrimaryAction);
+        AddMenuButton(Menu, bHasNext ? TEXT("REPLAY THIS ARENA") : TEXT("BACK TO TITLE"), SecondaryAction);
+        if (bHasNext) AddMenuButton(Menu, TEXT("BACK TO TITLE"), TertiaryAction);
         break;
+    }
 
     case ELightWarriorShellScreen::ResultFailure:
         AddText(TEXT("THE FIELD COLLAPSED"), 48, FailureText, true, 0.0f);

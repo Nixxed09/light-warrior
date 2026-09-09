@@ -5,6 +5,7 @@ param(
   [int]$ResX = 1280,
   [int]$ResY = 720,
   [string]$Scenario = "first-playable",
+  [ValidateSet('Sanctuary', 'AshenCauseway', 'CrownBastion')][string]$Arena = 'Sanctuary',
   [ValidateSet('route', 'passive', 'dodge', 'straight', 'hold')][string]$CombatProbe = 'route',
   [switch]$RecordInput,
   [switch]$Visible,
@@ -32,6 +33,7 @@ $unrealEditor = & (Join-Path $PSScriptRoot "find-unreal.ps1")
 
 $arguments = @(
   "`"$uproject`"",
+  "/Game/LightWarrior/Maps/L_LightWarrior_$(if ($Arena -eq 'Sanctuary') { 'Arena' } else { $Arena })",
   "-game",
   "-windowed",
   "-ResX=$ResX",
@@ -74,6 +76,7 @@ $summary = [pscustomobject]@{
   name = $Name
   timestamp = $timestamp
   scenario = $Scenario
+  arena = $Arena
   combat_probe = $CombatProbe
   record_input = [bool]$RecordInput
   engine_binary = $unrealEditor

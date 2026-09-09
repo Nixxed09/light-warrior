@@ -85,6 +85,12 @@ rate follows actual travel speed. Keep mouse-look sensitivity/mappings untouched
 
 ## World Direction
 
+Campaign/healing candidate: two new arena maps reuse the established slate,
+limestone and forged assets. Ashen Causeway uses broken corridor walls; Crown
+Bastion uses paired defensive pillars and wider flanking routes. Healing crystals
+use small green +25, medium teal +60 and large gold +120 silhouettes plus numeric
+labels so colour is not the only cue. Restrained glow, no blocking pickup collision.
+
 September 8 forged-art candidate: replace missing hand weapons and oversized well
 ornaments with purpose-built Blender meshes. Tapered diamond-section steel sword,
 wrapped leather grips, restrained aged-brass fittings; a compact forged war hammer

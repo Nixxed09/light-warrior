@@ -1,32 +1,32 @@
 {
     "assessment":  {
                        "schema_version":  "2.0",
-                       "created_at":  "2026-09-08T16:22:25.6308302Z",
+                       "created_at":  "2026-09-09T02:44:20.2262775Z",
                        "evidence_class":  "normal_input",
                        "source_before":  {
-                                             "revision":  "5cc1ce80d51f9114975f79366f17457d48a0d2c7",
-                                             "runtime_inputs_sha256":  "f4d596ff59aef374b66730ce042a48f2df684efdc43646c36278ac3bd268328b",
-                                             "input_files":  592,
+                                             "revision":  "b372da24f1acd8b0a973d5f010e7e71ef83e3a08",
+                                             "runtime_inputs_sha256":  "a3d9bbae08514765f7495adc8207d05e64b57a65d5ed5004f63ab479c6a94c68",
+                                             "input_files":  598,
                                              "scope":  "engine/Source, engine/Config, engine/Content, engine project, tools (includes untracked runtime inputs)"
                                          },
                        "source_after":  {
-                                            "revision":  "5cc1ce80d51f9114975f79366f17457d48a0d2c7",
-                                            "runtime_inputs_sha256":  "f4d596ff59aef374b66730ce042a48f2df684efdc43646c36278ac3bd268328b",
-                                            "input_files":  592,
+                                            "revision":  "b372da24f1acd8b0a973d5f010e7e71ef83e3a08",
+                                            "runtime_inputs_sha256":  "a3d9bbae08514765f7495adc8207d05e64b57a65d5ed5004f63ab479c6a94c68",
+                                            "input_files":  598,
                                             "scope":  "engine/Source, engine/Config, engine/Content, engine project, tools (includes untracked runtime inputs)"
                                         },
                        "source_unchanged_during_run":  true,
-                       "built_this_run":  true,
+                       "built_this_run":  false,
                        "artifacts":  [
                                          {
-                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\forged-final-mission-20260908-102039.png",
-                                             "bytes":  1784944,
-                                             "sha256":  "ea34340587454b7ce73225254bf563d670491688c52af332576f2c706f2a9b5d"
+                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\campaign-crown-release-20260908-204222.png",
+                                             "bytes":  1817229,
+                                             "sha256":  "e2391d07db252c7ebc169e35517c23ccaa375551b74255019eb1a174da613743"
                                          },
                                          {
-                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\forged-final-mission-20260908-102039.log",
-                                             "bytes":  293400,
-                                             "sha256":  "783d9f481fedb62660b4218325a464923db60cef5b22452633a02267b204d43a"
+                                             "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\campaign-crown-release-20260908-204222.log",
+                                             "bytes":  318106,
+                                             "sha256":  "dfd4f903f32691e9b04cc83645ca537edfb12c4bd050c6ac86d6cb9354156246"
                                          }
                                      ],
                        "engine_binary":  {
@@ -36,8 +36,8 @@
                                          },
                        "game_module":  {
                                            "path":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\engine\\Binaries\\Win64\\UnrealEditor-LightWarrior.dll",
-                                           "bytes":  1003520,
-                                           "sha256":  "39da738be73eb1001cfcbf236b6b5ca803f20ea489171c15309232fc8ee39f4e"
+                                           "bytes":  1055232,
+                                           "sha256":  "36af2314ae68840ac879870b13a823f48ad9819587a614a6a526cf4f7620da7b"
                                        },
                        "overrides":  [
 
@@ -68,16 +68,17 @@
                    },
     "game_id":  "light-warrior",
     "scenario":  "normal-input",
+    "arena":  "CrownBastion",
     "build":  "ue5-development-editor",
     "result":  "captured",
     "capture":  {
                     "clean_exit":  true,
                     "exit_code":  0,
-                    "input_transcript":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\forged-final-mission-20260908-102039-input-transcript.json",
-                    "screenshot":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\forged-final-mission-20260908-102039.png",
+                    "input_transcript":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\campaign-crown-release-20260908-204222-input-transcript.json",
+                    "screenshot":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\campaign-crown-release-20260908-204222.png",
                     "screenshot_exists":  true,
-                    "summary":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\forged-final-mission-20260908-102039.json",
-                    "log":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\forged-final-mission-20260908-102039.log"
+                    "summary":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\campaign-crown-release-20260908-204222.json",
+                    "log":  "D:\\Phoenix\\nix-code\\games\\light-warrior\\captures\\ue-loop\\campaign-crown-release-20260908-204222.log"
                 },
     "metrics":  {
                     "victory_field_payoff_spawned":  true,
@@ -103,11 +104,11 @@
                     "combat_gate_requirement_met":  true,
                     "final_max_health":  null,
                     "attack_tell_visible":  null,
-                    "shard_pickups":  11,
+                    "shard_pickups":  10,
                     "final_health":  null,
                     "final_aether":  null,
                     "resource_requirement_met":  true,
-                    "input_transcript_actions":  139,
+                    "input_transcript_actions":  189,
                     "raw_errors":  3,
                     "actionable_errors":  0,
                     "combat_gates_started":  0,
@@ -132,8 +133,8 @@
                     "total_damage_taken":  null,
                     "locator_targets":  [
                                             "DAWN",
-                                            "SPIRE",
                                             "ASH",
+                                            "SPIRE",
                                             "TEMPLE"
                                         ]
                 },

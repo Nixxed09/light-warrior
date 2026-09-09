@@ -3,6 +3,16 @@
   "game_id": "light-warrior",
   "tasks": [
     {
+      "id": "gameplay.campaign_healing",
+      "title": "Two new arena layouts, level selection/continuation and tiered healing",
+      "phase": "gameplay",
+      "status": "needs_review",
+      "note": "Two distinct map variants, escalating defenders, arena selection/advancement and finite healing implemented. Nine native tests pass; both new maps have normal-input victories. Shell fixture verifies select/next/retry/final guard. Owner challenge/fun and final visuals remain unapproved. See docs/CAMPAIGN_AND_HEALING.md.",
+      "expected_artifacts": ["docs/CAMPAIGN_AND_HEALING.md", "tools/ue-build-campaign.py", "captures/ue-loop"],
+      "acceptance": ["three selectable playable arenas", "victory continues to next level and failure retries current level", "25/60/120 healing clamps to max and does not consume at full health", "native regressions and real gameplay captures"],
+      "qa": ["native_automation", "normal_input", "visual_review"]
+    },
+    {
       "id": "asset.forged_blender",
       "title": "Blender forged weapons and stone reliquary with baked PBR materials",
       "phase": "art",

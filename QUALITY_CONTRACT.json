@@ -8,9 +8,10 @@
   "verify_command": ".\\tools\\test-ue-evidence.ps1; .\\tools\\ue-build.ps1",
   "capture_command": ".\\tools\\ue-loop.ps1 -Name combat-route -Scenario normal-input -CombatProbe route -ShotDelaySeconds 60; .\\tools\\ue-loop.ps1 -Name combat-dodge -Scenario normal-input -CombatProbe dodge -ShotDelaySeconds 60",
   "next_task": {
-    "id": "asset.forged_blender",
-    "outcome": "Build original Blender weapons/reliquary, bake PBR atlases and verify real hand attachments, imported scale and actual sanctuary gameplay; see docs/FORGED_BLENDER_PASS.md. Preserve existing controls and mission rules.",
+    "id": "gameplay.campaign_healing",
+    "outcome": "Add two selectable arena variants with different routes/cover, escalating defenders, victory advancement and 25/60/120 health supplies; see docs/CAMPAIGN_AND_HEALING.md. Preserve controls, original arena and personal save format. Earlier forged-art criteria remain regression coverage, not renewed art approval.",
     "read_files": [
+      "docs/CAMPAIGN_AND_HEALING.md",
       "docs/FORGED_BLENDER_PASS.md",
       "docs/SANCTUARY_MISSION.md",
       "docs/PLAYABILITY_HUD_PASS.md",
@@ -23,6 +24,17 @@
       "tools/ue-knight-look.py"
     ],
     "edit_files": [
+      "docs/CAMPAIGN_AND_HEALING.md",
+      "tools/ue-build-campaign.py",
+      "engine/Source/LightWarrior/Public/LightWarriorCampaign.h",
+      "engine/Source/LightWarrior/Public/HealingPickup.h",
+      "engine/Source/LightWarrior/Private/HealingPickup.cpp",
+      "engine/Source/LightWarrior/Public/LightWarriorShellSubsystem.h",
+      "engine/Source/LightWarrior/Private/LightWarriorShellSubsystem.cpp",
+      "engine/Source/LightWarrior/Public/LightWarriorShellWidget.h",
+      "engine/Source/LightWarrior/Private/LightWarriorShellWidget.cpp",
+      "engine/Content/LightWarrior/Maps/L_LightWarrior_AshenCauseway.umap",
+      "engine/Content/LightWarrior/Maps/L_LightWarrior_CrownBastion.umap",
       "docs/FORGED_BLENDER_PASS.md",
       "tools/blender/build_forged_assets.py",
       "tools/ue-import-forged.py",
@@ -71,6 +83,9 @@
       "docs/PLAYABILITY_HUD_PASS.md"
     ],
     "acceptance": [
+      "Three arenas selectable from title; victory advances to next arena and retry reloads the current arena.",
+      "Heals restore 25/60/120, clamp at maximum, cannot resurrect or double-collect, and are not consumed at full health; label and HUD display actual amounts.",
+      "New arena maps preserve the original and have traversable routes; actual-input playtests disclose outcomes, not assumed fun or final visual approval.",
       "Four original editable Blender assets, FBX exports, base colour/roughness/metallic/normal maps and source previews; source renders are not gameplay acceptance.",
       "UE import checks actual centimetre bounds, normal convention and PBR graph connections; weapons follow the animated right hand and swap with earned power.",
       "Enemies reach attack range; every expired windup resolves hit or miss and permits later pursuit.",
@@ -88,7 +103,7 @@
       "Production engine/root",
       "Existing input mappings",
       "Save format or personal saves",
-      "Additional temples or meta-progression beyond the requested first sanctuary mission",
+      "Save-based unlocks, ally AI or meta-progression beyond the three requested arena variants",
       "Preserved original assets and authored arena placements"
     ]
   }

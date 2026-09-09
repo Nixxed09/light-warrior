@@ -18,7 +18,8 @@ enum class ELightWarriorShellScreen : uint8
     Pause,
     ResultVictory,
     ResultFailure,
-    Settings
+    Settings,
+    LevelSelect
 };
 
 // Full-screen menu widget built entirely in C++ (no Blueprint asset needed).

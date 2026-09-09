@@ -45,6 +45,7 @@ private:
     void StartAutomationFirstTempleRunRouteProof();
     void StartAutomationFirstTempleRunPacedProof();
     void StartUIShellProof();
+    void StartCampaignShellProof();
     void StartSettingsProof();
     void StartInputProof();
     void UpdateAutomationRoute(float DeltaSeconds);
@@ -101,4 +102,3 @@ private:
 
     TSet<TWeakObjectPtr<AShadowEnemy>> ActiveAutomationCombatGateEnemies;
 };
-

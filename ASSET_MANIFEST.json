@@ -1,6 +1,13 @@
 {
     "schema_version": "1.0",
     "game_id": "light-warrior",
+    "campaign_healing_candidate": {
+        "status": "implemented_builder_inspected_owner_play_pending",
+        "origin": "reuse of original project stone architecture and forged crystal; native numeric healing labels",
+        "maps": ["L_LightWarrior_AshenCauseway", "L_LightWarrior_CrownBastion"],
+        "builder": "tools/ue-build-campaign.py",
+        "preservation": "original arena unchanged; only new map packages receive layout edits"
+    },
     "forged_blender_candidate": {
         "status": "imported_builder_inspected_human_art_review_pending",
         "source": "assets/generated/forged-v1",

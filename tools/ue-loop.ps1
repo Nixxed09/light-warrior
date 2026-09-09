@@ -1,6 +1,7 @@
 param(
   [string]$Name = "iteration",
   [string]$Scenario = "first-playable",
+  [ValidateSet('Sanctuary', 'AshenCauseway', 'CrownBastion')][string]$Arena = 'Sanctuary',
   [ValidateSet('route', 'passive', 'dodge', 'straight', 'hold')][string]$CombatProbe = 'route',
   [int]$ShotDelaySeconds = 6,
   [int]$QuitDelaySeconds = 2,
@@ -19,7 +20,7 @@ $latestEvidencePath = Join-Path $captureRoot "latest-evidence.json"
 
 New-Item -ItemType Directory -Force -Path $captureRoot | Out-Null
 
-$captureOutput = & (Join-Path $PSScriptRoot "ue-capture.ps1") -Name $Name -Scenario $Scenario -CombatProbe $CombatProbe -ShotDelaySeconds $ShotDelaySeconds -QuitDelaySeconds $QuitDelaySeconds -ProfileFrames $ProfileFrames -SkipBuild:$SkipBuild
+$captureOutput = & (Join-Path $PSScriptRoot "ue-capture.ps1") -Name $Name -Scenario $Scenario -Arena $Arena -CombatProbe $CombatProbe -ShotDelaySeconds $ShotDelaySeconds -QuitDelaySeconds $QuitDelaySeconds -ProfileFrames $ProfileFrames -SkipBuild:$SkipBuild
 $capture = @($captureOutput | Where-Object { $_ -is [pscustomobject] -and $_.PSObject.Properties["screenshot"] } | Select-Object -Last 1)[0]
 if (!$capture -and $captureOutput) {
   $capture = $captureOutput | Select-Object -Last 1
@@ -203,6 +204,7 @@ $evidence = [pscustomobject]@{
   assessment = $assessment
   game_id = "light-warrior"
   scenario = $Scenario
+  arena = $Arena
   build = "ue5-development-editor"
   result = $result
   capture = @{

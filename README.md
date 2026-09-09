@@ -1,5 +1,10 @@
 # Light Warrior
 
+Latest playable update: **three arenas + healing supplies**.
+Choose **CHOOSE ARENA** on the title screen, or advance after winning.
+Walk over green (+25), teal (+60) or gold (+120) crystals to heal; full-health
+supplies remain available. [Plan, rules and test results](docs/CAMPAIGN_AND_HEALING.md).
+
 Current production build: **Unreal Engine 5**, under `engine/`. The browser section
 below is historical prototype documentation, not the active production runtime.
 Quality recovery: `QUALITY_CONTRACT.json`, `PIN.md` and the September 2026 entry in

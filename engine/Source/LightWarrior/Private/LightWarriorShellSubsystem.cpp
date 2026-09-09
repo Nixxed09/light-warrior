@@ -5,6 +5,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "LightWarriorCharacter.h"
+#include "LightWarriorCampaign.h"
 #include "LightWarriorMusicSubsystem.h"
 #include "LightWarriorPersistenceSubsystem.h"
 #include "LightWarriorProgressionComponent.h"
@@ -26,6 +27,7 @@ bool ShouldShellDriveFlow()
     FString Scenario;
     FParse::Value(CommandLine, TEXT("LWScenario="), Scenario);
     return Scenario.Equals(TEXT("ui-shell-proof"), ESearchCase::IgnoreCase)
+        || Scenario.Equals(TEXT("campaign-shell-proof"), ESearchCase::IgnoreCase)
         || Scenario.Equals(TEXT("settings-proof"), ESearchCase::IgnoreCase)
         || Scenario.Equals(TEXT("vertical-slice"), ESearchCase::IgnoreCase);
 }
@@ -246,6 +248,25 @@ void ULightWarriorShellSubsystem::HandleShellAction(FName Action)
     {
         StartRunFromShell();
     }
+    else if (Action == TEXT("LevelSelect"))
+    {
+        ShowScreen(ELightWarriorShellScreen::LevelSelect);
+    }
+    else if (Action == TEXT("SelectBack"))
+    {
+        ShowScreen(ELightWarriorShellScreen::Title);
+    }
+    else if (Action == TEXT("Arena0") || Action == TEXT("Arena1") || Action == TEXT("Arena2"))
+    {
+        if (const auto* Mode = GetLightWarriorGameMode(); Mode && Mode->GetRunState() == ELightWarriorRunState::Waiting)
+            TravelToArena(Action == TEXT("Arena0") ? 0 : Action == TEXT("Arena1") ? 1 : 2);
+    }
+    else if (Action == TEXT("NextLevel"))
+    {
+        if (const auto* Mode = GetLightWarriorGameMode(); Mode && Mode->GetRunState() == ELightWarriorRunState::Victory
+            && Mode->GetCampaignLevel() + 1 < LightWarriorCampaign::LevelCount)
+            TravelToArena(Mode->GetCampaignLevel() + 1);
+    }
     else if (Action == TEXT("Settings"))
     {
         SettingsReturnScreen = bPauseMenuOpen ? ELightWarriorShellScreen::Pause : ELightWarriorShellScreen::Title;
@@ -352,6 +373,19 @@ void ULightWarriorShellSubsystem::RetryRun()
     UE_LOG(LogTemp, Display, TEXT("LW_SHELL_ACTION retry=1"));
     const FString CurrentLevelName = UGameplayStatics::GetCurrentLevelName(World, true);
     UGameplayStatics::OpenLevel(World, FName(*CurrentLevelName));
+}
+
+void ULightWarriorShellSubsystem::TravelToArena(int32 Index)
+{
+    UWorld* World = GetWorld();
+    if (!World || Index < 0 || Index >= LightWarriorCampaign::LevelCount) return;
+    bPauseMenuOpen = false;
+    UGameplayStatics::SetGamePaused(World, false);
+    if (UGameInstance* Instance = World->GetGameInstance())
+        if (auto* Flow = Instance->GetSubsystem<ULightWarriorRunFlowSubsystem>())
+            Flow->RequestSkipTitleOnNextLoad();
+    UE_LOG(LogTemp, Display, TEXT("LW_SHELL_ACTION travel_arena=%d"), Index + 1);
+    UGameplayStatics::OpenLevel(World, FName(LightWarriorCampaign::MapPath(Index)));
 }
 
 void ULightWarriorShellSubsystem::QuitToTitle()

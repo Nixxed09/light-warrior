@@ -53,6 +53,10 @@ public:
     UFUNCTION(BlueprintPure, Category = "Light Warrior|State")
     float GetMaxHealth() const { return MaxHealth; }
 
+    float RestoreHealth(float Amount);
+    float GetHealingFeedbackRemaining() const { return HealingFeedbackRemaining; }
+    float GetLastHealingAmount() const { return LastHealingAmount; }
+
     UFUNCTION(BlueprintPure, Category = "Light Warrior|State")
     float GetTotalDamageTaken() const { return TotalDamageTaken; }
 
@@ -228,6 +232,9 @@ protected:
 
     UPROPERTY(BlueprintReadOnly, Category = "Light Warrior|State")
     float Health = 200.0f;
+
+    float HealingFeedbackRemaining = 0.0f;
+    float LastHealingAmount = 0.0f;
 
     UPROPERTY(BlueprintReadOnly, Category = "Light Warrior|State")
     float TotalDamageTaken = 0.0f;

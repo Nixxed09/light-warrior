@@ -66,6 +66,7 @@ public:
     UFUNCTION(BlueprintPure, Category = "Light Warrior|Objectives")
     int32 GetActiveFinalWaveEnemies() const;
     AShadowEnemy* GetSanctuaryBoss() const { return SanctuaryBoss.Get(); }
+    int32 GetCampaignLevel() const { return CampaignLevel; }
 
     // Enemy/wave spawning surface used by gameplay and the automation driver.
     AShadowEnemy* SpawnPressureEnemy(const FVector& SpawnLocation, const TCHAR* LabelPrefix, int32 Index, EShadowEnemyArchetype Archetype = EShadowEnemyArchetype::ShadowImp);
@@ -142,6 +143,7 @@ private:
     void HandleFinalWaveEnemyDestroyed(AActor* DestroyedActor);
 
     void SpawnOpeningEnemies();
+    void SpawnHealingSupplies();
     void BindLightWellObjectives();
     void SpawnLightWellPressure(class ALightWell* LightWell, int32 EnemyCount, float SpawnRadius, const TCHAR* LabelPrefix);
     void StartFinalWave();
@@ -160,4 +162,5 @@ private:
     bool bFinalWaveStarted = false;
     bool bFinalWaveCleared = false;
     float FinalWaveRemainingSeconds = 0.0f;
+    int32 CampaignLevel = 0;
 };

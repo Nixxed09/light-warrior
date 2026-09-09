@@ -4,10 +4,89 @@
 #include "Engine/World.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/SphereComponent.h"
+#include "EngineUtils.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/DamageEvents.h"
+#include "Engine/GameInstance.h"
+#include "HealingPickup.h"
+#include "LightWarriorCampaign.h"
+#include <limits>
 
 #if WITH_DEV_AUTOMATION_TESTS
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLWHealingTest, "LightWarrior.Combat.HealingSupplies",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FLWHealingTest::RunTest(const FString& Parameters)
+{
+    UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+    if (!TestNotNull(TEXT("Healing test world"), World)) return false;
+    // APawn refuses all damage without an authoritative GameMode. A plain
+    // engine mode supplies that authority without mission/saving side effects.
+    World->SetGameInstance(NewObject<UGameInstance>());
+    FURL URL;
+    URL.AddOption(TEXT("game=/Script/Engine.GameModeBase"));
+    if (!TestTrue(TEXT("Damage-authoritative fixture"), World->SetGameMode(URL)))
+    { World->DestroyWorld(false); return false; }
+    for (int32 Tier = 0; Tier < 3; ++Tier)
+    {
+        auto* Hero = World->SpawnActor<ALightWarriorCharacter>();
+        auto* Pickup = World->SpawnActor<AHealingPickup>();
+        if (!Hero || !Pickup) { AddError(TEXT("Cannot spawn healing test actors")); World->DestroyWorld(false); return false; }
+        Pickup->SetTier(Tier);
+        const auto* Sphere = Pickup->FindComponentByClass<USphereComponent>();
+        if (TestNotNull(TEXT("Physical pickup detector"), Sphere))
+        {
+            TestEqual(TEXT("Pawn collection stays overlap-only"), Sphere->GetCollisionResponseToChannel(ECC_Pawn), ECR_Overlap);
+            TestEqual(TEXT("Pickup cannot occlude combat"), Sphere->GetCollisionResponseToChannel(ECC_WorldStatic), ECR_Ignore);
+            TestEqual(TEXT("Pickup cannot push camera"), Sphere->GetCollisionResponseToChannel(ECC_Camera), ECR_Ignore);
+            TestEqual(TEXT("Pickup cannot block sight"), Sphere->GetCollisionResponseToChannel(ECC_Visibility), ECR_Ignore);
+            FCollisionQueryParams Query;
+            for (TActorIterator<ALightWarriorCharacter> It(World); It; ++It) Query.AddIgnoredActor(*It);
+            FHitResult Hit;
+            TestFalse(TEXT("Real combat-channel ray passes through full-health supply"), World->LineTraceSingleByChannel(Hit, FVector(-200,0,0), FVector(200,0,0), ECC_WorldStatic, Query));
+        }
+        TestFalse(TEXT("Full health does not waste a pickup"), Pickup->TryCollect(Hero));
+        TestFalse(TEXT("Full-health pickup remains available"), Pickup->IsCollected());
+        Hero->TakeDamage(190, FDamageEvent(), nullptr, nullptr);
+        TestEqual(TEXT("Actual production damage applied"), Hero->GetHealth(), 10.0f);
+        TestTrue(TEXT("Damaged player collects supply"), Pickup->TryCollect(Hero));
+        TestEqual(TEXT("Tier restores its advertised amount"), Hero->GetHealth(), 10.0f + LightWarriorCampaign::HealingAmount(Tier));
+        TestEqual(TEXT("HUD reports the actual gain"), Hero->GetLastHealingAmount(), LightWarriorCampaign::HealingAmount(Tier));
+        TestTrue(TEXT("Healing feedback is visible"), Hero->GetHealingFeedbackRemaining() > 0);
+        TestFalse(TEXT("Same pickup cannot heal twice"), Pickup->TryCollect(Hero));
+        TestEqual(TEXT("Large heal clamps at max"), Hero->RestoreHealth(1000), Hero->GetMaxHealth() - (10.0f + LightWarriorCampaign::HealingAmount(Tier)));
+        TestEqual(TEXT("No overheal"), Hero->GetHealth(), Hero->GetMaxHealth());
+        TestEqual(TEXT("Negative amount rejected"), Hero->RestoreHealth(-25), 0.0f);
+        TestEqual(TEXT("NaN rejected"), Hero->RestoreHealth(std::numeric_limits<float>::quiet_NaN()), 0.0f);
+        TestEqual(TEXT("Infinity rejected"), Hero->RestoreHealth(std::numeric_limits<float>::infinity()), 0.0f);
+        Hero->TakeDamage(1000, FDamageEvent(), nullptr, nullptr);
+        TestEqual(TEXT("Healing cannot revive defeat"), Hero->RestoreHealth(120), 0.0f);
+        auto* Unused = World->SpawnActor<AHealingPickup>();
+        TestFalse(TEXT("Defeated hero cannot consume supply"), Unused->TryCollect(Hero));
+    }
+    World->DestroyWorld(false);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLWCampaignTest, "LightWarrior.Combat.CampaignDefinitions",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FLWCampaignTest::RunTest(const FString& Parameters)
+{
+    using namespace LightWarriorCampaign;
+    for (int32 Index = 0; Index < LevelCount; ++Index)
+    {
+        TestEqual(TEXT("Map resolves its arena index"), IndexForMap(MapPath(Index)), Index);
+        TestEqual(TEXT("PIE prefix is supported"), IndexForMap(FString(TEXT("UEDPIE_0_")) + MapPath(Index)), Index);
+        for (int32 Well = 0; Well < 3; ++Well)
+            TestTrue(TEXT("Objective stays inside floor/nav bounds"), WellPosition(Index, Well).Size2D() < 2500);
+    }
+    TestTrue(TEXT("New arenas have distinct routes"), !WellPosition(1, 0).Equals(WellPosition(0, 0)) && !WellPosition(2, 2).Equals(WellPosition(1, 2)));
+    TestEqual(TEXT("Invalid low tier clamps to small"), HealingAmount(-1), 25.0f);
+    TestEqual(TEXT("Invalid high tier clamps to large"), HealingAmount(999), 120.0f);
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLWForgedWeaponTest, "LightWarrior.Combat.ForgedWeaponAttachment",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 

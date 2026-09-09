@@ -2,6 +2,14 @@
 
 ## Current Focus
 
+Owner-authorized `gameplay.campaign_healing`: add two playable arena levels and
+different-strength healing pickups. See `docs/CAMPAIGN_AND_HEALING.md`. This
+supersedes the previous restriction on additional arenas; preserve controls,
+the original authored map and personal save format.
+Implemented candidate: three selectable arenas; +25/+60/+120 physical healing
+supplies; nine native tests and shell travel checks pass; both new arenas reached
+input-driven boss victories. Owner difficulty/fun review remains open.
+
 September 8 owner packet: `asset.forged_blender`, see `docs/FORGED_BLENDER_PASS.md`.
 Build actual Blender weapons and a stone reliquary, bake PBR textures, integrate
 hand attachment/well visuals and inspect gameplay. Preserve mission and controls.

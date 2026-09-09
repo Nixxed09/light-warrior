@@ -42,6 +42,16 @@ void ULightWarriorNormalInputProof::Tick(float DeltaSeconds)
     ALightWarriorCharacter* Hero = World ? Cast<ALightWarriorCharacter>(UGameplayStatics::GetPlayerCharacter(World, 0)) : nullptr;
     ALightWarriorGameMode* Mode = World ? Cast<ALightWarriorGameMode>(World->GetAuthGameMode()) : nullptr;
     if (!PC || !Hero || !Mode || World->GetTimeSeconds() < 1.0f) return;
+    if (!bHealingFeedbackCaptured && Hero->GetHealingFeedbackRemaining() > 0.0f)
+    {
+        FString Shot;
+        if (FParse::Value(FCommandLine::Get(), TEXT("LWShot="), Shot) && !Shot.IsEmpty())
+        {
+            bHealingFeedbackCaptured = true;
+            FScreenshotRequest::RequestScreenshot(FPaths::Combine(FPaths::GetPath(Shot), FPaths::GetBaseFilename(Shot) + TEXT("-healing.png")), true, false);
+            UE_LOG(LogTemp, Display, TEXT("LW_HEALING_CAPTURE restored=%.0f health=%.0f"), Hero->GetLastHealingAmount(), Hero->GetHealth());
+        }
+    }
     // Capture an observed phase-two tell, not a guessed elapsed-time frame.
     // This observes the real fight and only writes an image, never gameplay state.
     if (!bBossTellCaptured)
@@ -190,7 +200,10 @@ void ULightWarriorNormalInputProof::Tick(float DeltaSeconds)
     if (bInsideWell && bWellContested && Threat)
     {
         Target = Threat;
-        bInsideWell = ThreatDistance < 125.0f;
+        // Near does not mean facing the defender. Keep issuing directional
+        // movement until real character rotation faces it; never assign yaw.
+        const FVector ToThreat = (Threat->GetActorLocation() - Location).GetSafeNormal2D();
+        bInsideWell = ThreatDistance < 125.0f && FVector::DotProduct(Hero->GetActorForwardVector(), ToThreat) > 0.7f;
     }
     if (Threat && ThreatDistance < 320.0f) LastMotion = Now; // contact combat is not a navigation stall
     if (CombatProbe == TEXT("dodge") && Now - LastDash >= 0.60f)

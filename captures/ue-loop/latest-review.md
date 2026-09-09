@@ -1,6 +1,6 @@
 # Light Warrior UE Loop Review
 
-Generated: 2026-09-08 10:22:25
+Generated: 2026-09-08 20:44:20
 Scenario: normal-input
 Evidence class: normal_input
 Quality: boots=pass; normal play / visual / feel / performance / player validation = unknown.
@@ -9,13 +9,13 @@ Fixture limits:
 
 ## Evidence
 
-- Screenshot: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\forged-final-mission-20260908-102039.png
+- Screenshot: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\campaign-crown-release-20260908-204222.png
 - Screenshot exists: True
 - Exit code: 0
-- Log: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\forged-final-mission-20260908-102039.log
-- Summary: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\forged-final-mission-20260908-102039.json
-- Evidence JSON: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\forged-final-mission-20260908-102039-evidence.json
-- Input transcript: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\forged-final-mission-20260908-102039-input-transcript.json
+- Log: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\campaign-crown-release-20260908-204222.log
+- Summary: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\campaign-crown-release-20260908-204222.json
+- Evidence JSON: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\campaign-crown-release-20260908-204222-evidence.json
+- Input transcript: D:\Phoenix\nix-code\games\light-warrior\captures\ue-loop\campaign-crown-release-20260908-204222-input-transcript.json
 
 ## Measurements
 
@@ -31,7 +31,7 @@ Fixture limits:
 - Combat gates started: 0
 - Combat gates completed: 0
 - Combat gate requirement met: True
-- Shard pickups: 11
+- Shard pickups: 10
 - Temple offering spent: False
 - Final-wave Sovereign spawns: 1
 - Start tutorial dressing spawned: False
@@ -52,10 +52,10 @@ Fixture limits:
 - Input offering actions: 0
 - Input survival actions: 0
 - Input requirement met: True
-- Input transcript actions: 139
+- Input transcript actions: 189
 - Input transcript written: True
 - Input transcript requirement met: True
-- Locator targets: DAWN, SPIRE, ASH, TEMPLE
+- Locator targets: DAWN, ASH, SPIRE, TEMPLE
 - Locator requirement met: True
 - Failure proof triggered: False
 - Failure proof completed: False

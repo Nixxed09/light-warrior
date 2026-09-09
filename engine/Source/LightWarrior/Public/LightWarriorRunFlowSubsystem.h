@@ -22,6 +22,8 @@ public:
     }
 
     void MarkUIShellRetryTriggered() { bUIShellRetryTriggered = true; }
+    int32 GetCampaignProofStage() const { return CampaignProofStage; }
+    void SetCampaignProofStage(int32 Stage) { CampaignProofStage = Stage; }
 
     bool ConsumeUIShellRetryTriggered()
     {
@@ -33,4 +35,5 @@ public:
 private:
     bool bSkipTitleOnNextLoad = false;
     bool bUIShellRetryTriggered = false;
+    int32 CampaignProofStage = 0; // In-memory fixture sequencing; never saved.
 };

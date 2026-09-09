@@ -44,6 +44,7 @@ private:
     void CloseScreen(bool bRestoreGameInput);
     void StartRunFromShell();
     void RetryRun();
+    void TravelToArena(int32 Index);
     void QuitToTitle();
     FString BuildStatsLine() const;
     ALightWarriorGameMode* GetLightWarriorGameMode() const;

@@ -1,4 +1,5 @@
 #include "LightWarriorHUD.h"
+#include "LightWarriorCampaign.h"
 
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -57,9 +58,14 @@ void ALightWarriorHUD::DrawHUD()
         40, 84, Character->IsOutsideLight() ? Gold : Muted, 0.94f);
 
     const float OX = W - 352;
+    if (Character->GetHealingFeedbackRemaining() > 0.0f)
+    {
+        DrawPanel(24, 118, 280, 30, Panel);
+        DrawShadowText(FString::Printf(TEXT("+%.0f HEALTH RESTORED"), Character->GetLastHealingAmount()), 40, 126, Teal, 1.0f);
+    }
     DrawPanel(OX, 24, 328, 102, Panel);
     DrawPanel(OX, 24, 3, 102, Gold);
-    FString Heading = TEXT("RECLAIM THE SANCTUARY");
+    FString Heading = FString::Printf(TEXT("%d/3  %s"), Mode->GetCampaignLevel() + 1, LightWarriorCampaign::Name(Mode->GetCampaignLevel()));
     FString Instruction = TEXT("Clear defenders. Restore the blue wells.");
     if (Mode->IsFinalWaveStarted())
     {

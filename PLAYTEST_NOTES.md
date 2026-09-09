@@ -1,5 +1,19 @@
 # Playtest Notes
 
+## Three-arena/healing candidate - September 8
+
+See `docs/CAMPAIGN_AND_HEALING.md`. Ashen Causeway and Crown Bastion both complete
+through real movement/attacks/dodges, without forced objectives or damage results.
+Heals collect through actual overlap and clamp to missing health. Full/dead health,
+three strengths, invalid amounts and double collection pass native regressions.
+720p arena picker and next/final result screens are readable; 1080p Ashen movement
+shows the sword and teal supply clearly. New walls/pillars change routes; close
+architecture can still occupy the foreground. Existing oversize enemy labels,
+primitive character art and busy boss effects remain visual issues, not approved.
+Shell travel is separately tested with staged win/fail states, not passed off as
+a player-earned result. Owner should try both new maps and judge whether additional
+defenders plus finite supplies feel tense, fair and worth replaying.
+
 ## Sanctuary encounters and boss candidate
 
 See `docs/SANCTUARY_MISSION.md`. Initial static non-dodging bot lost at well two;
