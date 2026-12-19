@@ -1,0 +1,29 @@
+{
+  "schema": "true-earth/world-claim/v1",
+  "game_id": "light-warrior",
+  "title": "Light Warrior",
+  "engine": "ue5",
+  "space": {
+    "primary_dome": "realm",
+    "sister_domes": [],
+    "region_name": "Darkened Old-Earth Temple Node",
+    "cultural_biomes": ["star_fort_sanctum"]
+  },
+  "time": {
+    "era_id": "early_recovery",
+    "era_span": "1910s-1920s",
+    "historical_hook": "Reclaiming a suppressed Old-Earth resonance node where shadow pressure contracts safety until brave action expands the sacred field."
+  },
+  "scale": {
+    "scale_tier": "arena_50m",
+    "playable_footprint": "Temple courtyard & surrounding well ring (~120m arena)",
+    "perspective": "third_person",
+    "player_agency": "Hero stepping outside the safety circle to strike with the harmonic hammer, expand the light field, and restore dormant wells and temple geometry."
+  },
+  "simulation": {
+    "uses_realm_sky": false,
+    "moon_hour_signal": "Sacred circle perimeter and harmonic hammer discharge pulse farther across the darkened courtyard.",
+    "underworld_layer": "none",
+    "connects_to": ["riftward", "firebird-ue"]
+  }
+}

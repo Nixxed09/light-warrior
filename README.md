@@ -24,6 +24,7 @@ Start with `GAME_SPEC.md`.
 
 Theme source of truth:
 
+- `WORLD_CLAIM.json` — **True-Earth World Claim** (*Darkened Old-Earth Temple Node, Realm Dome*, `arena_50m` scale, `early_recovery` era; see `../WORLD_ATLAS.md`, `../world_ledger_cli.py`, and `python ../check_world_drift.py`)
 - `WORLD_MODEL.md`
 - `LILA_ALIGNMENT.md`
 - `GAME_SYSTEMS_LILA_PROGRESSION.md`
