@@ -7,11 +7,31 @@
     "primary_dome": "realm",
     "sister_domes": [],
     "region_name": "Darkened Old-Earth Temple Node",
-    "cultural_biomes": ["star_fort_sanctum"]
+    "cultural_biomes": ["star_fort_sanctum"],
+    "coordinates": {
+      "lat": 40.410,
+      "lon": -105.320,
+      "elevation_m": 1840.0,
+      "tile_meters": 1.0
+    },
+    "scenes": {
+      "old_earth_temple": {
+        "title": "Darkened Old-Earth Temple Node",
+        "dome_id": "realm",
+        "lat": 40.410,
+        "lon": -105.320,
+        "elevation_m": 1840.0
+      }
+    }
   },
   "time": {
     "era_id": "early_recovery",
     "era_span": "1910s-1920s",
+    "epoch": {
+      "calendar_year": 1918,
+      "start_unix": 1797462000.0,
+      "time_scale": 1.0
+    },
     "historical_hook": "Reclaiming a suppressed Old-Earth resonance node where shadow pressure contracts safety until brave action expands the sacred field."
   },
   "scale": {
