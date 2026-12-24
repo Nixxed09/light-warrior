@@ -393,13 +393,14 @@ AShadowEnemy* ALightWarriorGameMode::SpawnPressureEnemy(const FVector& SpawnLoca
         return nullptr;
     }
 
-    FActorSpawnParameters SpawnParams;
-    SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
-
-    AShadowEnemy* Enemy = GetWorld()->SpawnActor<AShadowEnemy>(AShadowEnemy::StaticClass(), SpawnLocation, FRotator::ZeroRotator, SpawnParams);
+    // Deferred so the enemy knows its type before BeginPlay dresses it.
+    const FTransform SpawnTransform(FRotator::ZeroRotator, SpawnLocation);
+    AShadowEnemy* Enemy = GetWorld()->SpawnActorDeferred<AShadowEnemy>(AShadowEnemy::StaticClass(), SpawnTransform, nullptr, nullptr,
+        ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn);
     if (Enemy)
     {
         Enemy->ConfigureArchetype(Archetype);
+        Enemy->FinishSpawning(SpawnTransform);
 #if WITH_EDITOR
         Enemy->SetActorLabel(FString::Printf(TEXT("%s_%02d"), LabelPrefix, Index));
 #endif

@@ -14,7 +14,6 @@
 #include "Engine/DamageEvents.h"
 #include "LightWarriorCombatRules.h"
 #include "Engine/PointLight.h"
-#include "Engine/StaticMeshActor.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "LightWarriorAudio.h"
@@ -26,6 +25,54 @@
 
 namespace
 {
+// How each enemy type looks and sounds. Combat numbers live in ConfigureArchetype.
+struct FShadowLook
+{
+    const TCHAR* ModelName;
+    float ModelScale;
+    float LightRadius;
+    float IdleLight;
+    float RecoverLight;
+    float WindupLight;
+    float WindupPeakLight;
+    float PreviewLight;
+    float PreviewPeakLight;
+    float PreviewScale;
+    float PreviewPulseScale;
+    float DeathPitch;
+    float BurstScale;
+    float BurstLight;
+    float BurstRadius;
+    float BurstSeconds;
+};
+
+const FShadowLook& LookFor(EShadowEnemyArchetype Archetype)
+{
+    static const FShadowLook Imp = {
+        TEXT("ShadowImp"), 1.0f, 520.0f,
+        1600.0f, 1800.0f, 6200.0f, 9200.0f, 8200.0f, 9800.0f,
+        2.2f, 0.85f, 0.78f, 1.2f, 22000.0f, 1500.0f, 0.95f };
+    static const FShadowLook Berserker = {
+        TEXT("Berserker"), 1.0f, 780.0f,
+        2200.0f, 2400.0f, 8800.0f, 13200.0f, 12000.0f, 14500.0f,
+        3.8f, 1.35f, 1.05f, 1.7f, 32000.0f, 2100.0f, 1.15f };
+    // The boss reuses the Berserker rig at a larger scale.
+    static const FShadowLook Sovereign = {
+        TEXT("Berserker"), 1.45f, 1080.0f,
+        3200.0f, 3200.0f, 13800.0f, 18800.0f, 18500.0f, 21500.0f,
+        5.2f, 1.85f, 0.62f, 2.4f, 46000.0f, 2900.0f, 1.45f };
+
+    switch (Archetype)
+    {
+    case EShadowEnemyArchetype::Berserker:
+        return Berserker;
+    case EShadowEnemyArchetype::CorruptionSovereign:
+        return Sovereign;
+    default:
+        return Imp;
+    }
+}
+
 void ApplyShadowColor(UStaticMeshComponent* MeshComponent, const FLinearColor& Color, bool bEmissive)
 {
     if (!MeshComponent)
@@ -56,28 +103,6 @@ void ApplyShadowColor(UStaticMeshComponent* MeshComponent, const FLinearColor& C
     }
 }
 
-void ConfigureMeshPart(UStaticMeshComponent* MeshComponent, UStaticMesh* Mesh, const FVector& Location, const FRotator& Rotation, const FVector& Scale, const FLinearColor& Color)
-{
-    if (!MeshComponent)
-    {
-        return;
-    }
-
-    if (Mesh)
-    {
-        MeshComponent->SetStaticMesh(Mesh);
-        MeshComponent->SetHiddenInGame(false);
-        MeshComponent->SetVisibility(true, true);
-        MeshComponent->SetRelativeLocation(Location);
-        MeshComponent->SetRelativeRotation(Rotation);
-        MeshComponent->SetRelativeScale3D(Scale);
-        ApplyShadowColor(MeshComponent, Color, true);
-        return;
-    }
-
-    MeshComponent->SetHiddenInGame(true);
-    MeshComponent->SetVisibility(false, true);
-}
 }
 
 AShadowEnemy::AShadowEnemy()
@@ -92,39 +117,6 @@ AShadowEnemy::AShadowEnemy()
     AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
     NavInvoker = CreateDefaultSubobject<UNavigationInvokerComponent>(TEXT("NavInvoker"));
     NavInvoker->SetGenerationRadii(3000.0f, 3600.0f);
-
-    ShadowMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ShadowMesh"));
-    ShadowMesh->SetupAttachment(RootComponent);
-    ShadowMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -25.0f));
-    ShadowMesh->SetRelativeScale3D(FVector(0.85f, 0.85f, 0.85f));
-    ShadowMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> ShadowMeshAsset(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
-    if (ShadowMeshAsset.Succeeded())
-    {
-        ShadowMesh->SetStaticMesh(ShadowMeshAsset.Object);
-    }
-    ApplyShadowColor(ShadowMesh, FLinearColor(0.08f, 0.015f, 0.16f), true);
-
-    ShadowHeadMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ShadowHeadMesh"));
-    ShadowHeadMesh->SetupAttachment(RootComponent);
-    ShadowHeadMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    ShadowHeadMesh->SetHiddenInGame(true);
-
-    ShadowAccentMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ShadowAccentMesh"));
-    ShadowAccentMesh->SetupAttachment(RootComponent);
-    ShadowAccentMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    ShadowAccentMesh->SetHiddenInGame(true);
-
-    for (int32 DetailIndex = 0; DetailIndex < 16; ++DetailIndex)
-    {
-        UStaticMeshComponent* DetailMesh = CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("ShadowDetail_%02d"), DetailIndex));
-        DetailMesh->SetupAttachment(RootComponent);
-        DetailMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        DetailMesh->SetCastShadow(false);
-        DetailMesh->SetHiddenInGame(true);
-        ShadowDetailMeshes.Add(DetailMesh);
-    }
 
     AttackTellMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("AttackTellMesh"));
     AttackTellMesh->SetupAttachment(RootComponent);
@@ -162,8 +154,8 @@ AShadowEnemy::AShadowEnemy()
 void AShadowEnemy::BeginPlay()
 {
     Super::BeginPlay();
-    ApplyArchetypeVisuals();
     Health = MaxHealth;
+    ApplyArchetypeVisuals();
 }
 
 void AShadowEnemy::ConfigureArchetype(EShadowEnemyArchetype NewArchetype)
@@ -211,8 +203,11 @@ void AShadowEnemy::ConfigureArchetype(EShadowEnemyArchetype NewArchetype)
     }
 
     Health = MaxHealth;
-    ApplyArchetypeVisuals();
-    ApplySkeletalArchetype();
+    // Before BeginPlay only the numbers are set, so each enemy is dressed once.
+    if (HasActorBegunPlay())
+    {
+        ApplyArchetypeVisuals();
+    }
 }
 
 void AShadowEnemy::Tick(float DeltaSeconds)
@@ -388,7 +383,6 @@ void AShadowEnemy::EnterSovereignPhaseTwo()
 
     // Phase 2 tell reads differently on purpose: white-violet instead of pink.
     TellColor = FLinearColor(0.92f, 0.80f, 1.0f);
-    ApplyShadowColor(ShadowMesh, FLinearColor(0.55f, 0.10f, 0.85f), true);
     if (ShadowLight)
     {
         ShadowLight->SetLightColor(FLinearColor(0.85f, 0.55f, 1.0f));
@@ -399,6 +393,8 @@ void AShadowEnemy::EnterSovereignPhaseTwo()
     {
         ShadowLabel->SetText(FText::FromString(TEXT("SOVEREIGN ENRAGED")));
         ShadowLabel->SetTextRenderColor(FColor(232, 168, 255));
+        ShadowLabel->SetWorldSize(76.0f);
+        ShadowLabel->SetRelativeLocation(FVector(0.0f, 0.0f, 122.0f));
         ShadowLabel->SetHiddenInGame(false);
     }
     FLightWarriorVfx::SpawnAt(GetWorld(), TEXT("/Game/LightWarrior/VFX/NS_LW_DeathBurst.NS_LW_DeathBurst"), GetActorLocation() + FVector(0.0f, 0.0f, 120.0f), 2.6f);
@@ -415,8 +411,7 @@ void AShadowEnemy::StartEnemyDeath()
     }
 
     bDying = true;
-    const float DissolvePitch = Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 0.62f : (Archetype == EShadowEnemyArchetype::Berserker ? 1.05f : 0.78f);
-    ULightWarriorAudio::PlaySfx(this, ELightWarriorSfx::ShadowDissolve, GetActorLocation(), DissolvePitch);
+    ULightWarriorAudio::PlaySfx(this, ELightWarriorSfx::ShadowDissolve, GetActorLocation(), LookFor(Archetype).DeathPitch);
     SpawnDeathBurst();
     SetActorEnableCollision(false);
     if (UCharacterMovementComponent* Movement = GetCharacterMovement())
@@ -494,13 +489,12 @@ void AShadowEnemy::BeginPressurePreview(float DurationSeconds)
     PressurePreviewRemaining = PressurePreviewDuration;
     AttackTellMesh->SetHiddenInGame(false);
     ShadowLight->SetLightColor(TellColor);
-    ShadowLight->SetIntensity(0.14f * (Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 18500.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 12000.0f : 8200.0f)));
+    ShadowLight->SetIntensity(0.14f * LookFor(Archetype).PreviewLight);
 }
 
 void AShadowEnemy::PulseHitFeedback(float DurationSeconds)
 {
     HitFeedbackRemaining = FMath::Max(0.05f, DurationSeconds);
-    ApplyShadowColor(ShadowMesh, FLinearColor(0.72f, 0.18f, 1.0f), true);
     ShadowLight->SetIntensity(0.14f * (7200.0f));
     ShadowLight->SetLightColor(FLinearColor(0.85f, 0.20f, 1.0f));
 }
@@ -523,7 +517,7 @@ void AShadowEnemy::StartAttackWindup()
     AttackTellMesh->SetRelativeScale3D(FVector(StartingTellScale, StartingTellScale, 0.025f));
     UE_LOG(LogTemp, Display, TEXT("LW_ENEMY_WINDUP enemy=%s duration=%.2f radius=%.0f"), *GetName(), AttackWindupSeconds, AttackRange);
     ShadowLight->SetLightColor(TellColor);
-    ShadowLight->SetIntensity(0.14f * (Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 13800.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 8800.0f : 6200.0f)));
+    ShadowLight->SetIntensity(0.14f * LookFor(Archetype).WindupLight);
 }
 
 void AShadowEnemy::FinishAttack(ALightWarriorCharacter* Player)
@@ -532,7 +526,7 @@ void AShadowEnemy::FinishAttack(ALightWarriorCharacter* Player)
     AttackTellMesh->SetHiddenInGame(true);
     AttackCooldownRemaining = AttackCooldown;
     ShadowLight->SetLightColor(BaseShadowColor);
-    ShadowLight->SetIntensity(0.14f * (Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 3200.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 2400.0f : 1800.0f)));
+    ShadowLight->SetIntensity(0.14f * LookFor(Archetype).RecoverLight);
 
     bool bConnected = false;
     if (Player && LightWarriorCombat::InAttackDisc(GetActorLocation(), Player->GetActorLocation(),
@@ -582,7 +576,7 @@ void AShadowEnemy::UpdateAttackTell(float DeltaSeconds)
     // misleading ring that grows beyond the damage volume.
     const float TellScale = AttackRange / MeshRadius;
     AttackTellMesh->SetRelativeScale3D(FVector(TellScale, TellScale, 0.025f));
-    const float MaxTellIntensity = Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 18800.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 13200.0f : 9200.0f);
+    const float MaxTellIntensity = LookFor(Archetype).WindupPeakLight;
     ShadowLight->SetIntensity(0.14f * (FMath::Lerp(4200.0f, MaxTellIntensity, FMath::Max(Alpha, Pulse * 0.8f))));
 }
 
@@ -596,13 +590,13 @@ void AShadowEnemy::UpdatePressurePreview(float DeltaSeconds)
     PressurePreviewRemaining = FMath::Max(0.0f, PressurePreviewRemaining - DeltaSeconds);
     const float Alpha = 1.0f - PressurePreviewRemaining / FMath::Max(0.01f, PressurePreviewDuration);
     const float Pulse = 0.5f + 0.5f * FMath::Sin(GetWorld()->GetTimeSeconds() * 14.0f);
-    const float BaseScale = Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 5.2f : (Archetype == EShadowEnemyArchetype::Berserker ? 3.8f : 2.2f);
-    const float TellPulseScale = Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 1.85f : (Archetype == EShadowEnemyArchetype::Berserker ? 1.35f : 0.85f);
+    const float BaseScale = LookFor(Archetype).PreviewScale;
+    const float TellPulseScale = LookFor(Archetype).PreviewPulseScale;
     const float TellScale = BaseScale + Pulse * TellPulseScale + Alpha * 0.65f;
     AttackTellMesh->SetHiddenInGame(false);
     AttackTellMesh->SetRelativeScale3D(FVector(TellScale, TellScale, 0.03f));
     ShadowLight->SetLightColor(TellColor);
-    const float MaxPreviewIntensity = Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 21500.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 14500.0f : 9800.0f);
+    const float MaxPreviewIntensity = LookFor(Archetype).PreviewPeakLight;
     ShadowLight->SetIntensity(0.14f * (FMath::Lerp(6200.0f, MaxPreviewIntensity, Pulse)));
 
     if (PressurePreviewRemaining <= 0.0f)
@@ -610,7 +604,7 @@ void AShadowEnemy::UpdatePressurePreview(float DeltaSeconds)
         bPressurePreviewActive = false;
         AttackTellMesh->SetHiddenInGame(true);
         ShadowLight->SetLightColor(BaseShadowColor);
-        ShadowLight->SetIntensity(0.14f * (Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 3200.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 2200.0f : 1600.0f)));
+        ShadowLight->SetIntensity(0.14f * LookFor(Archetype).IdleLight);
         AttackCooldownRemaining = FMath::Min(AttackCooldownRemaining, 0.35f);
     }
 }
@@ -625,9 +619,8 @@ void AShadowEnemy::UpdateHitFeedback(float DeltaSeconds)
     HitFeedbackRemaining = FMath::Max(0.0f, HitFeedbackRemaining - DeltaSeconds);
     if (HitFeedbackRemaining <= 0.0f && !bAttackWindingUp)
     {
-        ApplyShadowColor(ShadowMesh, BaseShadowColor, true);
         ShadowLight->SetLightColor(BaseShadowColor);
-        ShadowLight->SetIntensity(0.14f * (Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 3200.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 2200.0f : 1600.0f)));
+        ShadowLight->SetIntensity(0.14f * LookFor(Archetype).IdleLight);
     }
 }
 
@@ -639,340 +632,52 @@ void AShadowEnemy::SpawnDeathBurst() const
         return;
     }
 
-    // Niagara death burst replaces the scaled-mesh ring/core; the flash light
-    // below stays either way.
-    const float BurstScale = Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 2.4f : (Archetype == EShadowEnemyArchetype::Berserker ? 1.7f : 1.2f);
-    const bool bNiagaraBurst = FLightWarriorVfx::SpawnAt(World, TEXT("/Game/LightWarrior/VFX/NS_LW_DeathBurst.NS_LW_DeathBurst"), GetActorLocation(), BurstScale) != nullptr;
-    if (bNiagaraBurst)
-    {
-        FActorSpawnParameters LightSpawnParams;
-        LightSpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-        APointLight* Burst = World->SpawnActor<APointLight>(GetActorLocation() + FVector(0.0f, 0.0f, 60.0f), FRotator::ZeroRotator, LightSpawnParams);
-        if (Burst && Burst->PointLightComponent)
-        {
-            Burst->PointLightComponent->SetLightColor(BurstColor);
-            Burst->PointLightComponent->SetIntensity(Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 46000.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 32000.0f : 22000.0f));
-            Burst->PointLightComponent->SetAttenuationRadius(Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 2900.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 2100.0f : 1500.0f));
-            Burst->SetLifeSpan(Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 1.45f : (Archetype == EShadowEnemyArchetype::Berserker ? 1.15f : 0.95f));
-        }
-        return;
-    }
-
-    if (!World)
-    {
-        return;
-    }
+    const FShadowLook& Look = LookFor(Archetype);
+    FLightWarriorVfx::SpawnAt(World, TEXT("/Game/LightWarrior/VFX/NS_LW_DeathBurst.NS_LW_DeathBurst"), GetActorLocation(), Look.BurstScale);
 
     FActorSpawnParameters SpawnParams;
     SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-    APointLight* Burst = World->SpawnActor<APointLight>(GetActorLocation() + FVector(0.0f, 0.0f, 120.0f), FRotator::ZeroRotator, SpawnParams);
+    APointLight* Burst = World->SpawnActor<APointLight>(GetActorLocation() + FVector(0.0f, 0.0f, 60.0f), FRotator::ZeroRotator, SpawnParams);
     if (Burst && Burst->PointLightComponent)
     {
         Burst->PointLightComponent->SetLightColor(BurstColor);
-        Burst->PointLightComponent->SetIntensity(Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 46000.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 32000.0f : 22000.0f));
-        Burst->PointLightComponent->SetAttenuationRadius(Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 2900.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 2100.0f : 1500.0f));
-        Burst->SetLifeSpan(Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 1.45f : (Archetype == EShadowEnemyArchetype::Berserker ? 1.15f : 0.95f));
-    }
-
-    if (UStaticMesh* BurstRingMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/VFX/SM_SacredCircle_ExpansionPulse.SM_SacredCircle_ExpansionPulse")))
-    {
-        AStaticMeshActor* BurstRing = World->SpawnActor<AStaticMeshActor>(GetActorLocation() + FVector(0.0f, 0.0f, -72.0f), FRotator::ZeroRotator, SpawnParams);
-        if (BurstRing)
-        {
-            BurstRing->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);
-            BurstRing->GetStaticMeshComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-            BurstRing->GetStaticMeshComponent()->SetCastShadow(false);
-            BurstRing->GetStaticMeshComponent()->SetStaticMesh(BurstRingMesh);
-            BurstRing->SetActorScale3D(FVector(Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 8.8f : (Archetype == EShadowEnemyArchetype::Berserker ? 6.2f : 4.4f)));
-#if WITH_EDITOR
-            BurstRing->SetActorLabel(TEXT("LW_ShadowDeathBurstRing"));
-#endif
-            BurstRing->SetLifeSpan(Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 1.45f : (Archetype == EShadowEnemyArchetype::Berserker ? 1.15f : 0.95f));
-            ApplyShadowColor(BurstRing->GetStaticMeshComponent(), BurstColor, true);
-        }
-    }
-
-    if (UStaticMesh* RuneNodeMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/VFX/SM_SacredCircle_RuneNode_0.SM_SacredCircle_RuneNode_0")))
-    {
-        AStaticMeshActor* BurstCore = World->SpawnActor<AStaticMeshActor>(GetActorLocation() + FVector(0.0f, 0.0f, 62.0f), FRotator(0.0f, 0.0f, 25.0f), SpawnParams);
-        if (BurstCore)
-        {
-            BurstCore->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);
-            BurstCore->GetStaticMeshComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-            BurstCore->GetStaticMeshComponent()->SetCastShadow(false);
-            BurstCore->GetStaticMeshComponent()->SetStaticMesh(RuneNodeMesh);
-            BurstCore->SetActorScale3D(FVector(Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 18.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 13.0f : 8.5f)));
-#if WITH_EDITOR
-            BurstCore->SetActorLabel(TEXT("LW_ShadowDeathBurstCore"));
-#endif
-            BurstCore->SetLifeSpan(Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 1.28f : (Archetype == EShadowEnemyArchetype::Berserker ? 1.0f : 0.82f));
-            ApplyShadowColor(BurstCore->GetStaticMeshComponent(), BurstColor, true);
-        }
+        Burst->PointLightComponent->SetIntensity(Look.BurstLight);
+        Burst->PointLightComponent->SetAttenuationRadius(Look.BurstRadius);
+        Burst->SetLifeSpan(Look.BurstSeconds);
     }
 }
 
 void AShadowEnemy::ApplyArchetypeVisuals()
 {
-    for (UStaticMeshComponent* DetailMesh : ShadowDetailMeshes)
-    {
-        if (DetailMesh)
-        {
-            DetailMesh->SetHiddenInGame(true);
-            DetailMesh->SetVisibility(false, true);
-        }
-    }
-
-    if (Archetype == EShadowEnemyArchetype::CorruptionSovereign)
-    {
-        UStaticMesh* SovereignMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_CorruptionSovereign_Torso.SM_LW_CorruptionSovereign_Torso"));
-        if (SovereignMesh)
-        {
-            const FVector SovereignPartLocation(0.0f, 0.0f, -12.0f);
-            const FRotator SovereignPartRotation(0.0f, -90.0f, 0.0f);
-            const FVector SovereignPartScale(1.35f, 1.35f, 1.35f);
-
-            ShadowMesh->SetStaticMesh(SovereignMesh);
-            ShadowMesh->SetRelativeLocation(SovereignPartLocation);
-            ShadowMesh->SetRelativeRotation(SovereignPartRotation);
-            ShadowMesh->SetRelativeScale3D(SovereignPartScale);
-            ConfigureMeshPart(
-                ShadowHeadMesh,
-                LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_CorruptionSovereign_Head.SM_LW_CorruptionSovereign_Head")),
-                FVector(0.0f, 0.0f, 38.0f),
-                SovereignPartRotation,
-                SovereignPartScale,
-                FLinearColor(0.075f, 0.0f, 0.14f));
-            ConfigureMeshPart(
-                ShadowAccentMesh,
-                LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_CorruptionSovereign_EyeCenter.SM_LW_CorruptionSovereign_EyeCenter")),
-                SovereignPartLocation,
-                SovereignPartRotation,
-                SovereignPartScale,
-                TellColor);
-
-            const FLinearColor ArmorColor(0.105f, 0.005f, 0.12f);
-            const FLinearColor RuneColor(1.0f, 0.05f, 0.35f);
-            const FLinearColor EyeColor(1.0f, 0.18f, 0.72f);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(0) ? ShadowDetailMeshes[0].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_CorruptionSovereign_ChestPlate.SM_LW_CorruptionSovereign_ChestPlate")), SovereignPartLocation, SovereignPartRotation, SovereignPartScale, ArmorColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(1) ? ShadowDetailMeshes[1].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_CorruptionSovereign_Belt.SM_LW_CorruptionSovereign_Belt")), SovereignPartLocation, SovereignPartRotation, SovereignPartScale, ArmorColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(2) ? ShadowDetailMeshes[2].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_CorruptionSovereign_CrownCenter.SM_LW_CorruptionSovereign_CrownCenter")), SovereignPartLocation, SovereignPartRotation, SovereignPartScale, ArmorColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(3) ? ShadowDetailMeshes[3].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_CorruptionSovereign_CrownRing.SM_LW_CorruptionSovereign_CrownRing")), SovereignPartLocation, SovereignPartRotation, SovereignPartScale, ArmorColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(4) ? ShadowDetailMeshes[4].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_CorruptionSovereign_CrownTine_0.SM_LW_CorruptionSovereign_CrownTine_0")), SovereignPartLocation, SovereignPartRotation, SovereignPartScale, ArmorColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(5) ? ShadowDetailMeshes[5].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_CorruptionSovereign_CrownTine_3.SM_LW_CorruptionSovereign_CrownTine_3")), SovereignPartLocation, SovereignPartRotation, SovereignPartScale, ArmorColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(6) ? ShadowDetailMeshes[6].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_CorruptionSovereign_Pauldron_L.SM_LW_CorruptionSovereign_Pauldron_L")), SovereignPartLocation, SovereignPartRotation, SovereignPartScale, ArmorColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(7) ? ShadowDetailMeshes[7].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_CorruptionSovereign_Pauldron_R.SM_LW_CorruptionSovereign_Pauldron_R")), SovereignPartLocation, SovereignPartRotation, SovereignPartScale, ArmorColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(8) ? ShadowDetailMeshes[8].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_CorruptionSovereign_Eye_L.SM_LW_CorruptionSovereign_Eye_L")), SovereignPartLocation, SovereignPartRotation, SovereignPartScale, EyeColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(9) ? ShadowDetailMeshes[9].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_CorruptionSovereign_Eye_R.SM_LW_CorruptionSovereign_Eye_R")), SovereignPartLocation, SovereignPartRotation, SovereignPartScale, EyeColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(10) ? ShadowDetailMeshes[10].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_CorruptionSovereign_ChestRune.SM_LW_CorruptionSovereign_ChestRune")), SovereignPartLocation, SovereignPartRotation, SovereignPartScale, RuneColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(11) ? ShadowDetailMeshes[11].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_CorruptionSovereign_PhaseOrb_0.SM_LW_CorruptionSovereign_PhaseOrb_0")), SovereignPartLocation, SovereignPartRotation, SovereignPartScale, RuneColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(12) ? ShadowDetailMeshes[12].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_CorruptionSovereign_Gauntlet_L.SM_LW_CorruptionSovereign_Gauntlet_L")), SovereignPartLocation, SovereignPartRotation, SovereignPartScale, RuneColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(13) ? ShadowDetailMeshes[13].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_CorruptionSovereign_Gauntlet_R.SM_LW_CorruptionSovereign_Gauntlet_R")), SovereignPartLocation, SovereignPartRotation, SovereignPartScale, RuneColor);
-        }
-        else
-        {
-            ShadowMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -20.0f));
-            ShadowMesh->SetRelativeScale3D(FVector(1.7f, 1.35f, 2.25f));
-            ShadowHeadMesh->SetHiddenInGame(true);
-            ShadowAccentMesh->SetHiddenInGame(true);
-        }
-        AttackTellMesh->SetRelativeScale3D(FVector(0.01f, 0.01f, 0.02f));
-        ShadowLight->SetAttenuationRadius(1080.0f);
-        ShadowLabel->SetText(FText::FromString(TEXT("SOVEREIGN")));
-        ShadowLabel->SetTextRenderColor(FColor(255, 58, 160));
-        ShadowLabel->SetWorldSize(76.0f);
-        ShadowLabel->SetRelativeLocation(FVector(0.0f, 0.0f, 122.0f));
-    }
-    else if (Archetype == EShadowEnemyArchetype::Berserker)
-    {
-        UStaticMesh* BerserkerMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_Berserker_Torso.SM_LW_Berserker_Torso"));
-        if (!BerserkerMesh)
-        {
-            BerserkerMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_Berserker_Torso.SM_Berserker_Torso"));
-        }
-        if (!BerserkerMesh)
-        {
-            BerserkerMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_Berserker_ChestPlate.SM_Berserker_ChestPlate"));
-        }
-        if (BerserkerMesh)
-        {
-            ShadowMesh->SetStaticMesh(BerserkerMesh);
-            ShadowMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -58.0f));
-            ShadowMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
-            ShadowMesh->SetRelativeScale3D(FVector(58.0f, 58.0f, 58.0f));
-            ConfigureMeshPart(
-                ShadowHeadMesh,
-                LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_Berserker_Head.SM_LW_Berserker_Head")),
-                FVector(0.0f, 0.0f, 72.0f),
-                FRotator(0.0f, -90.0f, 0.0f),
-                FVector(58.0f, 58.0f, 58.0f),
-                FLinearColor(0.10f, 0.005f, 0.12f));
-            ConfigureMeshPart(
-                ShadowAccentMesh,
-                LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_Berserker_ChargeCore.SM_LW_Berserker_ChargeCore")),
-                FVector(0.0f, 0.0f, -58.0f),
-                FRotator(0.0f, -90.0f, 0.0f),
-                FVector(58.0f, 58.0f, 58.0f),
-                TellColor);
-
-            const FVector BerserkerPartLocation(0.0f, 0.0f, -58.0f);
-            const FRotator BerserkerPartRotation(0.0f, -90.0f, 0.0f);
-            const FVector BerserkerPartScale(58.0f, 58.0f, 58.0f);
-            const FLinearColor ArmorColor(0.17f, 0.015f, 0.10f);
-            const FLinearColor EyeColor(1.0f, 0.08f, 0.22f);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(0) ? ShadowDetailMeshes[0].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_Berserker_Pauldron_L.SM_LW_Berserker_Pauldron_L")), BerserkerPartLocation, BerserkerPartRotation, BerserkerPartScale, ArmorColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(1) ? ShadowDetailMeshes[1].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_Berserker_Pauldron_R.SM_LW_Berserker_Pauldron_R")), BerserkerPartLocation, BerserkerPartRotation, BerserkerPartScale, ArmorColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(2) ? ShadowDetailMeshes[2].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_Berserker_Fist_L.SM_LW_Berserker_Fist_L")), BerserkerPartLocation, BerserkerPartRotation, BerserkerPartScale, TellColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(3) ? ShadowDetailMeshes[3].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_Berserker_Fist_R.SM_LW_Berserker_Fist_R")), BerserkerPartLocation, BerserkerPartRotation, BerserkerPartScale, TellColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(4) ? ShadowDetailMeshes[4].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_Berserker_Horn_L.SM_LW_Berserker_Horn_L")), BerserkerPartLocation, BerserkerPartRotation, BerserkerPartScale, ArmorColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(5) ? ShadowDetailMeshes[5].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_Berserker_Horn_R.SM_LW_Berserker_Horn_R")), BerserkerPartLocation, BerserkerPartRotation, BerserkerPartScale, ArmorColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(6) ? ShadowDetailMeshes[6].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_Berserker_Eye_L.SM_LW_Berserker_Eye_L")), BerserkerPartLocation, BerserkerPartRotation, BerserkerPartScale, EyeColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(7) ? ShadowDetailMeshes[7].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_Berserker_Eye_R.SM_LW_Berserker_Eye_R")), BerserkerPartLocation, BerserkerPartRotation, BerserkerPartScale, EyeColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(8) ? ShadowDetailMeshes[8].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_Berserker_BackSpike_0.SM_LW_Berserker_BackSpike_0")), BerserkerPartLocation, BerserkerPartRotation, BerserkerPartScale, ArmorColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(9) ? ShadowDetailMeshes[9].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_Berserker_BackSpike_1.SM_LW_Berserker_BackSpike_1")), BerserkerPartLocation, BerserkerPartRotation, BerserkerPartScale, ArmorColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(10) ? ShadowDetailMeshes[10].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_Berserker_ShoulderSpike_L.SM_LW_Berserker_ShoulderSpike_L")), BerserkerPartLocation, BerserkerPartRotation, BerserkerPartScale, ArmorColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(11) ? ShadowDetailMeshes[11].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_Berserker_ShoulderSpike_R.SM_LW_Berserker_ShoulderSpike_R")), BerserkerPartLocation, BerserkerPartRotation, BerserkerPartScale, ArmorColor);
-        }
-        else
-        {
-            ShadowMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -10.0f));
-            ShadowMesh->SetRelativeScale3D(FVector(1.35f, 1.05f, 1.85f));
-            ShadowHeadMesh->SetHiddenInGame(true);
-            ShadowAccentMesh->SetHiddenInGame(true);
-        }
-        AttackTellMesh->SetRelativeScale3D(FVector(0.01f, 0.01f, 0.02f));
-        ShadowLight->SetAttenuationRadius(780.0f);
-        ShadowLabel->SetText(FText::FromString(TEXT("BERSERKER")));
-        ShadowLabel->SetTextRenderColor(FColor(255, 90, 130));
-        ShadowLabel->SetWorldSize(68.0f);
-        ShadowLabel->SetRelativeLocation(FVector(0.0f, 0.0f, 150.0f));
-    }
-    else
-    {
-        UStaticMesh* ImpMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_ShadowImp_Torso.SM_LW_ShadowImp_Torso"));
-        if (!ImpMesh)
-        {
-            ImpMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_ShadowImp_Hyper3D.SM_LW_ShadowImp_Hyper3D"));
-        }
-        if (ImpMesh)
-        {
-            ShadowMesh->SetStaticMesh(ImpMesh);
-            ShadowMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -42.0f));
-            ShadowMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
-            ShadowMesh->SetRelativeScale3D(FVector(42.0f, 42.0f, 42.0f));
-            ConfigureMeshPart(
-                ShadowHeadMesh,
-                LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_ShadowImp_Head.SM_LW_ShadowImp_Head")),
-                FVector(0.0f, 0.0f, 42.0f),
-                FRotator(0.0f, -90.0f, 0.0f),
-                FVector(42.0f, 42.0f, 42.0f),
-                FLinearColor(0.10f, 0.02f, 0.18f));
-            ConfigureMeshPart(
-                ShadowAccentMesh,
-                LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_ShadowImp_TellOrb.SM_LW_ShadowImp_TellOrb")),
-                FVector(0.0f, 0.0f, -42.0f),
-                FRotator(0.0f, -90.0f, 0.0f),
-                FVector(42.0f, 42.0f, 42.0f),
-                TellColor);
-
-            const FVector ImpPartLocation(0.0f, 0.0f, -42.0f);
-            const FRotator ImpPartRotation(0.0f, -90.0f, 0.0f);
-            const FVector ImpPartScale(42.0f, 42.0f, 42.0f);
-            const FLinearColor DetailColor(0.13f, 0.025f, 0.22f);
-            const FLinearColor EyeColor(0.90f, 0.16f, 1.0f);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(0) ? ShadowDetailMeshes[0].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_ShadowImp_Arm_L.SM_LW_ShadowImp_Arm_L")), ImpPartLocation, ImpPartRotation, ImpPartScale, DetailColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(1) ? ShadowDetailMeshes[1].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_ShadowImp_Arm_R.SM_LW_ShadowImp_Arm_R")), ImpPartLocation, ImpPartRotation, ImpPartScale, DetailColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(2) ? ShadowDetailMeshes[2].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_ShadowImp_Claw_L.SM_LW_ShadowImp_Claw_L")), ImpPartLocation, ImpPartRotation, ImpPartScale, TellColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(3) ? ShadowDetailMeshes[3].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_ShadowImp_Claw_R.SM_LW_ShadowImp_Claw_R")), ImpPartLocation, ImpPartRotation, ImpPartScale, TellColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(4) ? ShadowDetailMeshes[4].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_ShadowImp_Foot_L.SM_LW_ShadowImp_Foot_L")), ImpPartLocation, ImpPartRotation, ImpPartScale, DetailColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(5) ? ShadowDetailMeshes[5].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_ShadowImp_Foot_R.SM_LW_ShadowImp_Foot_R")), ImpPartLocation, ImpPartRotation, ImpPartScale, DetailColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(6) ? ShadowDetailMeshes[6].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_ShadowImp_Horn_L.SM_LW_ShadowImp_Horn_L")), ImpPartLocation, ImpPartRotation, ImpPartScale, DetailColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(7) ? ShadowDetailMeshes[7].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_ShadowImp_Horn_R.SM_LW_ShadowImp_Horn_R")), ImpPartLocation, ImpPartRotation, ImpPartScale, DetailColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(8) ? ShadowDetailMeshes[8].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_ShadowImp_Eye_L.SM_LW_ShadowImp_Eye_L")), ImpPartLocation, ImpPartRotation, ImpPartScale, EyeColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(9) ? ShadowDetailMeshes[9].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_ShadowImp_Eye_R.SM_LW_ShadowImp_Eye_R")), ImpPartLocation, ImpPartRotation, ImpPartScale, EyeColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(10) ? ShadowDetailMeshes[10].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_ShadowImp_Tail.SM_LW_ShadowImp_Tail")), ImpPartLocation, ImpPartRotation, ImpPartScale, DetailColor);
-            ConfigureMeshPart(ShadowDetailMeshes.IsValidIndex(11) ? ShadowDetailMeshes[11].Get() : nullptr, LoadObject<UStaticMesh>(nullptr, TEXT("/Game/LightWarrior/Meshes/Enemies/SM_LW_ShadowImp_ChestSpike.SM_LW_ShadowImp_ChestSpike")), ImpPartLocation, ImpPartRotation, ImpPartScale, TellColor);
-        }
-        else
-        {
-            ShadowMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -36.0f));
-            ShadowMesh->SetRelativeScale3D(FVector(0.66f, 0.66f, 0.92f));
-            ShadowHeadMesh->SetHiddenInGame(true);
-            ShadowAccentMesh->SetHiddenInGame(true);
-        }
-        AttackTellMesh->SetRelativeScale3D(FVector(0.01f, 0.01f, 0.02f));
-        ShadowLight->SetAttenuationRadius(520.0f);
-        ShadowLabel->SetText(FText::FromString(TEXT("IMP")));
-        ShadowLabel->SetTextRenderColor(FColor(206, 92, 255));
-        ShadowLabel->SetWorldSize(58.0f);
-        ShadowLabel->SetRelativeLocation(FVector(0.0f, 0.0f, 130.0f));
-    }
-
-    ApplyShadowColor(ShadowMesh, BaseShadowColor, true);
+    const FShadowLook& Look = LookFor(Archetype);
     ApplyShadowColor(AttackTellMesh, TellColor, true);
+    ShadowLight->SetAttenuationRadius(Look.LightRadius);
     ShadowLight->SetLightColor(BaseShadowColor);
-    ShadowLight->SetIntensity(0.14f * (Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 3200.0f : (Archetype == EShadowEnemyArchetype::Berserker ? 2200.0f : 1600.0f)));
-}
+    ShadowLight->SetIntensity(0.14f * Look.IdleLight);
 
-void AShadowEnemy::ApplySkeletalArchetype()
-{
-    // Reuse the repaired heavy rig for a coherent animated boss candidate.
-    // The old unrigged Sovereign assembly remains available, never deleted.
-    const TCHAR* CharacterName = nullptr;
-    switch (Archetype)
+    const FString Folder = FString::Printf(TEXT("/Game/LightWarrior/CharactersDimensionRepair/%s"), Look.ModelName);
+    USkeletalMesh* Model = LoadObject<USkeletalMesh>(nullptr, *FString::Printf(TEXT("%s/SK_LW_%s.SK_LW_%s"), *Folder, Look.ModelName, Look.ModelName));
+    if (!Model || !GetMesh())
     {
-    case EShadowEnemyArchetype::ShadowImp:
-        CharacterName = TEXT("ShadowImp");
-        break;
-    case EShadowEnemyArchetype::Berserker:
-    case EShadowEnemyArchetype::CorruptionSovereign:
-        CharacterName = TEXT("Berserker");
-        break;
-    default:
-        return;
-    }
-
-    const FString Folder = FString::Printf(TEXT("/Game/LightWarrior/CharactersDimensionRepair/%s"), CharacterName);
-    USkeletalMesh* SkelMesh = LoadObject<USkeletalMesh>(nullptr, *FString::Printf(TEXT("%s/SK_LW_%s.SK_LW_%s"), *Folder, CharacterName, CharacterName));
-    if (!SkelMesh || !GetMesh())
-    {
+        UE_LOG(LogTemp, Error, TEXT("LW_ENEMY_MODEL missing: %s/SK_LW_%s"), *Folder, Look.ModelName);
         return;
     }
 
     bUsingSkeletalEnemy = true;
-    GetMesh()->SetSkeletalMesh(SkelMesh);
-    GetMesh()->SetRelativeScale3D(FVector(Archetype == EShadowEnemyArchetype::CorruptionSovereign ? 1.45f : 1.0f));
+    GetMesh()->SetSkeletalMesh(Model);
+    GetMesh()->SetRelativeScale3D(FVector(Look.ModelScale));
     GetMesh()->SetRelativeLocation(FVector(0.0f, 0.0f, -88.0f));
     GetMesh()->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
     GetMesh()->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 
-    auto LoadAnim = [&Folder, CharacterName](const TCHAR* AnimName) -> UAnimSequence*
+    auto LoadAnim = [&Folder, &Look](const TCHAR* AnimName) -> UAnimSequence*
     {
-        return LoadObject<UAnimSequence>(nullptr, *FString::Printf(TEXT("%s/A_LW_%s_%s.A_LW_%s_%s"), *Folder, CharacterName, AnimName, CharacterName, AnimName));
+        return LoadObject<UAnimSequence>(nullptr, *FString::Printf(TEXT("%s/A_LW_%s_%s.A_LW_%s_%s"), *Folder, Look.ModelName, AnimName, Look.ModelName, AnimName));
     };
     EnemyIdleAnim = LoadAnim(TEXT("Idle"));
     EnemyRunAnim = LoadAnim(TEXT("Run"));
     EnemyAttackAnim = LoadAnim(TEXT("Attack"));
     EnemyDeathAnim = LoadAnim(TEXT("Death"));
-
-    // The skeletal body replaces the blockout part assembly; keep the attack
-    // tell, light, and label.
-    const TArray<UStaticMeshComponent*> LegacyParts = { ShadowMesh, ShadowHeadMesh, ShadowAccentMesh };
-    for (UStaticMeshComponent* Part : LegacyParts)
-    {
-        if (Part)
-        {
-            Part->SetHiddenInGame(true);
-            Part->SetVisibility(false, true);
-        }
-    }
-    for (UStaticMeshComponent* Detail : ShadowDetailMeshes)
-    {
-        if (Detail)
-        {
-            Detail->SetHiddenInGame(true);
-            Detail->SetVisibility(false, true);
-        }
-    }
 
     CurrentEnemyLoopAnim = nullptr;
     PlayEnemyLoopAnim(EnemyIdleAnim);

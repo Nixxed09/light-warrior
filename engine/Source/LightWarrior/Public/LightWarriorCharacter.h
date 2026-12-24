@@ -16,7 +16,6 @@ class UPointLightComponent;
 class USpringArmComponent;
 class UStaticMeshComponent;
 class UStaticMesh;
-class UTextRenderComponent;
 struct FInputActionValue;
 
 UCLASS()
@@ -87,42 +86,6 @@ protected:
     TObjectPtr<UCameraComponent> FollowCamera;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-    TObjectPtr<UStaticMeshComponent> HeroMesh;
-
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-    TObjectPtr<UStaticMeshComponent> HeroHeadMesh;
-
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-    TObjectPtr<UStaticMeshComponent> HeroLeftEyeMesh;
-
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-    TObjectPtr<UStaticMeshComponent> HeroRightEyeMesh;
-
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-    TObjectPtr<UStaticMeshComponent> HeroLeftArmMesh;
-
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-    TObjectPtr<UStaticMeshComponent> HeroRightArmMesh;
-
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-    TObjectPtr<UStaticMeshComponent> HeroCapeMesh;
-
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-    TObjectPtr<UStaticMeshComponent> HeroBackHaloMesh;
-
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-    TArray<TObjectPtr<UStaticMeshComponent>> HeroDetailMeshes;
-
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-    TObjectPtr<UStaticMeshComponent> HeroHammerHandleMesh;
-
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-    TObjectPtr<UStaticMeshComponent> HeroHammerHeadMesh;
-
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-    TObjectPtr<UStaticMeshComponent> HeroHammerCoreMesh;
-
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     TObjectPtr<UStaticMeshComponent> ForgedWeaponMesh;
 
     UPROPERTY()
@@ -138,16 +101,10 @@ protected:
     TObjectPtr<UPointLightComponent> HeroLight;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-    TObjectPtr<UTextRenderComponent> HeroLabel;
-
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     TObjectPtr<UStaticMeshComponent> StrikePulseMesh;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     TObjectPtr<UPointLightComponent> StrikeLight;
-
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-    TObjectPtr<UTextRenderComponent> StrikeLabel;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     TObjectPtr<ULightWarriorProgressionComponent> ProgressionComponent;
@@ -265,7 +222,6 @@ private:
     float GetUserLookSensitivity() const;
     void CheckFallDeath();
     void KillFromFall();
-    void HideLegacyHeroParts();
     void ApplyHitStop(float DurationSeconds);
     void UpdateHeroAnimation(float DeltaSeconds);
     void PlayHeroLoopAnim(UAnimSequence* Anim);
@@ -297,8 +253,6 @@ private:
     float LastRecordedMoveInputTime = -10.0f;
     float LastRecordedLookInputTime = -10.0f;
     bool bRecordPlayerInput = false;
-    bool bUsingGeneratedHeroMesh = false;
-    bool bUsingGeneratedHammerMesh = false;
     bool bUsingSkeletalHero = false;
     bool bDeathAnimStarted = false;
     float HeroAnimActionLockRemaining = 0.0f;
@@ -308,7 +262,6 @@ private:
     FVector LastAnimSampleLocation = FVector::ZeroVector;
     TObjectPtr<UAnimSequence> CurrentHeroLoopAnim;
 
-    TArray<FLinearColor> HeroDetailColors;
     bool bWasInsideCircle = true;
     bool bAwardedCurrentExcursion = false;
     bool bKilledByFall = false;

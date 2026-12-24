@@ -84,18 +84,6 @@ protected:
     EShadowEnemyArchetype Archetype = EShadowEnemyArchetype::ShadowImp;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-    TObjectPtr<UStaticMeshComponent> ShadowMesh;
-
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-    TObjectPtr<UStaticMeshComponent> ShadowHeadMesh;
-
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-    TObjectPtr<UStaticMeshComponent> ShadowAccentMesh;
-
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-    TArray<TObjectPtr<UStaticMeshComponent>> ShadowDetailMeshes;
-
-    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
     TObjectPtr<UStaticMeshComponent> AttackTellMesh;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
@@ -116,7 +104,6 @@ private:
     void UpdateHitFeedback(float DeltaSeconds);
     void SpawnDeathBurst() const;
     void ApplyArchetypeVisuals();
-    void ApplySkeletalArchetype();
     void LogNavPathOncePerLeg(AAIController* AI);
     void UpdateEnemyAnimation(float DeltaSeconds);
     void PlayEnemyLoopAnim(UAnimSequence* Anim);
